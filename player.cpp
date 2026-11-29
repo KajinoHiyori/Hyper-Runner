@@ -259,8 +259,12 @@ void CPlayer::Update(void)
 	// 雲梯状態管理
 	MonkyStateManager(nKeyOld);
 
-	// 雲梯の判定
-	CollisionMonkyBarStart(nKeyOld);
+	// 雲梯イベント開始判定処理
+	CMonkyBarEvent* pMonkyEvent = CollisionArea();
+	if (pMonkyEvent != NULL)
+	{ // 雲梯処理
+		CollisionMonkyBar(pMonkyEvent, nKeyOld);
+	}
 
 	// 影の更新
 	if (m_pShadowST != NULL)
@@ -282,17 +286,18 @@ void CPlayer::Update(void)
 	D3DXVECTOR3 pos = GetArmPos(MODEL_11LEFTARM);
 	D3DXVECTOR3 pos1 = GetArmPos(MODEL_13RIGHTARM);
 	CManager::GetDebugProc()->Print("LeftArmPos[先端] %f, %f, %f\n", pos.x, pos.y, pos.z);
-	if (m_monkyState == MONKYSTATE_NONE || m_monkyState == MONKYSTATE_READY)
-	{
-	}
-	else if (nKey != nKeyOld && nKey == 0)
-	{
-		CEffect::Create(pos, INIT_D3DVEC3, COLOR_CYAN, CEffect::TYPE_000, 1000);
-	}
-	else if (nKey != nKeyOld && nKey == 2)
-	{
-		CEffect::Create(pos1, INIT_D3DVEC3, COLOR_RED, CEffect::TYPE_000, 1000);
-	}
+	//if (m_monkyState == MONKYSTATE_NONE || m_monkyState == MONKYSTATE_READY)
+	//{
+	//}
+	//else if (nKey != nKeyOld && nKey == 0)
+	//{
+	//	CEffect::Create(pos, INIT_D3DVEC3, COLOR_CYAN, CEffect::TYPE_000, 1000);
+	//}
+	//else if (nKey != nKeyOld && nKey == 2)
+	//{
+	//	CEffect::Create(pos1, INIT_D3DVEC3, COLOR_RED, CEffect::TYPE_000, 1000);
+	//}
+	
 	// デバック表示=================================================================================
 	CDebugProc* pDebugProc = CManager::GetDebugProc();
 	pDebugProc->Print("Playerの位置 : (%.2f, %.2f, %.2f)\n", m_pos.x, m_pos.y, m_pos.z);
@@ -303,6 +308,7 @@ void CPlayer::Update(void)
 	pDebugProc->Print("Player速度 : %f\n", m_fSpeed);
 	pDebugProc->Print("Playerブロック状態 : %d\n", m_bOnBlock);
 	pDebugProc->Print("Playerジャンプ状態 : %d\n", m_bJump);
+	pDebugProc->Print("Player雲梯状態 %d\n", m_monkyState);
 }
 
 //=============================
@@ -905,70 +911,40 @@ bool CPlayer::CollisionBlock(void)
 }
 
 //=============================
-// 雲梯処理開始判定
+// 雲梯処理
 //=============================
-void CPlayer::CollisionMonkyBarStart(int nKeyOld)
+void CPlayer::CollisionMonkyBar(CMonkyBarEvent* pEvent, int nKeyOld)
 {
-	if ((m_monkyState == m_monkyStateOld && m_monkyState != MONKYSTATE_READY) || m_monkyState == MONKYSTATE_NONE) return;
+	if (m_apMotion[DIV_MOTION_UPPER]->GetType() != MOTIONUPPER_MONKYBAR)
+	{ // モーション切り替え
+		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_MONKYBAR, false, 0);
+		m_monkyState = MONKYSTATE_LEFT;
+	}
 
-	D3DXVECTOR3 pos = INIT_D3DVEC3;
 	int nKey = m_apMotion[DIV_MOTION_UPPER]->GetKey();
-	if (nKey != nKeyOld && nKey == 0)
-	{ // 左腕で判定
-		pos = GetArmPos(MODEL_11LEFTARM);
-	}
-	else if (nKey != nKeyOld && nKey == 2)
-	{ // 右腕で判定
-		pos = GetArmPos(MODEL_13RIGHTARM);
-	}
-	else
-	{
+	CMonkyBar* pBar = pEvent->CollisionBar(m_monkyState, m_monkyStateOld);
+	if (pBar == NULL)
+	{ // 通常状態に戻す
+		if (m_monkyState != MONKYSTATE_NONE)
+		{
+			m_monkyState = MONKYSTATE_NONE;
+			m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, BLEND_FRAME);
+			m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_FALLX, true, BLEND_FRAME);
+		}
 		return;
 	}
-
-	// 当たり判定処理を実行
-	//CManager::GetDebugProc()->Print("ArmPos[先端] %f, %f, %f\n", pos.x, pos.y, pos.z);
-
-	bool bColl = false;
-	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
-	{
-		CObject* pObject = GetTop(nCntPriority);	// 先頭アドレスを取得
-
-		while (pObject != NULL)
-		{ // 次のオブジェクトがある限りループ
-			CObject* pObjectNext = pObject->GetNext();	// 次のオブジェクトへのポインタを設定
-			bool bOneCollision = false;
-
-			// オブジェクトとの当たり判定
-			if (pObject->GetType() != CObject::TYPE_MONKYBAR)
-			{
-				pObject = pObjectNext;	// NULL判定を行う
-				continue;
-			}
-			// アイテムの場合
-			CMonkyBar* pBar = static_cast<CMonkyBar*>(pObject);
-			D3DXVECTOR3 posBar = pBar->GetPosition();
-			
-
-			if (pBar->Collision(pos))
-			{
-				bColl = true;
-				//腕の位置からモデルの位置を設定
-				if (m_apMotion[DIV_MOTION_UPPER]->GetType() != MOTIONUPPER_MONKYBAR)
-				{
-					m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_MONKYBAR, false, 0);
-					m_monkyState = MONKYSTATE_LEFT;
-				}
-				SetPosFromArm(pBar, pos);
-				CEffect::Create(GetArmPos(MODEL_11LEFTARM), INIT_D3DVEC3, COLOR_GREEN, CEffect::TYPE_001, 1000);
-				break;
-			}
-
-			pObject = pObjectNext;	// NULL判定を行う
-		}
-
-		if (bColl == true) return;
+	D3DXVECTOR3 posArm = INIT_D3DVEC3;
+	if (m_monkyState == MONKYSTATE_LEFT)
+	{ // 左手基準
+		posArm = GetArmPos(MODEL_11LEFTARM);
 	}
+	else if (m_monkyState == MONKYSTATE_RIGHT)
+	{ // 右手基準
+		posArm = GetArmPos(MODEL_13RIGHTARM);
+	}
+
+	SetPosFromArm(pBar, posArm);
+//	CEffect::Create(GetArmPos(MODEL_11LEFTARM), INIT_D3DVEC3, COLOR_GREEN, CEffect::TYPE_001, 1000);
 }
 
 //=============================
@@ -981,6 +957,43 @@ void CPlayer::CollisionGoal(CGoal* pGoal)
 	{
 		pFade->SetFade(CFade::TYPE_ALPHA, SCREEN_CENTER, COLOR_WHITE, CScene::MODE_RESULT);
 	}
+}
+
+//=============================
+// 雲梯イベント開始判定処理
+//=============================
+CMonkyBarEvent* CPlayer::CollisionArea(void)
+{
+	D3DXVECTOR3 pos = GetArmPos(CPlayer::MODEL_11LEFTARM);
+
+	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
+	{
+		CObject* pObject = GetTop(nCntPriority);	// 先頭アドレスを取得
+
+		while (pObject != NULL)
+		{ // 次のオブジェクトがある限りループ
+			CObject* pObjectNext = pObject->GetNext();	// 次のオブジェクトへのポインタを設定
+			bool bOneCollision = false;
+
+			// オブジェクトとの当たり判定
+			if (pObject->GetType() != CObject::TYPE_MONKYBAREVENT)
+			{
+				pObject = pObjectNext;	// NULL判定を行う
+				continue;
+			}
+			// アイテムの場合
+			CMonkyBarEvent* pEvent = static_cast<CMonkyBarEvent*>(pObject);
+
+			if (pEvent->CollisionArea(pos)!= NULL)
+			{
+				return pEvent;
+			}
+
+			pObject = pObjectNext;	// NULL判定を行う
+		}
+	}
+
+	return NULL;
 }
 
 //=============================
@@ -1277,7 +1290,7 @@ bool CPlayer::LoadCharactor(void)
 
 	// モーション設定
 	if (LoadMotion() == false) return false;
-		 
+
 	return true;
 }
 

@@ -146,8 +146,10 @@ private:
 	void CollisionMagma(CMagma* pMagma);
 	bool CollisionBlock(void);
 	void CollisionMonkyBarEvent(void);
-	void CollisionMonkyBarStart(int nKeyOld);
+	void CollisionMonkyBar(CMonkyBarEvent* pEvent, int nKeyOld);
 	void CollisionGoal(CGoal* pGoal);
+	CMonkyBarEvent* CollisionArea(void);
+
 	void SpeedUp(void);
 	void SpeedDown(void);
 	void SpeedManager(void);

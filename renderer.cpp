@@ -416,7 +416,10 @@ void CRenderer::Draw(void)
 	SAFE_RELEASE(pZBuffDef);
 
 	// バックバッファとフロントバッファの入れ替え
-	HRESULT hr = m_pD3DDevice->Present(NULL, NULL, NULL, NULL);
+	if (FAILED(m_pD3DDevice->Present(NULL, NULL, NULL, NULL)))
+	{ // バッファ入れ替えに失敗
+		DestroyApp();
+	}
 }
 
 //========================================================================

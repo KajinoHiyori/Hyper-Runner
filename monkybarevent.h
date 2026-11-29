@@ -16,7 +16,6 @@
 //=============================
 // マクロ定義
 //=============================
-#define MAX_MONKYBAR	(10)	// 雲梯の本数
 
 //=============================
 // 前方宣言
@@ -31,17 +30,22 @@ class CMonkyBarEvent : public CObject
 public:
 	CMonkyBarEvent(CObject::PRIORITY priority = CObject::PRIORITY_EVENTS);
 	~CMonkyBarEvent();
-	static CMonkyBarEvent* Create(D3DXVECTOR3 pos);
+	static CMonkyBarEvent* Create(D3DXVECTOR3 pos, int nNum);
 	HRESULT Init(void) { return E_FAIL; }
-	HRESULT Init(D3DXVECTOR3 pos);
+	HRESULT Init(D3DXVECTOR3 pos, int nNum);
 	void Uninit(void);
 	void Update(void);
 	void Draw(void);
 	void SetPosition(D3DXVECTOR3 pos) {}
 	void Release(void);
+	CMonkyBarEvent* CollisionArea(D3DXVECTOR3 pos);
+	CMonkyBar* CollisionBar(int nKey, int nKeyOld);
 
 private:
-	CMonkyBar* m_apBar[MAX_MONKYBAR];	// 雲梯の本数
+	CMonkyBar** m_apBar;	// 雲梯
+	D3DXVECTOR3 m_pos;	// 基準位置
+	int m_nNumBar;	// 雲梯の本数
+	int m_nIdxCollision;	// 現在接地中の雲梯
 	float m_fLeft;	// 左端
 	float m_fRight;	// 右端
 	float m_fDepth;	// 奥

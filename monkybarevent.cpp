@@ -9,6 +9,8 @@
 //=============================
 #include "monkybar.h"
 #include "monkybarevent.h"
+#include "manager.h"
+#include "debugproc.h"
 
 //=============================
 // マクロ定義
@@ -19,11 +21,11 @@
 //=============================
 CMonkyBarEvent::CMonkyBarEvent(CObject::PRIORITY priority) : CObject(priority)
 {
-	for (int nCntBar = 0; nCntBar < MAX_MONKYBAR; nCntBar++)
-	{ // バーのクリア
-		m_apBar[nCntBar] = NULL;
-	}
-
+	// 値のクリア
+	m_apBar = NULL;		// 雲梯
+	m_pos = INIT_D3DVEC3;	// 基準位置
+	m_nNumBar = 0;		// 雲梯の本数
+	m_nIdxCollision = -1;	// 現在接地中の雲梯
 	m_fLeft = 0.0f;		// 左端
 	m_fRight = 0.0f;	// 右端
 	m_fDepth = 0.0f;	// 奥
@@ -41,7 +43,7 @@ CMonkyBarEvent::~CMonkyBarEvent()
 //=============================
 // 生成処理
 //=============================
-CMonkyBarEvent* CMonkyBarEvent::Create(D3DXVECTOR3 pos)
+CMonkyBarEvent* CMonkyBarEvent::Create(D3DXVECTOR3 pos, int nNum)
 {
 	CMonkyBarEvent* pMonkyBarEvent = NULL;
 
@@ -52,7 +54,7 @@ CMonkyBarEvent* CMonkyBarEvent::Create(D3DXVECTOR3 pos)
 		if (pMonkyBarEvent != NULL)
 		{ // インスタンス生成に成功
 			// 雲梯の初期化処理
-			pMonkyBarEvent->Init(pos);
+			pMonkyBarEvent->Init(pos, nNum);
 
 			return pMonkyBarEvent;
 		}
@@ -62,24 +64,29 @@ CMonkyBarEvent* CMonkyBarEvent::Create(D3DXVECTOR3 pos)
 	return NULL;
 }
 
-#define BAR_DEPTH	(74.354248f)	// バー同士の間隔
+#define BAR_RADIUS			(10.0f)			// 雲梯の半径
+#define BAR_LENGTH			(100.0f)		// 雲梯の幅
+#define BAR_DEPTH			(74.354248f)	// 雲梯同士の間隔
+#define BAR_POS(nCntBar)	(D3DXVECTOR3(m_pos.x, m_pos.y, m_pos.z + nCntBar * BAR_DEPTH))	// 雲梯の生成位置
 //=============================
 // 初期化処理
 //=============================
-HRESULT CMonkyBarEvent::Init(D3DXVECTOR3 pos)
+HRESULT CMonkyBarEvent::Init(D3DXVECTOR3 pos, int nNum)
 {
+	m_nNumBar = nNum;
+	m_pos = pos;
 	// バーの用意[手前からインデックスが小さくなる]
-	for (int nCntBar = 0; nCntBar < MAX_MONKYBAR; nCntBar++)
+	m_apBar = new CMonkyBar*[m_nNumBar];
+	for (int nCntBar = 0; nCntBar < m_nNumBar; nCntBar++)
 	{
-		if (m_apBar[nCntBar] != NULL) continue;
-		m_apBar[nCntBar] = CMonkyBar::Create(D3DXVECTOR3(pos.x, pos.y, pos.x + nCntBar * BAR_DEPTH));
-
+		m_apBar[nCntBar] = CMonkyBar::Create(BAR_POS(nCntBar));
 	}
+
 	// 各情報を指定
-	m_fFront = pos.z + m_apBar[0]->GetVtxMin().z;
-	m_fDepth = pos.z + m_apBar[MAX_MONKYBAR - 1]->GetVtxMax().z;
-	m_fLeft = pos.x + m_apBar[0]->GetVtxMin().x;
-	m_fRight = pos.x + m_apBar[0]->GetVtxMax().x;
+	m_fFront = m_pos.z - BAR_RADIUS;
+	m_fDepth = m_pos.z + m_nNumBar * BAR_DEPTH + BAR_RADIUS;
+	m_fLeft = m_pos.x - BAR_LENGTH;
+	m_fRight = m_pos.x + BAR_LENGTH;
 
 	SetType(CObject::TYPE_MONKYBAREVENT);
 
@@ -91,10 +98,7 @@ HRESULT CMonkyBarEvent::Init(D3DXVECTOR3 pos)
 //=============================
 void CMonkyBarEvent::Uninit(void)
 {
-	for (int nCntBar = 0; nCntBar < MAX_MONKYBAR; nCntBar++)
-	{ // バーのクリア
-		m_apBar[nCntBar] = NULL;
-	}
+	SAFE_DELETE_PLURAL(m_apBar);
 }
 
 //=============================
@@ -116,14 +120,42 @@ void CMonkyBarEvent::Draw(void)
 //=============================
 // 破棄処理
 //=============================
-void  CMonkyBarEvent::Release(void)
+void CMonkyBarEvent::Release(void)
 {
-	for (int nCntBar = 0; nCntBar < MAX_MONKYBAR; nCntBar++)
+	for (int nCntBar = 0; nCntBar < m_nNumBar; nCntBar++)
 	{ // バーの破棄
 		if (m_apBar[nCntBar] == NULL) continue;
 		m_apBar[nCntBar]->Release();
+		m_apBar[nCntBar] = NULL;
 	}
 
 	// 自身の破棄
 	CObject::Release();
+}
+
+//=============================
+// 破棄処理
+//=============================
+CMonkyBarEvent* CMonkyBarEvent::CollisionArea(D3DXVECTOR3 pos)
+{
+	if (pos.x <= m_fLeft || pos.x >= m_fRight || pos.z <= m_fFront || pos.z >= m_fDepth) return NULL;	// 範囲外
+	return this;
+}
+
+//=============================
+// 破棄処理
+//=============================
+CMonkyBar* CMonkyBarEvent::CollisionBar(int nKey, int nKeyOld)
+{
+	if (nKey != nKeyOld)
+	{
+		m_nIdxCollision++;
+	}
+	if (m_nIdxCollision >= m_nNumBar)
+	{
+		return NULL;
+	}
+	
+	CManager::GetDebugProc()->Print("m_nIdxCollision %d\n", m_nIdxCollision);
+	return m_apBar[m_nIdxCollision];
 }
