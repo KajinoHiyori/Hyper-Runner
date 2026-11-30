@@ -430,6 +430,9 @@ void CManager::Update(void)
 	
 	// デバッグ表示の更新処理
 	m_pDebugProc->Update();
+
+	// 文字列のクリアフラグを立てる
+	m_pDebugProc->Clear();
 }
 
 //=============================

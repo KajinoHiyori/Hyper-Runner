@@ -773,6 +773,8 @@ bool CPlayer::CollisionBlock(void)
 	float fHeight = 0.0f;
 	bool bHead = false;
 	float fHead = 0.0f;
+	bool bLeft = false;
+	bool bRight = false;
 
 	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
 	{
@@ -789,7 +791,7 @@ bool CPlayer::CollisionBlock(void)
 				pObject = pObjectNext;	// NULL判定を行う
 				continue;
 			}
-			// アイテムの場合
+			// ブロックの場合
 			CBlock* pBlock = static_cast<CBlock*>(pObject);
 			D3DXVECTOR3 posBlock = pBlock->GetPosition();
 			D3DXVECTOR3 vtxMax = pBlock->GetVtxMax();
@@ -797,7 +799,6 @@ bool CPlayer::CollisionBlock(void)
 			int nType = pBlock->GetType();
 			// 当たり判定処理を実行
 			D3DXVECTOR3 pos = m_pos;
-			int nChangeDir = 0;	// 移動方向
 
 			if (pBlock->Collision(&pos, m_posOld, m_fRadius, MARGINE))
 			{
@@ -816,35 +817,12 @@ bool CPlayer::CollisionBlock(void)
 						break;
 
 					case BLOCKIDX_TOLEFT:	// 左に移動
-						if (m_nLine == LINE_LEFT)
-						{
-							nChangeDir = 0;
-						}
-						else
-						{
-							m_nLineOld = m_nLine;
-							m_nLine--;
-							nChangeDir = -1;
-						}
-						// 列切り替え処理
-						ChangeLine(nChangeDir);
+						bLeft = true;
 						pBlock->SetBound();
 						break;
 
 					case BLOCKIDX_TORIGHT:	// 右に移動
-						if (m_nLine == LINE_RIGHT)
-						{
-							nChangeDir = 0;
-						}
-						else
-						{
-							m_nLineOld = m_nLine;
-							m_nLine++;
-							nChangeDir = 1;
-						}
-
-						// 列切り替え処理
-						ChangeLine(nChangeDir);
+						bRight = true;
 						pBlock->SetBound();
 						break;
 
@@ -893,6 +871,41 @@ bool CPlayer::CollisionBlock(void)
 		m_pos.y = fHead;
 		return false;
 	}
+
+	// ライン切り替え
+	int nChangeDir = 0;	// 移動方向
+	if (bLeft == true)
+	{
+		if (m_nLine == LINE_LEFT)
+		{
+			nChangeDir = 0;
+		}
+		else
+		{
+			m_nLineOld = m_nLine;
+			m_nLine--;
+			nChangeDir = -1;
+		}
+		// 列切り替え処理
+		ChangeLine(nChangeDir);
+	}
+	else if (bRight == true)
+	{
+		if (m_nLine == LINE_RIGHT)
+		{
+			nChangeDir = 0;
+		}
+		else
+		{
+			m_nLineOld = m_nLine;
+			m_nLine++;
+			nChangeDir = 1;
+		}
+
+		// 列切り替え処理
+		ChangeLine(nChangeDir);
+	}
+
 
 #ifdef ENABLE_KNOCKBACK
 	if (m_bKockback == true) return false;

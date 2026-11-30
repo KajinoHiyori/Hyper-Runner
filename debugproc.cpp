@@ -17,6 +17,7 @@ CDebugProc::CDebugProc()
 {
 	m_pFont = NULL;	// フォントへのポインタ
 	memset(&m_aStr[0], 0, sizeof m_aStr);		// 画面に表示する文字列を格納
+	m_bClear = true;	// 文字列をクリア
 #ifdef _DEBUG
 	m_bDisp = true;	// 表示状態を管理
 #else
@@ -92,6 +93,12 @@ void CDebugProc::Draw(void)
 //=============================
 void CDebugProc::Print(const char* fmt, ...)
 {
+	if (m_bClear == true)
+	{ // Drawに入れなかった場合のクリア[GPUの不具合対処]
+		memset(&m_aStr[0], 0, sizeof m_aStr);
+		m_bClear = false;
+	}
+
 	int nCurrentSize = strlen(m_aStr);
 	if (nCurrentSize >= sizeof(m_aStr) - 1)
 	{ // 既定の文字数を超えないように制限
