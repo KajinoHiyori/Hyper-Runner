@@ -139,22 +139,53 @@ void CShadow::Draw(void)
 //=============================
 // 位置更新処理
 //=============================
-void CShadow::SetPosition(D3DXVECTOR3 pos, D3DXVECTOR3 rot, CField* pField)
+void CShadow::SetPosition(D3DXVECTOR3 pos)
 {
-	float fHeight = 0.0f;	// 高度格納
-	D3DXVECTOR3 nor = INIT_D3DVEC3;
+	CField* pField = NULL;
+	bool bOnField = false;
 
-	if (pField != NULL)
+	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
 	{
-		fHeight = pField->GetHeight(pos);	// 高度取得
-		// 角度の変更
-  		rot.x = atan2f(-nor.z, -nor.y);
-		rot.y = 0.0f;
-		rot.z = atan2f(-nor.x, -nor.y);
+		CObject* pObject = GetTop(nCntPriority);	// 先頭アドレスを取得
+
+		while (pObject != NULL)
+		{ // 次のオブジェクトがある限りループ
+			CObject* pObjectNext = pObject->GetNext();	// 次のオブジェクトへのポインタを設定
+			bool bOneCollision = false;
+
+			// オブジェクトとの当たり判定
+			if (pObject->GetType() != CObject::TYPE_FIELD)
+			{
+				pObject = pObjectNext;	// NULL判定を行う
+				continue;
+			}
+			// アイテムの場合
+			pField = static_cast<CField*>(pObject);
+
+			// 当たり判定処理を実行
+			if (pField->OnField(pos, CObject3D::GetDepth()) == false)
+			{
+				pObject = pObjectNext;	// NULL判定を行う
+				pField = NULL;
+				continue;
+			}
+			else
+			{
+				bOnField = true;
+				break;
+			}
+			pObject = pObjectNext;	// NULL判定を行う
+		}
+
+		if (bOnField == true)break;
 	}
 
+	if (pField == NULL) return;
+
+	// 設置処理
+	pos.y = pField->GetHeight(pos);
+
 	// 位置更新
-	pos.y = fHeight + 0.1f;
+	pos.y += 0.1f;
 	CObject3D::SetPosition(pos);
-	CObject3D::SetRotation(rot);
 }

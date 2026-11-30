@@ -54,6 +54,7 @@ char CBlock::m_apModelName[MAX_BLOCK][MAX_STRING] = {};
 CBlock::CBlock(CObject::PRIORITY priority) : CObjectX(priority)
 {
 	// ’l‚ÌƒNƒŠƒA
+	m_pShadow = NULL;	// ‰e
 	m_move = INIT_D3DVEC3;	// ˆÚ“®—Ê
 	m_fLength = 0.0f;	// ‘ÎŠpü‚Ì’·‚³
 	m_fAngle = 0.0f;	// ‘ÎŠpü‚ÌŠp“x
@@ -114,6 +115,9 @@ HRESULT CBlock::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, int type, bool bGravity)
 	m_fLength = sqrtf(m_fWidth * m_fWidth + m_fDepth * m_fDepth) * 0.5f;	// ‘ÎŠpü‚Ì’·‚³
 	m_fAngle = atan2f(m_fWidth, m_fDepth);				// ‘ÎŠpü‚Ì’·‚³
 	m_bGravity = bGravity;	// d—Í
+
+	if (m_bGravity == true) return S_OK;
+	m_pShadow = CShadow::Create(CShadow::TYPE_SQUARE, pos, INIT_D3DVEC3, m_fWidth * 0.5f, m_fDepth * 0.5f);
 	return S_OK;
 }
 
@@ -124,6 +128,7 @@ void CBlock::Uninit(void)
 {
 	// ƒIƒuƒWƒFƒNƒg”jŠü
 	CObjectX::Uninit();
+	m_pShadow = NULL;
 	m_nNumAll--;
 }
 
@@ -167,6 +172,9 @@ void CBlock::Update(void)
 
 	// ƒXƒP[ƒ‹ŠÇ—
 	UpdateScale();
+
+	if (m_pShadow == NULL) return;
+	m_pShadow->SetPosition(CObjectX::GetPosition());
 }
 
 //=============================

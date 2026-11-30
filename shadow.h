@@ -42,7 +42,7 @@ public:
 	void Uninit(void);
 	void Update(void);
 	void Draw(void);
-	void SetPosition(D3DXVECTOR3 pos, D3DXVECTOR3 rot, CField* pField);
+	void SetPosition(D3DXVECTOR3 pos);
 	static int GetNumAll(void) { return m_nNumAll; }
 
 private:

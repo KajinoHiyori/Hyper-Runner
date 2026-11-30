@@ -12,6 +12,7 @@
 #include "main.h"
 #include "objectX.h"
 #include "loadscripts.h"
+#include "shadow.h"
 
 //=============================
 // マクロ定義
@@ -27,6 +28,7 @@
 //=============================
 class CField;	// フィールドクラス
 class CMagma;	// マグマクラス
+class CShadow;	// 影
 
 //=============================
 // ブロッククラス
@@ -51,6 +53,7 @@ public:
 	D3DXVECTOR3 GetPosition(void) { return CObjectX::GetPosition(); }
 	D3DXVECTOR3 GetRotation(void) { return CObjectX::GetRotation(); }
 	void SetBound(void);
+	void Release(void) { CObjectX::Release(); if (m_pShadow != NULL) { m_pShadow->Release(); } }
 	static int GetNumAll(void) { return m_nNumAll; }
 	static void LoadInfo(void);
 	static void LoadSetting(const char* pFileName);
@@ -62,6 +65,7 @@ private:
 	void UpdateScale(void);
 	void UpdateGame(void);
 	static int m_nNumAll;	// 総数
+	CShadow* m_pShadow;	// 影
 	int m_nType;		// 種類
 	D3DXVECTOR3 m_move;	// 移動量
 	float m_fWidth;		// 横幅

@@ -119,7 +119,7 @@ HRESULT CMonkyBar::Init(D3DXVECTOR3 pos)
 
 	// シャドウの生成
 	if (m_pShadow != NULL) return E_FAIL;
-//	m_pShadow = CShadow::Create(SHADOW_POS, 20.0f);
+	m_pShadow = CShadow::Create(CShadow::TYPE_SQUARE, pos, INIT_D3DVEC3, CObjectX::GetVtxMax().x * 2.0f, CObjectX::GetVtxMax().z * 2.0f);
 
 	return S_OK;
 }
@@ -168,7 +168,7 @@ void CMonkyBar::Update(void)
 
 	if (m_pShadow == NULL) return;
 	// 影の位置更新
-	//m_pShadow->SetPosition(SHADOW_POS);
+	m_pShadow->SetPosition(CObjectX::GetPosition());
 }
 
 //=============================
