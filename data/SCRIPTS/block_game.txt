@@ -6,24 +6,40 @@ BLOCKSET
 
 #AREA0
 #[中央]中央のルートを塞ぐ
-	TYPE = 2
+	TYPE = 3
 	GRAVITY = 1
 	POS = 0.0 100.0 -8000.0
 	ROT = 0.0 0.0 0.0
 
+	TYPE = 3
+	GRAVITY = 1
+	POS = 0.0 100.0 -7800.0
+	ROT = 0.0 0.0 0.0
+
+	TYPE = 3
+	GRAVITY = 1
+	POS = 0.0 100.0 -7600.0
+	ROT = 0.0 0.0 0.0
+
+
+	TYPE = 3
+	GRAVITY = 1
+	POS = 0.0 100.0 -7400.0
+	ROT = 0.0 0.0 0.0
+
 #AREA1
 #[左]連続ジャンプで空中Aへ
-	TYPE = 3
+	TYPE = 6
 	GRAVITY = 1
 	POS = -400.0 100.0 -8000.0
 	ROT = 0.0 0.0 0.0
-	
-	TYPE = 3
+
+	TYPE = 6
 	GRAVITY = 1
 	POS = -400.0 100.0 -7800.0
 	ROT = 0.0 0.0 0.0
-	
-	TYPE = 0
+
+	TYPE = 1
 	GRAVITY = 1
 	POS = -400.0 100.0 -7600.0
 	ROT = 0.0 0.0 0.0
@@ -32,40 +48,40 @@ BLOCKSET
 	GRAVITY = 1
 	POS = -400.0 100.0 -7400.0
 	ROT = 0.0 0.0 0.0
-	
-	TYPE = 1
-	GRAVITY = 1
-	POS = -400.0 175.0 -7200.0
-	ROT = 0.0 0.0 0.0
-	
-	TYPE = 1
-	GRAVITY = 1
-	POS = -400.0 175.0 -7000.0
+
+	TYPE = 6
+	GRAVITY = 0
+	POS = -400.0 90.0 -7200.0
 	ROT = 0.0 0.0 0.0
 
-	TYPE = 1
+	TYPE = 6
+	GRAVITY = 0
+	POS = -400.0 170.0 -7000.0
+	ROT = 0.0 0.0 0.0
+
+	TYPE = 3
 	GRAVITY = 1
 	POS = -400.0 175.0 -6800.0
 	ROT = 0.0 0.0 0.0
 
-	TYPE = 1
+	TYPE = 3
 	GRAVITY = 1
 	POS = -400.0 175.0 -6600.0
 	ROT = 0.0 0.0 0.0
-	
-	TYPE = 7
+
+	TYPE = 5
 	GRAVITY = 0
 	POS = -400.0 250.0 -6400.0
 	ROT = 0.0 0.0 0.0
-	
-	TYPE = 7
+
+	TYPE = 5
 	GRAVITY = 0
 	POS = -400.0 250.0 -6200.0
 	ROT = 0.0 0.0 0.0
 
 #AREA2
 #[右]シンプルなジャンプで空中Aへ
-	TYPE = 5
+	TYPE = 6
 	GRAVITY = 1
 	POS = 400.0 250.0 -7900.0
 	ROT = 0.0 0.0 0.0
@@ -86,70 +102,74 @@ BLOCKSET
 	ROT = 0.0 0.0 0.0
 
 #AREA3
-#空中A
-	TYPE = 0
-	GRAVITY = 0
-	POS = 0.0 300.0 -7100.0
+	TYPE = 3
+	GRAVITY = 1
+	POS = 0.0 250.0 -7200.0
 	ROT = 0.0 0.0 0.0
 
-	TYPE = 0
-	GRAVITY = 0
-	POS = 0.0 300.0 -6900.0
+	TYPE = 3
+	GRAVITY = 1
+	POS = 0.0 250.0 -7000.0
 	ROT = 0.0 0.0 0.0
 
-	TYPE = 0
-	GRAVITY = 0
-	POS = 0.0 300.0 -6700.0
+	TYPE = 3
+	GRAVITY = 1
+	POS = 0.0 250.0 -6800.0
 	ROT = 0.0 0.0 0.0
 
-	TYPE = 0
-	GRAVITY = 0
-	POS = 0.0 300.0 -6500.0
+	TYPE = 3
+	GRAVITY = 1
+	POS = 0.0 250.0 -6600.0
 	ROT = 0.0 0.0 0.0
 
-	TYPE = 0
-	GRAVITY = 0
-	POS = 0.0 300.0 -6300.0
+	TYPE = 3
+	GRAVITY = 1
+	POS = 0.0 250.0 -6400.0
 	ROT = 0.0 0.0 0.0
 
-	TYPE = 0
-	GRAVITY = 0
-	POS = 0.0 300.0 -6100.0
+	TYPE = 3
+	GRAVITY = 1
+	POS = 0.0 250.0 -6200.0
 	ROT = 0.0 0.0 0.0
 
-	TYPE = 0
-	GRAVITY = 0
-	POS = 0.0 300.0 -5900.0
+	TYPE = 3
+	GRAVITY = 1
+	POS = 0.0 250.0 -6000.0
 	ROT = 0.0 0.0 0.0
 
-	TYPE = 0
-	GRAVITY = 0
-	POS = 0.0 300.0 -5700.0
+	TYPE = 3
+	GRAVITY = 1
+	POS = 0.0 250.0 -5800.0
 	ROT = 0.0 0.0 0.0
 
-	TYPE = 0
-	GRAVITY = 0
-	POS = 0.0 300.0 -5500.0
+	TYPE = 3
+	GRAVITY = 1
+	POS = 0.0 250.0 -5600.0
+	ROT = 0.0 0.0 0.0
+
+	TYPE = 3
+	GRAVITY = 1
+	POS = 0.0 250.0 -5400.0
 	ROT = 0.0 0.0 0.0
 
 #AREA4
 #[右]AREA1、2で乗れなかった場合の救済エリア
-	TYPE = 3
+	TYPE = 6
 	GRAVITY = 1
 	POS = 400.0 100.0 -6300.0
 	ROT = 0.0 0.0 0.0
 
-	TYPE = 3
+	TYPE = 6
 	GRAVITY = 0
 	POS = 400.0 150.0 -6100.0
 	ROT = 0.0 0.0 0.0
-	
-	TYPE = 6
+
+	TYPE = 4
 	GRAVITY = 0
 	POS = 400.0 250.0 -5900.0
 	ROT = 0.0 0.0 0.0
-	
-		TYPE = 6
+
+	TYPE = 4
 	GRAVITY = 0
 	POS = 400.0 250.0 -5700.0
 	ROT = 0.0 0.0 0.0

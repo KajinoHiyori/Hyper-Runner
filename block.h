@@ -18,10 +18,10 @@
 // マクロ定義
 //=============================
 #define MAX_BLOCK			(16)	// ブロックの種類の最大数
-#define BLOCKIDX_BOUND		(3)	// バウンドブロック
 #define BOUND_HEIGHT		(40.0f)	// バウンド時の高度
-#define BLOCKIDX_TOLEFT		(6)	// 左移動ブロック
-#define BLOCKIDX_TORIGHT	(7)	// 右移動ブロック
+#define BLOCKIDX_TOLEFT		(4)	// 左移動ブロック
+#define BLOCKIDX_TORIGHT	(5)	// 右移動ブロック
+#define BLOCKIDX_BOUND		(6)	// バウンドブロック
 
 //=============================
 // 前方宣言
