@@ -140,20 +140,67 @@ void CMonkyBarEvent::Release(void)
 //=============================
 CMonkyBarEvent* CMonkyBarEvent::CollisionArea(D3DXVECTOR3 pos, CPlayer* pPlayer)
 {
-	if (pos.x <= m_fLeft || pos.x >= m_fRight || pos.z <= m_fFront || pos.z >= m_fDepth) return NULL;	// XZ方向で範囲外
+	CManager::GetDebugProc()->Print("m_fLeft %f, m_fRight %f, m_fFront %f, m_fDepth %f\n", m_fLeft, m_fRight, m_fFront, m_fDepth);
 
+	if (/*pos.x <= m_fLeft || pos.x >= m_fRight || */pos.z <= m_fFront || pos.z >= m_fDepth)
+	{
+		return NULL;	// XZ方向で範囲外
+	}
 	CPlayer::MONKYSTATE monkyState = pPlayer->GetMonkyState();
-	if (sqrtf((pos.y - m_pos.y) * (pos.y - m_pos.y)) >= BAR_RADIUS && (monkyState ==CPlayer::MONKYSTATE_NONE || monkyState == CPlayer::MONKYSTATE_READY))return NULL;
+	if (sqrtf((pos.y - m_pos.y) * (pos.y - m_pos.y)) >= BAR_RADIUS && (monkyState == CPlayer::MONKYSTATE_NONE || monkyState == CPlayer::MONKYSTATE_READY))
+	{
+		return NULL;
+	}
+	
 	if (m_bCurrent == true) return this;
 
 	// 最も近いバーを設定
 	float* pLength = new float[m_nNumBar];
+	float* pLengthSort = new float[m_nNumBar];
 	for (int nCntBar = 0; nCntBar < m_nNumBar; nCntBar++)
 	{
-
+		pLength[nCntBar] = sqrtf((m_apBar[nCntBar]->GetPosition().z - pos.z) * (m_apBar[nCntBar]->GetPosition().z - pos.z));
+		pLengthSort[nCntBar] = pLength[nCntBar];
 	}
+
+	// 近い順に並べ替える
+	float fSub = 0.0f; // 判定用仮代入
+	for (int nCount = 0; nCount < m_nNumBar; nCount++)
+	{
+		for (int nCount1 = 0; nCount1 < m_nNumBar; nCount1++)
+		{
+			if (pLengthSort[nCount] < pLengthSort[nCount1])
+			{ // ソート
+				fSub = pLengthSort[nCount];				// 仮代入に先頭要素を代入
+				pLengthSort[nCount] = pLengthSort[nCount1];	// 判定した数字を先頭要素に代入する
+				pLengthSort[nCount1] = fSub;				// 数値を戻す
+			}
+		}
+	}
+
+	// どれが一番近いかを判定
+	int nIdx = -1;
+	for (int nCount = 0; nCount < m_nNumBar; nCount++)
+	{
+		if (pLength[nCount] == pLengthSort[0])
+		{
+			nIdx = nCount;
+		}
+	}
+
+	if (nIdx == -1)
+	{ // ソートエラー
+		SAFE_DELETE_PLURAL(pLength);
+		SAFE_DELETE_PLURAL(pLengthSort); 
+		return NULL;
+	}
+
+	m_nIdxCollision = nIdx;
 	// 長さを破棄
 	SAFE_DELETE_PLURAL(pLength);
+	SAFE_DELETE_PLURAL(pLengthSort);
+	m_bCurrent = true;
+
 	return this;
 }
 

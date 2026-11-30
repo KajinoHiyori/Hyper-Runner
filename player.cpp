@@ -613,15 +613,6 @@ void CPlayer::Move(void)
 		}
 	}
 #endif
-
-	if (m_bJump == true)
-	{
-		m_monkyState = MONKYSTATE_READY;
-	}
-	else
-	{
-		m_monkyState = MONKYSTATE_NONE;
-	}
 }
 
 //=============================
@@ -680,6 +671,7 @@ void CPlayer::ChangeLine(int nChangeDir)
 	m_move.x = CHANGE_X * nChangeDir;
 	m_move.y = JUMP;
 	m_bJump = true;
+	m_monkyState = MONKYSTATE_READY;
 
 	// 下半身でジャンプモーションを設定
 	m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_JUMP, true, BLEND_FRAME);
@@ -741,6 +733,7 @@ void CPlayer::CollisionField(void)
 	m_move.y = 0.0f;
 	m_bJump = false;
 	m_pos.y = pField->GetHeight(m_pos);
+	m_monkyState = MONKYSTATE_NONE;
 
 	// 接地時のモーション管理
 	SetMoveMotion();
@@ -826,6 +819,7 @@ bool CPlayer::CollisionBlock(void)
 					{
 						m_bJump = false;
 						m_bOnBlock = true;
+						m_monkyState = MONKYSTATE_NONE;
 					}
 					bHeight = true;
 				}
@@ -911,7 +905,7 @@ void CPlayer::CollisionMonkyBar(CMonkyBarEvent* pEvent, int nKeyOld)
 
 	if (m_apMotion[DIV_MOTION_UPPER]->GetType() != MOTIONUPPER_MONKYBAR && m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_MONKYBAR)
 	{ // モーション切り替え
-		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_MONKYBAR, true, BLEND_FRAME);
+		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_MONKYBAR, false, BLEND_FRAME);
 		m_monkyState = MONKYSTATE_LEFT;
 	}
 
@@ -919,7 +913,7 @@ void CPlayer::CollisionMonkyBar(CMonkyBarEvent* pEvent, int nKeyOld)
 	CMonkyBar* pBar = pEvent->CollisionBar(m_monkyState, m_monkyStateOld);
 	if (pBar == NULL)
 	{ // 通常状態に戻す
-		if (m_monkyState != MONKYSTATE_NONE)
+		if (m_monkyState == MONKYSTATE_LEFT || m_monkyState == MONKYSTATE_RIGHT)
 		{
 			m_monkyState = MONKYSTATE_NONE;
 			m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, BLEND_FRAME);
