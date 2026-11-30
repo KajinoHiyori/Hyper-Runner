@@ -41,6 +41,7 @@ public:
 	void Release(void);
 	CMonkyBarEvent* CollisionArea(D3DXVECTOR3 pos, CPlayer* pPlayer);
 	CMonkyBar* CollisionBar(int nKey, int nKeyOld);
+	static void LoadSetting(const char* pFileName);
 
 private:
 	CMonkyBar** m_apBar;	// ‰_’ò

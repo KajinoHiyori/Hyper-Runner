@@ -56,10 +56,11 @@ CGoal* CGame::m_pGoal = NULL;		// ゴールへのポインタ
 #define TIMER_POS		(D3DXVECTOR3(640.0f, 100.0f, 0.0f))	// タイマー生成位置
 #define GOAL_LINE		(4750.0f)	// ゴールの位置
 // ファイルパス
-#define BLOCK_SETTINGPATH	("data\\SCRIPTS\\block_game.txt")	// ゲーム内でのブロック設置情報
-#define ITEM_SETTINGPATH	("data\\SCRIPTS\\item_game.txt")	// ゲーム内でのアイテム設置情報
-#define MESHSKIN_PATH		("data\\SCRIPTS\\meshskin_flat.txt")	// メッシュスキンの設置情報
-#define STAGE_PATH			("data\\SCRIPTS\\stage_game.txt")		// ステージ情報
+#define BLOCK_SETTINGPATH		("data\\SCRIPTS\\block_game.txt")		// ゲーム内でのブロック設置情報
+#define MONKYBAR_SETTINGPATH	("data\\SCRIPTS\\monkybar_game.txt")	// ゲーム内での雲梯設置情報
+#define ITEM_SETTINGPATH		("data\\SCRIPTS\\item_game.txt")		// ゲーム内でのアイテム設置情報
+#define MESHSKIN_PATH			("data\\SCRIPTS\\meshskin_flat.txt")	// メッシュスキンの設置情報
+#define STAGE_PATH				("data\\SCRIPTS\\stage_game.txt")		// ステージ情報
 
 //=============================
 // コンストラクタ
@@ -149,7 +150,7 @@ HRESULT CGame::Init(void)
 	// ブロックを生成
 	CBlock::LoadSetting(BLOCK_SETTINGPATH);
 
-	CMonkyBarEvent::Create(D3DXVECTOR3(0.0f, 250.0f, 500.0f), 10);
+	CMonkyBarEvent::LoadSetting(MONKYBAR_SETTINGPATH);
 
 	// アイテムを生成
 	//CItem::LoadSetting(ITEM_SETTINGPATH);

@@ -12,6 +12,7 @@
 #include "player.h"
 #include "manager.h"
 #include "debugproc.h"
+#include "loadscripts.h"
 
 //=============================
 // マクロ定義
@@ -220,4 +221,78 @@ CMonkyBar* CMonkyBarEvent::CollisionBar(int nKey, int nKeyOld)
 	
 	CManager::GetDebugProc()->Print("m_nIdxCollision %d\n", m_nIdxCollision);
 	return m_apBar[m_nIdxCollision];
+}
+
+#define MONKYBARSET		("MONKYBARSET")		// MONKYBARSET
+#define END_MONKYBARSET	("END_MONKYBARSET")	// END_MONKYBARSET
+#define NUM				("NUM")				// NUM
+//=============================
+// 雲梯配置情報読み取り
+//=============================
+void CMonkyBarEvent::LoadSetting(const char* pFileName)
+{
+	// スクリプト読み込み処理インスタンス生成
+	CLoadScripts* pLoadScripts = NULL;
+	pLoadScripts = new CLoadScripts;
+
+	bool bLoadEnd = false;		// 読み込み終了フラグ
+	char aString[MAX_STRING];		// ローカルで文字列を格納
+	char aStringCopy[MAX_STRING];	// ローカルで文字列を格納[コピー]
+	char aFileName[MAX_STRING];	// ローカルで文字列を格納[コピー]
+	memset(&aFileName[0], 0, sizeof aFileName);
+	D3DXVECTOR3 pos;	// 位置
+	int nNum = 0;	// 総数
+
+	// ファイルを開く
+	FILE* pFile = fopen(pFileName, "r");
+
+	if (pFile == NULL)
+	{ // 読み込みに失敗
+		return;
+	}
+
+	do
+	{ // 文字列のクリア
+		memset(&aString[0], 0, sizeof aString);
+		memset(&aStringCopy[0], 0, sizeof aStringCopy);
+
+		// 読み込んだ行の文字列判定
+		fgets(&aString[0], MAX_STRING, pFile);	// 1行読み込む
+		pLoadScripts->Judgment(&aString[0], &aStringCopy[0]);	// 有効文字抜き取り
+
+		if (strstr(&aStringCopy[0], MONKYBARSET) != NULL)
+		{ // MONKYBARSETを読み込んだ
+			while (1)
+			{
+				// 文字列のクリア
+				memset(&aString[0], 0, sizeof aString);
+				memset(&aStringCopy[0], 0, sizeof aStringCopy);
+
+				// 読み込んだ行の文字列判定
+				fgets(&aString[0], MAX_STRING, pFile);	// 1行読み込む
+				pLoadScripts->Judgment(&aString[0], &aStringCopy[0]);	// 有効文字抜き取り
+
+				if (strstr(&aStringCopy[0], NUM) != NULL)
+				{ // NUMを読み込んだ
+					nNum = pLoadScripts->LoadInt(&aStringCopy[0]);
+				}
+				if (strstr(&aStringCopy[0], POS) != NULL)
+				{ // POSを読み込んだ
+					pos = pLoadScripts->LoadVector3(&aStringCopy[0]);
+					CMonkyBarEvent::Create(pos, nNum);
+				}
+				if (strstr(&aStringCopy[0], END_MONKYBARSET) != NULL)
+				{ // END_MONKYBARSETを読み込んだ
+					bLoadEnd = true;
+					break;
+				}
+			}
+		}
+	} while (bLoadEnd == false);
+
+	// ファイルを閉じる
+	fclose(pFile);
+
+	// スクリプト破棄
+	SAFE_DELETE_SINGULAR(pLoadScripts);
 }

@@ -886,13 +886,13 @@ bool CPlayer::CollisionBlock(void)
 		m_pos.y = fHeight;
 		// 設置時のモーション管理
 		SetBlockMotion();
+		m_bOnBlock = true;
 	}
 	else if (bHead == true)
 	{ // ブロックに頭をぶつける
 		m_pos.y = fHead;
 		return false;
 	}
-
 
 #ifdef ENABLE_KNOCKBACK
 	if (m_bKockback == true) return false;
@@ -912,6 +912,11 @@ bool CPlayer::CollisionBlock(void)
 
 	m_move.z = m_fSpeed;
 	m_bOnBlock = false;
+	if (m_bOnBlockOld == true && m_bOnBlock == false)
+	{
+		m_monkyState = MONKYSTATE_READY;
+		m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_FALLX, true, BLEND_FRAME);
+	}
 	return false;
 }
 
@@ -951,7 +956,6 @@ void CPlayer::CollisionMonkyBar(CMonkyBarEvent* pEvent, int nKeyOld)
 	}
 
 	SetPosFromArm(pBar, posArm);
-//	CEffect::Create(GetArmPos(MODEL_11LEFTARM), INIT_D3DVEC3, COLOR_GREEN, CEffect::TYPE_001, 1000);
 }
 
 //=============================
