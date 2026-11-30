@@ -142,7 +142,7 @@ CMonkyBarEvent* CMonkyBarEvent::CollisionArea(D3DXVECTOR3 pos, CPlayer* pPlayer)
 {
 	CManager::GetDebugProc()->Print("m_fLeft %f, m_fRight %f, m_fFront %f, m_fDepth %f\n", m_fLeft, m_fRight, m_fFront, m_fDepth);
 
-	if (/*pos.x <= m_fLeft || pos.x >= m_fRight || */pos.z <= m_fFront || pos.z >= m_fDepth)
+	if (pos.x <= m_fLeft || pos.x >= m_fRight || pos.z <= m_fFront || pos.z >= m_fDepth)
 	{
 		return NULL;	// XZ•ûŒü‚Å”ÍˆÍŠO
 	}

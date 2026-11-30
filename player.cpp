@@ -757,7 +757,7 @@ void CPlayer::CollisionMagma(CMagma* pMagma)
 	{
 	case CScene::MODE_GAME:	// ゲーム中
 		static_cast<CGame*>(CManager::GetScene())->DeletePlayer();
-		CManager::GetFade()->SetFade(CFade::TYPE_ALPHA, SCREEN_CENTER, COLOR_BLACK, CScene::MODE_RESULT);
+		CManager::GetFade()->SetFade(CFade::TYPE_ALPHA, SCREEN_CENTER, COLOR_BLACK, CScene::MODE_GAME);
 		break;
 	}
 }
@@ -769,6 +769,7 @@ bool CPlayer::CollisionBlock(void)
 {
 	bool bColl = false;
 	bool bHeight = false;
+	bool bHeightAll = false;
 	float fHeight = 0.0f;
 	bool bHead = false;
 	float fHead = 0.0f;
@@ -796,6 +797,8 @@ bool CPlayer::CollisionBlock(void)
 			int nType = pBlock->GetType();
 			// 当たり判定処理を実行
 			D3DXVECTOR3 pos = m_pos;
+			int nChangeDir = 0;	// 移動方向
+
 			if (pBlock->Collision(&pos, m_posOld, m_fRadius, MARGINE))
 			{
 				bHeight = pBlock->CollisionHeight(m_pos, m_posOld, HEIGHT, MARGINE, false);
@@ -803,25 +806,55 @@ bool CPlayer::CollisionBlock(void)
 				if (bHeight == true && pBlock->CollisionHeight(D3DXVECTOR3(m_pos.x, m_pos.y + FOOT_HEIGHT, m_pos.z), D3DXVECTOR3(m_posOld.x, m_posOld.y + FOOT_HEIGHT, m_posOld.z), HEIGHT, MARGINE, false) == false)
 				{ // ブロックに乗り上げる
 					fHeight = posBlock.y + vtxMax.y;
-					if (nType == BLOCKIDX_BOUND)
-					{ // バウンドブロック
+					// 種類に応じて処理を変化
+					switch (nType)
+					{
+					case BLOCKIDX_BOUND:	// バウンドブロック
 						m_move.y = BOUND_HEIGHT;
 						pBlock->SetBound();
 						m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_JUMP, true, BLEND_FRAME);
-					}
-					else if (nType == BLOCKIDX_BREAK)
-					{ // 破壊可能ブロック
-						pBlock->SetBreak();
-						m_bJump = false;
-						m_bOnBlock = true;
-					}
-					else
-					{
+						break;
+
+					case BLOCKIDX_TOLEFT:	// 左に移動
+						if (m_nLine == LINE_LEFT)
+						{
+							nChangeDir = 0;
+						}
+						else
+						{
+							m_nLineOld = m_nLine;
+							m_nLine--;
+							nChangeDir = -1;
+						}
+						// 列切り替え処理
+						ChangeLine(nChangeDir);
+						pBlock->SetBound();
+						break;
+
+					case BLOCKIDX_TORIGHT:	// 右に移動
+						if (m_nLine == LINE_RIGHT)
+						{
+							nChangeDir = 0;
+						}
+						else
+						{
+							m_nLineOld = m_nLine;
+							m_nLine++;
+							nChangeDir = 1;
+						}
+
+						// 列切り替え処理
+						ChangeLine(nChangeDir);
+						pBlock->SetBound();
+						break;
+
+					default:	// 通常
 						m_bJump = false;
 						m_bOnBlock = true;
 						m_monkyState = MONKYSTATE_NONE;
+						bHeightAll = true;
+						break;
 					}
-					bHeight = true;
 				}
 				else if (m_pos.y + HEIGHT >= posBlock.y + vtxMin.y && m_pos.y + FOOT_HEIGHT < posBlock.y + vtxMin.y && m_pos.y >= m_posOld.y)
 				{ // ブロックの下端に頭をぶつける
@@ -837,23 +870,9 @@ bool CPlayer::CollisionBlock(void)
 				}
 				else
 				{ // 側面で接触
-#ifdef ENABLE_KNOCKBACK
-					m_bKockback = true;
-					m_move.z = KNOCKBACK_Z;
-					if (m_bJump == false)
-					{ // 接地中のみY方向にも跳ね返り
-						m_move.y = KNOCKBACK_Y;
-						m_bJump = true;
-					}
-					if (nType == BLOCKIDX_BOUND || nType == BLOCKIDX_BREAK)
-					{ // 破壊可能ブロック
-						m_move.x *= -1.0f;
-					}
-					pBlock->SetBound();
-#endif
+					m_move.z = 0.0f;
 					bColl = true;
-					m_pos = pos;
-					return true;
+					m_pos.x = pos.x;
 				}
 			}
 			
@@ -862,7 +881,7 @@ bool CPlayer::CollisionBlock(void)
 	}
 
 	// 座標を更新
-	if (bHeight == true)
+	if (bHeightAll == true)
 	{ // ブロック状にいる
 		m_pos.y = fHeight;
 		// 設置時のモーション管理

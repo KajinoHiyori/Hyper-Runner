@@ -20,6 +20,7 @@
 //=============================
 // マクロ定義
 //=============================
+#define COLOR_SHADOW		(D3DXCOLOR(0.0f, 0.0f, 0.0f, 0.5f))	// 影
 
 //=============================
 // 静的メンバ変数宣言
@@ -87,7 +88,7 @@ HRESULT CShadowST::Init(D3DXVECTOR3 pos, float fRadius)
 
 	// ポリゴンの用意
 	if (m_pShadow != NULL) return S_OK;
-	m_pShadow = CPolygon2D::Create(SCREEN_CENTER, SHADOW_WIDTH, SHADOW_HEIGHT, COLOR_BLACK);
+	m_pShadow = CPolygon2D::Create(SCREEN_CENTER, SHADOW_WIDTH, SHADOW_HEIGHT, COLOR_SHADOW);
 
 	return S_OK;
 }

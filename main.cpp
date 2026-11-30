@@ -19,8 +19,7 @@
 //#define FULL_SCREEN	(FALSE)	// フルスクリーン状態を管理[TRUE : 通常 / FALSE : フルスクリーン]
 #define FULL_SCREEN	(TRUE)	// フルスクリーン状態を管理[TRUE : 通常 / FALSE : フルスクリーン]
 #endif // _DEBUG
-
-#define MAX_POLYGON	(2)	// オブジェクト最大数
+#define FPS_DEFAULT	(60)	// FPS
 
 //=============================
 // プロトタイプ宣言
@@ -146,7 +145,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hInstancePrev, LPSTR lpCmdLine
 				dwFPSLastTime = dwCurrentTime;	// FPSを測定した時刻を保存
 				dwFrameCount = 0;		// フレームレートのクリア
 			}
-			if ((dwCurrentTime - dwExecLastTime) >= (1000 / 60))
+			if ((dwCurrentTime - dwExecLastTime) >= (1000 / FPS_DEFAULT))
 			{
 				dwExecLastTime = dwCurrentTime;	// 処理開始の時刻(現在時刻)を保存
 				

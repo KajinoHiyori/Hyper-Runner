@@ -16,10 +16,11 @@
 //=============================
 // マクロ定義
 //=============================
-#define MAX_BLOCK	(16)	// ブロックの種類の最大数
-#define BLOCKIDX_BOUND	(3)	// バウンドブロック
-#define BOUND_HEIGHT	(40.0f)	// バウンド時の高度
-#define BLOCKIDX_BREAK	(4)	// 破壊ブロック
+#define MAX_BLOCK			(16)	// ブロックの種類の最大数
+#define BLOCKIDX_BOUND		(3)	// バウンドブロック
+#define BOUND_HEIGHT		(40.0f)	// バウンド時の高度
+#define BLOCKIDX_TOLEFT		(6)	// 左移動ブロック
+#define BLOCKIDX_TORIGHT	(7)	// 右移動ブロック
 
 //=============================
 // 前方宣言
@@ -50,7 +51,6 @@ public:
 	D3DXVECTOR3 GetPosition(void) { return CObjectX::GetPosition(); }
 	D3DXVECTOR3 GetRotation(void) { return CObjectX::GetRotation(); }
 	void SetBound(void);
-	void SetBreak(void) { m_bScaing = true; }
 	static int GetNumAll(void) { return m_nNumAll; }
 	static void LoadInfo(void);
 	static void LoadSetting(const char* pFileName);

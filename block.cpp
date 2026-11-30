@@ -474,15 +474,7 @@ void CBlock::UpdateScale(void)
 	float fDiffY = 0.0f;
 	switch (m_nType)
 	{
-	case BLOCKIDX_BREAK:	// 破壊可能
-		fDiffY = -1.0f;
-		scl.y = 1.0f + fDiffY * fRate;
-		if (m_fScaleCounter >= SCALE_CHANGER)
-		{
-			m_fScaleCounter = 0.0f;
-			scl = INIT_SCALE;
-			Release();	// 潰れて破棄
-		}
+	case -1:
 		break;
 
 	default:	// バウンド処理
