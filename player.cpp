@@ -164,7 +164,6 @@ HRESULT CPlayer::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot)
 	if (m_apMotion[DIV_MOTION_UPPER] != NULL)
 	{
 		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, false, 0);
-		m_monkyState = MONKYSTATE_READY;	// 雲梯状態を管理
 	}
 	m_apMotion[DIV_MOTION_UNDER]->SetFrame(MOTIONUNDER_RUN, FASTRUN_FRAME);
 
@@ -228,10 +227,8 @@ void CPlayer::Update(void)
 	for (int nCntDiv = 0; nCntDiv < DIV_MOTION_MAX; nCntDiv++)
 	{
 		if (m_apMotion[nCntDiv] == NULL) continue;
-	//	m_apMotion[nCntDiv]->Update();
+		m_apMotion[nCntDiv]->Update();
 	}
-
-	m_apMotion[DIV_MOTION_UPPER]->Update();
 
 	// シーンごとに処理を分割
 	switch (mode)
@@ -265,6 +262,11 @@ void CPlayer::Update(void)
 	{ // 雲梯処理
 		CollisionMonkyBar(pMonkyEvent, nKeyOld);
 	}
+	else if (m_monkyState != MONKYSTATE_NONE && m_monkyState != MONKYSTATE_READY)
+	{
+		m_monkyState = MONKYSTATE_NONE;
+		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, BLEND_FRAME);
+	}
 
 	// 影の更新
 	if (m_pShadowST != NULL)
@@ -286,17 +288,19 @@ void CPlayer::Update(void)
 	D3DXVECTOR3 pos = GetArmPos(MODEL_11LEFTARM);
 	D3DXVECTOR3 pos1 = GetArmPos(MODEL_13RIGHTARM);
 	CManager::GetDebugProc()->Print("LeftArmPos[先端] %f, %f, %f\n", pos.x, pos.y, pos.z);
-	//if (m_monkyState == MONKYSTATE_NONE || m_monkyState == MONKYSTATE_READY)
-	//{
-	//}
-	//else if (nKey != nKeyOld && nKey == 0)
-	//{
-	//	CEffect::Create(pos, INIT_D3DVEC3, COLOR_CYAN, CEffect::TYPE_000, 1000);
-	//}
-	//else if (nKey != nKeyOld && nKey == 2)
-	//{
-	//	CEffect::Create(pos1, INIT_D3DVEC3, COLOR_RED, CEffect::TYPE_000, 1000);
-	//}
+#ifdef _DEBUG
+	if (m_monkyState == MONKYSTATE_NONE || m_monkyState == MONKYSTATE_READY)
+	{
+	}
+	else if (nKey != nKeyOld && nKey == 0)
+	{
+		CEffect::Create(pos, INIT_D3DVEC3, COLOR_CYAN, CEffect::TYPE_000, 100);
+	}
+	else if (nKey != nKeyOld && nKey == 2)
+	{
+		CEffect::Create(pos1, INIT_D3DVEC3, COLOR_RED, CEffect::TYPE_000, 100);
+	}
+#endif // _DEBUG
 	
 	// デバック表示=================================================================================
 	CDebugProc* pDebugProc = CManager::GetDebugProc();
@@ -486,11 +490,9 @@ void CPlayer::UpdateGame(void)
 		// 移動処理
 		Move();
 	}
-	else
-	{ // 雲梯にぶら下がっている場合の処理
-		// 雲梯用の移動処理
-		MoveMonky();
-	}
+
+	// X方向の移動処理
+	MoveXManager();
 
 #ifdef ENABLE_STAGESET
 	// ブロックを配置
@@ -504,10 +506,10 @@ void CPlayer::UpdateGame(void)
 	CollisionField();
 
 	// マグマとの判定
-	//CollisionMagma(static_cast<CGame*>(CManager::GetScene())->GetMagma());
+	CollisionMagma(static_cast<CGame*>(CManager::GetScene())->GetMagma());
 
 	// ゴール判定
-//	CollisionGoal(static_cast<CGame*>(CManager::GetScene())->GetGoal());
+	CollisionGoal(static_cast<CGame*>(CManager::GetScene())->GetGoal());
 }
 
 //=============================
@@ -575,8 +577,58 @@ void CPlayer::Move(void)
 	m_move.y -= GRAVITY;
 
 	// 移動量更新
-	m_pos += m_move;
+	m_pos.y += m_move.y;
+	m_pos.z += m_move.z;
 
+#else
+	float fMove = 1.0f;
+	if (pKeyboard->GetPress(DIK_W) == true)
+	{
+		m_pos.z += fMove;
+	}
+	if (pKeyboard->GetPress(DIK_S) == true)
+	{
+		m_pos.z -= fMove;
+	}
+	if (pKeyboard->GetPress(DIK_D) == true)
+	{
+		m_pos.x += fMove;
+	}
+	if (pKeyboard->GetPress(DIK_A) == true)
+	{
+		m_pos.x -= fMove;
+	}
+#endif // !ENABLE_MOVE
+
+	// 移動量の更新
+	m_move.y += (0.0f - m_move.y) * CORRECTION_MOVE;
+
+#ifdef ENABLE_KNOCKBACK
+	if (m_bKockback == true)
+	{
+		m_move.z += (0.0f - m_move.z) * CORRECTION_MOVE;
+		if (m_move.z >= END_KNOCKBACK)
+		{
+			m_bKockback = false;
+		}
+	}
+#endif
+
+	if (m_bJump == true)
+	{
+		m_monkyState = MONKYSTATE_READY;
+	}
+	else
+	{
+		m_monkyState = MONKYSTATE_NONE;
+	}
+}
+
+//=============================
+// 移動処理
+//=============================
+void CPlayer::MoveXManager(void)
+{
 	bool bFall = false;	// X方向の移動管理
 	// X方向管理
 	switch (m_nLine)
@@ -616,68 +668,8 @@ void CPlayer::Move(void)
 		m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_FALLX, true, BLEND_FRAME);
 	}
 
-#else
-	float fMove = 1.0f;
-	if (pKeyboard->GetPress(DIK_W) == true)
-	{
-		m_pos.z += fMove;
-	}
-	if (pKeyboard->GetPress(DIK_S) == true)
-	{
-		m_pos.z -= fMove;
-	}
-	if (pKeyboard->GetPress(DIK_D) == true)
-	{
-		m_pos.x += fMove;
-	}
-	if (pKeyboard->GetPress(DIK_A) == true)
-	{
-		m_pos.x -= fMove;
-	}
-#endif // !ENABLE_MOVE
-
-	// 移動量の更新
+	m_pos.x += m_move.x;
 	m_move.x += (0.0f - m_move.x) * CORRECTION_MOVE;
-	m_move.y += (0.0f - m_move.y) * CORRECTION_MOVE;
-
-#ifdef ENABLE_KNOCKBACK
-	if (m_bKockback == true)
-	{
-		m_move.z += (0.0f - m_move.z) * CORRECTION_MOVE;
-		if (m_move.z >= END_KNOCKBACK)
-		{
-			m_bKockback = false;
-		}
-	}
-#endif
-}
-
-#define MONKY_ANGLEADD	(2.4755413f)	// 角度の補正値
-//=============================
-// 移動処理
-//=============================
-void CPlayer::MoveMonky(void)
-{
-	int nKey = m_apMotion[DIV_MOTION_UPPER]->GetKey();
-	// 腕の位置に応じて移動量を変更
-	D3DXVECTOR3 posLeft = GetArmPos(MODEL_11LEFTARM);
-	D3DXVECTOR3 posRight = GetArmPos(MODEL_13RIGHTARM);
-
-	if (m_monkyState == MONKYSTATE_LEFT)
-	{ // 左腕を基点に移動
-		m_moveMonky.z = -(posLeft.z - m_posOldLeft.z);
-	}
-	else if (m_monkyState == MONKYSTATE_RIGHT)
-	{ // 右腕を基点に移動
-		m_moveMonky.z = -(posRight.z - m_posOldRight.z);
-	}
-
-	if (m_moveMonky.z >= 2.0f)
-	{
-		D3DXVECTOR3 pos = INIT_D3DVEC3;
-	}
-
-	m_pos += m_moveMonky;
 }
 
 //=============================
@@ -915,6 +907,8 @@ bool CPlayer::CollisionBlock(void)
 //=============================
 void CPlayer::CollisionMonkyBar(CMonkyBarEvent* pEvent, int nKeyOld)
 {
+	if (m_monkyState == MONKYSTATE_NONE) return;
+
 	if (m_apMotion[DIV_MOTION_UPPER]->GetType() != MOTIONUPPER_MONKYBAR && m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_MONKYBAR)
 	{ // モーション切り替え
 		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_MONKYBAR, true, BLEND_FRAME);
@@ -984,7 +978,7 @@ CMonkyBarEvent* CPlayer::CollisionArea(void)
 			// アイテムの場合
 			CMonkyBarEvent* pEvent = static_cast<CMonkyBarEvent*>(pObject);
 
-			if (pEvent->CollisionArea(pos)!= NULL)
+			if (pEvent->CollisionArea(pos, this)!= NULL)
 			{
 				return pEvent;
 			}

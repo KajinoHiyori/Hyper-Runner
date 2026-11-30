@@ -9,6 +9,7 @@
 //=============================
 #include "monkybar.h"
 #include "monkybarevent.h"
+#include "player.h"
 #include "manager.h"
 #include "debugproc.h"
 
@@ -30,6 +31,7 @@ CMonkyBarEvent::CMonkyBarEvent(CObject::PRIORITY priority) : CObject(priority)
 	m_fRight = 0.0f;	// ‰E’[
 	m_fDepth = 0.0f;	// ‰œ
 	m_fFront = 0.0f;	// è‘O
+	m_bCurrent = false;	// ‰ß‹‚É‚Ô‚ç‰º‚ª‚Á‚Ä‚¢‚½‚©
 }
 
 //=============================
@@ -64,7 +66,7 @@ CMonkyBarEvent* CMonkyBarEvent::Create(D3DXVECTOR3 pos, int nNum)
 	return NULL;
 }
 
-#define BAR_RADIUS			(10.0f)			// ‰_’ò‚Ì”¼Œa
+#define BAR_RADIUS			(50.0f)			// ‰_’ò‚Ì”¼Œa
 #define BAR_LENGTH			(100.0f)		// ‰_’ò‚Ì•
 #define BAR_DEPTH			(74.18f)	// ‰_’ò“¯m‚ÌŠÔŠu
 #define BAR_POS(nCntBar)	(D3DXVECTOR3(m_pos.x, m_pos.y, m_pos.z + nCntBar * BAR_DEPTH))	// ‰_’ò‚Ì¶¬ˆÊ’u
@@ -136,9 +138,22 @@ void CMonkyBarEvent::Release(void)
 //=============================
 // ”jŠüˆ—
 //=============================
-CMonkyBarEvent* CMonkyBarEvent::CollisionArea(D3DXVECTOR3 pos)
+CMonkyBarEvent* CMonkyBarEvent::CollisionArea(D3DXVECTOR3 pos, CPlayer* pPlayer)
 {
-	if (pos.x <= m_fLeft || pos.x >= m_fRight || pos.z <= m_fFront || pos.z >= m_fDepth) return NULL;	// ”ÍˆÍŠO
+	if (pos.x <= m_fLeft || pos.x >= m_fRight || pos.z <= m_fFront || pos.z >= m_fDepth) return NULL;	// XZ•ûŒü‚Å”ÍˆÍŠO
+
+	CPlayer::MONKYSTATE monkyState = pPlayer->GetMonkyState();
+	if (sqrtf((pos.y - m_pos.y) * (pos.y - m_pos.y)) >= BAR_RADIUS && (monkyState ==CPlayer::MONKYSTATE_NONE || monkyState == CPlayer::MONKYSTATE_READY))return NULL;
+	if (m_bCurrent == true) return this;
+
+	// Å‚à‹ß‚¢ƒo[‚ğİ’è
+	float* pLength = new float[m_nNumBar];
+	for (int nCntBar = 0; nCntBar < m_nNumBar; nCntBar++)
+	{
+
+	}
+	// ’·‚³‚ğ”jŠü
+	SAFE_DELETE_PLURAL(pLength);
 	return this;
 }
 

@@ -21,6 +21,7 @@
 // 前方宣言
 //=============================
 class CMonkyBar;	// 雲梯[1本]クラス
+class CPlayer;		// プレイヤークラス
 
 //=============================
 // 雲梯一括管理クラス
@@ -38,7 +39,7 @@ public:
 	void Draw(void);
 	void SetPosition(D3DXVECTOR3 pos) {}
 	void Release(void);
-	CMonkyBarEvent* CollisionArea(D3DXVECTOR3 pos);
+	CMonkyBarEvent* CollisionArea(D3DXVECTOR3 pos, CPlayer* pPlayer);
 	CMonkyBar* CollisionBar(int nKey, int nKeyOld);
 
 private:
@@ -50,6 +51,7 @@ private:
 	float m_fRight;	// 右端
 	float m_fDepth;	// 奥
 	float m_fFront;	// 手前
+	bool m_bCurrent;	// 過去にぶら下がっていたか
 };
 
 #endif

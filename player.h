@@ -131,6 +131,7 @@ public:
 	float GetRadius(void) { return m_fRadius; }
 	SPEED GetSpeed(void) { return m_speed; }
 	bool GetJump(void) { return m_bJump; }
+	MONKYSTATE GetMonkyState(void) { return m_monkyState; }
 	void ChangeSpeed(bool bChangeUP);
 	D3DXMATRIX GetRightarmMtx(void);
 
@@ -140,7 +141,7 @@ private:
 	void UpdateGame(void);
 	void UpdateResult(void);
 	void Move(void);
-	void MoveMonky(void);
+	void MoveXManager(void);
 	void ChangeLine(int nChangeDir);
 	void CollisionField(void);
 	void CollisionMagma(CMagma* pMagma);
