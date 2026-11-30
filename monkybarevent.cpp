@@ -66,7 +66,7 @@ CMonkyBarEvent* CMonkyBarEvent::Create(D3DXVECTOR3 pos, int nNum)
 
 #define BAR_RADIUS			(10.0f)			// ‰_’ò‚Ì”¼Œa
 #define BAR_LENGTH			(100.0f)		// ‰_’ò‚Ì•
-#define BAR_DEPTH			(74.354248f)	// ‰_’ò“¯m‚ÌŠÔŠu
+#define BAR_DEPTH			(74.18f)	// ‰_’ò“¯m‚ÌŠÔŠu
 #define BAR_POS(nCntBar)	(D3DXVECTOR3(m_pos.x, m_pos.y, m_pos.z + nCntBar * BAR_DEPTH))	// ‰_’ò‚Ì¶¬ˆÊ’u
 //=============================
 // ‰Šú‰»ˆ—

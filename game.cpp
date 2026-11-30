@@ -25,6 +25,7 @@
 #include "meshskin_flat.h"
 #include "meshskin_cylinder.h"
 #include "action.h"
+#include "monkybar.h"
 #include "monkybarevent.h"
 #include "timer.h"
 #include "goal.h"

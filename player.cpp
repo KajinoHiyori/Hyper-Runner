@@ -101,9 +101,8 @@ CPlayer::CPlayer(CObject::PRIORITY priority) : CObject(priority)
 	m_bKockbackOld = false;	// ’µ‚Ë•Ô‚èŠÇ—
 	m_bOnBlock = false;	// ƒuƒƒbƒNã‚É‚¢‚é
 	m_bOnBlockOld = false;	// ƒuƒƒbƒNã‚É‚¢‚é
-//	m_monkyState = MONKYSTATE_NONE;	// ‰_’òó‘Ô‚ðŠÇ—
-	m_monkyState = MONKYSTATE_READY;	// ‰_’òó‘Ô‚ðŠÇ—
-	m_monkyStateOld = MONKYSTATE_READY;	// ‰_’òó‘Ô‚ðŠÇ—
+	m_monkyState = MONKYSTATE_NONE;	// ‰_’òó‘Ô‚ðŠÇ—
+	m_monkyStateOld = m_monkyState;	// ‰_’òó‘Ô‚ðŠÇ—
 	m_moveMonky = INIT_D3DVEC3;	// ˆÚ“®—Ê[‰_’ò]
 	m_posOldLeft = INIT_D3DVEC3;	// ¶˜r‚Ì‰ß‹ŽˆÊ’u
 	m_posOldRight = INIT_D3DVEC3;	// ‰E˜r‚Ì‰ß‹ŽˆÊ’u
@@ -165,6 +164,7 @@ HRESULT CPlayer::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot)
 	if (m_apMotion[DIV_MOTION_UPPER] != NULL)
 	{
 		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, false, 0);
+		m_monkyState = MONKYSTATE_READY;	// ‰_’òó‘Ô‚ðŠÇ—
 	}
 	m_apMotion[DIV_MOTION_UNDER]->SetFrame(MOTIONUNDER_RUN, FASTRUN_FRAME);
 
@@ -915,9 +915,9 @@ bool CPlayer::CollisionBlock(void)
 //=============================
 void CPlayer::CollisionMonkyBar(CMonkyBarEvent* pEvent, int nKeyOld)
 {
-	if (m_apMotion[DIV_MOTION_UPPER]->GetType() != MOTIONUPPER_MONKYBAR)
+	if (m_apMotion[DIV_MOTION_UPPER]->GetType() != MOTIONUPPER_MONKYBAR && m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_MONKYBAR)
 	{ // ƒ‚[ƒVƒ‡ƒ“Ø‚è‘Ö‚¦
-		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_MONKYBAR, false, 0);
+		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_MONKYBAR, true, BLEND_FRAME);
 		m_monkyState = MONKYSTATE_LEFT;
 	}
 
@@ -1210,9 +1210,12 @@ D3DXVECTOR3 CPlayer::GetModelPos(MODEL model)
 void CPlayer::SetPosFromArm(CMonkyBar* pBar, D3DXVECTOR3 posArm)
 {
 	D3DXVECTOR3 posBack = GetModelPos(MODEL_00LOWERBACK);
+	D3DXVECTOR3 posBar = pBar->GetPosition();
+	D3DXVECTOR3 barVtxMin = pBar->GetVtxMin();
+	float fDiffY = posArm.y - m_pos.y;
+	m_pos.y = (posBar.y + barVtxMin.y) - fDiffY;
 	float fDiffZ = posArm.z - posBack.z;
-	m_pos.z = pBar->GetPosition().z - fDiffZ;
-	m_pos.y = -(posArm.y - m_pos.y) + pBar->GetPosition().y - pBar->GetVtxMin().y;
+	m_pos.z = posBar.z - fDiffZ;
 }
 
 #define ARM01_LENGTH	(-20.0f)	// ‰º˜r‚Ì’·‚³
