@@ -53,8 +53,8 @@ public:
 		PRIORITY_SCENE = 0,		// シーンクラス
 		PRIORITY_MAGMA,			// マグマ
 		PRIORITY_FIELD,			// 地面
-		PRIORITY_EVENTS,		// イベント[item / obsculate]
 		PRIORITY_CHARACTOR,		// キャラクター
+		PRIORITY_EVENTS,		// イベント[item / obsculate]
 		PRIORITY_SHADOW,		// 影
 		PRIORITY_CYLINDER,		// シリンダー
 		PRIORITY_MESH,			// メッシュ

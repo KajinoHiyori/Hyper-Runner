@@ -20,7 +20,6 @@
 // 前方宣言
 //=============================
 class CModel;	// モデルクラス
-class CShadowST;	// 影クラス
 
 //=============================
 // 振り子クラス
@@ -31,9 +30,9 @@ public:
 	// モデルの種類
 	typedef enum
 	{
-		MODEL_00CORD,	// [00] コード
+		MODEL_CORD,		// [00] コード
 		MODEL_LAMP,		// [01] ランプ
-		MODEL_LIGHT,	// [02] 光
+		MODEL_LIGHT,	// [02] 光	 
 		MODEL_MAX
 	}MODEL;
 
@@ -68,8 +67,8 @@ private:
 	D3DXMATRIX m_mtxWorld;		// ワールドマトリックス
 	CModel* m_apModel[MODEL_MAX];	// モデルのポインタ
 	int m_nNumModel;		// モデル総数
-	CShadowST* m_pShadowST;		// 影情報
 	float m_fSpeed;	// 移動速度
+	static const char* m_apFilePath[MODEL_MAX];	// モデル名
 };
 
 #endif

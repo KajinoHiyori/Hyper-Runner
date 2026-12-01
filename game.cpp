@@ -29,6 +29,7 @@
 #include "monkybarevent.h"
 #include "timer.h"
 #include "goal.h"
+#include "pendulum.h"
 
 //=============================
 // 静的メンバ変数宣言
@@ -102,15 +103,6 @@ HRESULT CGame::Init(void)
 
 	CAction::Setter(D3DXVECTOR3(-400.0f, 30.0f, 300.0f), 0);
 	CAction::Setter(D3DXVECTOR3(-200.0f, 30.0f, 300.0f), 0);
-	
-	//// 壁の総数を読み取り
-	//int nNumWall = CWall::LoadNumAll(GAMESCRIPTS_PATH);
-
-	//for (int nCntWall = 0; nCntWall < nNumWall; nCntWall++)
-	//{ // 壁を生成
-	//	m_apWall[nCntWall] = NULL;
-	//	m_apWall[nCntWall] = CWall::Create(GAMESCRIPTS_PATH, nCntWall);
-	//}
 
 	// タイマーを生成
 	if (m_pTimer != NULL) return E_FAIL;
@@ -120,46 +112,15 @@ HRESULT CGame::Init(void)
 	if (m_pGoal != NULL) return E_FAIL;
 	m_pGoal = CGoal::Create(GOAL_LINE);
 
-	//// 回収マシンを生成
-	//if (m_pMachine != NULL) return E_FAIL;
-	//m_pMachine = CMachine::Create();
-
-	//// ポーズを生成
-	//if (m_pPause != NULL) return E_FAIL;
-	//m_pPause = CPause::Create();
-
-	//// UIを生成
-	//if (m_pGameUI != NULL) return E_FAIL;
-	//m_pGameUI = CGameUI::Create();
-
-	//// トウモロコシ情報を読み込み
-	//CCorn::LoadScripts(GAMESCRIPTS_PATH);
-	//
-	//// ポップコーン情報読み込み
-	//CPopcorn::LoadScripts(GAMESCRIPTS_PATH);
-
-	//// ブロック情報読み込み
-	//CBlock::LoadScripts(GAMESCRIPTS_PATH);
-
-	//// 飾りを生成
-	//CDecoration::Create();
-
-	//// ポップコーン管理のクリア
-	//CManager::GetPopcornManager()->Reset();
-
 	// ブロックを生成
 	CBlock::LoadSetting(BLOCK_SETTINGPATH);
 
+	// 雲梯情報を設定
 	CMonkyBarEvent::LoadSetting(MONKYBAR_SETTINGPATH);
 
-	// アイテムを生成
-	//CItem::LoadSetting(ITEM_SETTINGPATH);
+	// 振り子を生成
+	CPendulum::Create(D3DXVECTOR3(PLAYER_START.x, 500.0f, PLAYER_START.z));
 
-	// メッシュスキン生成[平面]
-	//CMeshSkinFlat::Create(MESHSKIN_PATH);
-
-	// メッシュスキン生成[円柱]
-	//CMeshSkinCylinder::Create(D3DXVECTOR3(0.0f, 0.0f, 300.0f), INIT_D3DVEC3, COLOR_WHITE, 100.0f, 100.0f);
 	return S_OK;
 }
 

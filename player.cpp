@@ -347,56 +347,6 @@ void CPlayer::Draw(void)
 		m_apModel[nCntModel]->Draw();
 		
 	}
-
-#ifdef ENABLE_MULTITARGETRENDERING
-	CCamera* pCamera = CManager::GetCamera();
-	LPDIRECT3DSURFACE9 pRenderDef, pZBuffDef;
-	D3DVIEWPORT9 viewportDef;
-	D3DXMATRIX mtxView, mtxProjectionDef;
-
-	// 現在の状態を保存
-	pDevice->GetRenderTarget(0, &pRenderDef);	// レンダリングターゲット
-	pDevice->GetDepthStencilSurface(&pZBuffDef);	// Zバッファ
-	pDevice->GetViewport(&viewportDef);				// ビューポート
-	pDevice->GetTransform(D3DTS_VIEW, &mtxView);	// ビューマトリックス
-	pDevice->GetTransform(D3DTS_PROJECTION, &mtxProjectionDef);	// プロジェクションマトリックス
-
-	// レンダリングターゲットの変更
-	pRenderer->ChangeTarget(pCamera->GetPosV(), pCamera->GetPosR(), pCamera->GetVecU());
-	pRenderer->SetClear(true);
-	
-	// ワールドマトリックスの初期化(デフォルトの値にする)
-	D3DXMatrixIdentity(&m_mtxWorld);
-
-	// 向きを反映
-	D3DXMatrixRotationYawPitchRoll(&mtxRot, m_rot.y, m_rot.x, m_rot.z);
-	D3DXMatrixMultiply(&m_mtxWorld, &m_mtxWorld, &mtxRot);
-
-	// 位置を反映
-	D3DXMatrixTranslation(&mtxTrans, m_pos.x, m_pos.y, m_pos.z);
-	D3DXMatrixMultiply(&m_mtxWorld, &m_mtxWorld, &mtxTrans);
-
-	// ワールドマトリックスの設定
-	pDevice->SetTransform(D3DTS_WORLD, &m_mtxWorld);
-
-	// モデルごとに描画
-	for (int nCntModel = 0; nCntModel < m_nNumModel; nCntModel++)
-	{
-		if (m_apModel[nCntModel] != NULL)
-		{ // 使用されていた場合
-			// モデルの描画
-			m_apModel[nCntModel]->Draw();
-		}
-	}
-
-	// レンダリング状態を元に戻す
-	pDevice->SetRenderTarget(0, pRenderDef);	// レンダリングターゲット
-	pDevice->SetDepthStencilSurface(pZBuffDef);	// Zバッファ
-	pDevice->SetViewport(&viewportDef);				// ビューポート
-	pDevice->SetTransform(D3DTS_VIEW, &mtxView);	// ビューマトリックス
-	pDevice->SetTransform(D3DTS_PROJECTION, &mtxProjectionDef);	// プロジェクションマトリックス
-
-#endif
 }
 
 //=============================
@@ -518,7 +468,7 @@ void CPlayer::UpdateResult(void)
 }
 
 #define ENABLE_MOVE
-#undef	ENABLE_MOVE
+//#undef	ENABLE_MOVE
 //=============================
 // 移動処理
 //=============================
@@ -578,7 +528,7 @@ void CPlayer::Move(void)
 	m_pos.z += m_move.z;
 
 #else
-	float fMove = 1.0f;
+	float fMove = 5.0f;
 	if (pKeyboard->GetPress(DIK_W) == true)
 	{
 		m_pos.z += fMove;
