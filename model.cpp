@@ -89,6 +89,7 @@ HRESULT CModel::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, const char* pFileName)
 	// Xƒtƒ@ƒCƒ‹‚Ì“Ç‚Ýž‚Ý
 	CFileX* pFileX = CManager::GetFileX();
 	m_nIdx = pFileX->Register(pFileName);	// ƒ‚ƒfƒ‹î•ñ“o˜^
+	if (m_nIdx == -1) return E_FAIL;
 	m_vtxMin = pFileX->GetVtxMin(m_nIdx);
 	m_vtxMax = pFileX->GetVtxMax(m_nIdx);
 

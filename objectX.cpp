@@ -131,6 +131,7 @@ HRESULT CObjectX::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, const char* pFileName, 
 #ifdef ENABLE_FILEX
 	CFileX* pFileX = CManager::GetFileX();
 	m_nIdx = pFileX->Register(pFileName);	// ƒ‚ƒfƒ‹î•ñ“o˜^
+	if (m_nIdx == -1) return E_FAIL;
 	m_vtxMin = pFileX->GetVtxMin(m_nIdx);
 	m_vtxMax = pFileX->GetVtxMax(m_nIdx);
 #else
@@ -213,6 +214,7 @@ HRESULT CObjectX::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, D3DXVECTOR3 vtxMin, D3D
 #ifdef ENABLE_FILEX
 	CFileX* pFileX = CManager::GetFileX();
 	m_nIdx = pFileX->Register(pFileName);	// ƒ‚ƒfƒ‹î•ñ“o˜^
+	if (m_nIdx == -1) return E_FAIL;
 	m_vtxMin = pFileX->GetVtxMin(m_nIdx);
 	m_vtxMax = pFileX->GetVtxMax(m_nIdx);
 #else
@@ -301,6 +303,8 @@ void CObjectX::Update(void)
 //=============================
 void CObjectX::Draw(void)
 {
+	if (m_nIdx == -1)return;
+
 	// ƒfƒoƒCƒX‚ÌŽæ“¾
 	CRenderer* pRenderer = CManager::GetRenderer();
 	LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
