@@ -1,7 +1,7 @@
 //==========================================
 // 
 // ƒŒƒ“ƒ_ƒ‰[ˆ—[renderer.h]
-// Author : Kajino Hiyori _Create2026/05/08~
+// Author : Kajino Hiyori
 // 
 //==========================================
 #ifndef _RENDERER_H_

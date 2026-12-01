@@ -1,7 +1,7 @@
 //==========================================
 // 
 // ƒŠƒUƒ‹ƒgˆ—[result.h]
-// Author : Kajino Hiyori _Create2026/06/29
+// Author : Kajino Hiyori
 // 
 //==========================================
 #ifndef _RESULT_H_

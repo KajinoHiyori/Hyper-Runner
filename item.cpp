@@ -47,7 +47,6 @@
 #define MARGINE				(0.1f)	// 余白
 #define STARCOLOR_CHANGE	(0.05f)	// 色変更
 #define DEFCOLOR			(2)			// デフォルト色の設定
-#define FRAME				(60)	// 移動フレーム
 #define SHADOW_POS			(D3DXVECTOR3(CObjectX::GetPosition().x, CObjectX::GetPosition().y + 5.0f, CObjectX::GetPosition().z))	// 影の位置
 #define ITEMSET				("ITEMSET")		// ITEMSET
 #define END_ITEMSET			("END_ITEMSET")	// END_ITEMSET

@@ -1,7 +1,7 @@
 //========================================================
 // 
 // オブジェクトX処理[objectX.cpp]
-// Author : Kajino Hiyori _Create2026/06/01
+// Author : Kajino Hiyori 
 //
 //========================================================
 //=============================
@@ -41,7 +41,6 @@
 #define DEPTH			(2.0f)			// 飛行機の羽根の末端
 #define SIZE			(3.0f)			// エフェクトのサイズ
 #define LIFE			(20)			// エフェクトの寿命
-#define GRAVITY			(0.5f)			// 重力
 #define POS				(D3DXVECTOR3(-100.0f, 5.0f, 0.0f))				// プレイヤーの位置
 #define NORMAL			(D3DXVECTOR3(0.0f, 1.0f, 0.0f))					// 基本の法線
 #define VTX_MIN			(D3DXVECTOR3(10000.0f, 10000.0f, 10000.0f))		// プレイヤーの大きさの初期化値(最小)

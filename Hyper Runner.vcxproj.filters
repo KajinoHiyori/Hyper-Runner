@@ -115,13 +115,13 @@
     <Filter Include="shadow\h">
       <UniqueIdentifier>{55b7ec7d-5888-4750-82a8-dae631e64ef3}</UniqueIdentifier>
     </Filter>
-    <Filter Include="monkyevent">
+    <Filter Include="moveAction">
       <UniqueIdentifier>{bb0dc212-4cdf-4d44-b1c5-77f01748b2b1}</UniqueIdentifier>
     </Filter>
-    <Filter Include="monkyevent\cpp">
+    <Filter Include="moveAction\cpp">
       <UniqueIdentifier>{0619b1ce-7207-4ed5-9d80-a99ceab33ed1}</UniqueIdentifier>
     </Filter>
-    <Filter Include="monkyevent\h">
+    <Filter Include="moveAction\h">
       <UniqueIdentifier>{d107d487-58ca-4384-8a2a-360db26cb128}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
@@ -298,10 +298,13 @@
       <Filter>event\cpp</Filter>
     </ClCompile>
     <ClCompile Include="monkybar.cpp">
-      <Filter>monkyevent\cpp</Filter>
+      <Filter>moveAction\cpp</Filter>
     </ClCompile>
     <ClCompile Include="monkybarevent.cpp">
-      <Filter>monkyevent\cpp</Filter>
+      <Filter>moveAction\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="pendulum.cpp">
+      <Filter>moveAction</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -480,10 +483,13 @@
       <Filter>event\h</Filter>
     </ClInclude>
     <ClInclude Include="monkybar.h">
-      <Filter>monkyevent\h</Filter>
+      <Filter>moveAction\h</Filter>
     </ClInclude>
     <ClInclude Include="monkybarevent.h">
-      <Filter>monkyevent\h</Filter>
+      <Filter>moveAction\h</Filter>
+    </ClInclude>
+    <ClInclude Include="pendulum.h">
+      <Filter>moveAction</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

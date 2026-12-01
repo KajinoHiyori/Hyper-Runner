@@ -1,7 +1,7 @@
 //========================================================
 // 
 // メッシュスキン[平面]処理[meshskin_flat.cpp]
-// Author : Kajino Hiyori _Create2026/11/11
+// Author : Kajino Hiyori
 //
 //========================================================
 //=============================
@@ -18,10 +18,10 @@
 //=============================
 // マクロ定義
 //=============================
-#define	FIELD_WIDTH		(FIELD_SIZE / 2)	// 幅
-#define FIELD_DEPTH		(FIELD_SIZE / 2)	// 奥行
-#define PRIMITIVE		(DIVISION_W * DIVISION_D * 2 + (DIVISION_D - 1) * 4)	// プリミティブ数
-#define INDEX			(PRIMITIVE + 2)											// インデックス数
+#define	FIELD_WIDTH		(SKIN_SIZE / 2)	// 幅
+#define FIELD_DEPTH		(SKIN_SIZE / 2)	// 奥行
+#define FLATSKIN_PRIMITIVE		(FLATSKIN_DIVISION_W * FLATSKIN_DIVISION_D * 2 + (FLATSKIN_DIVISION_D - 1) * 4)	// プリミティブ数
+#define FLATSKIN_INDEX			(FLATSKIN_PRIMITIVE + 2)											// インデックス数
 #define HEIGHT			(0.0f)		// 高さ
 #define HEIGHT_RAND		(5.0f)		// 高度変更
 #define MOVE			(1.5f)		// 移動量
@@ -30,7 +30,6 @@
 #define NORMAL			(D3DXVECTOR3(0.0f, 1.0f, 0.0f))	// 基本の法線
 #define MAX_HEIGHT		(13.0f)	// 高度制限
 #define RAND_IDX		(3)		// ランダム高度変更
-#define FRAME			(120)	// フレーム管理
 // ファイル読み込み=======================================================
 #define MESHSKIN_INFO		("MESHSKIN_INFO")		// MESHSKIN_INFO
 #define END_MESHSKIN_INFO	("END_MESHSKIN_INFO")	// END_MESHSKIN_INFO

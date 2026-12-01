@@ -1,7 +1,7 @@
 //==========================================
 // 
 // ”’lˆ—[number3D.h]
-// Author : Kajino Hiyori _Create2026/06/01
+// Author : Kajino Hiyori
 // 
 //==========================================
 #include "main.h"

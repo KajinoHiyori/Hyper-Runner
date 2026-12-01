@@ -1,7 +1,7 @@
 //==========================================
 // 
 // ステンシルシャドウ処理[shadowST.h]
-// Author : Kajino Hiyori _Create2026/11/09~
+// Author : Kajino Hiyori
 // 
 //==========================================
 #ifndef _SHADOWST_H_

@@ -1,7 +1,7 @@
 //========================================================
 // 
 // Fieldƒ|ƒŠƒSƒ“ˆ—[objectField.h]
-// Author : Kajino Hiyori _Create2026/11/16
+// Author : Kajino Hiyori
 //
 //========================================================
 #ifndef _OBJECTFIELD_H_

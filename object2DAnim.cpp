@@ -1,7 +1,7 @@
 //==========================================
 // 
 // 2Dテクスチャアニメーション処理[object2D.cpp]
-// Author : Kajino Hiyori _Create2026/05/08~
+// Author : Kajino Hiyori
 // 
 //==========================================
 #include "object2DAnim.h"

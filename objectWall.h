@@ -1,7 +1,7 @@
 //========================================================
 // 
 // Wallƒ|ƒŠƒSƒ“ˆ—[objectWall.h]
-// Author : Kajino Hiyori _Create2026/06/01
+// Author : Kajino Hiyori
 //
 //========================================================
 #ifndef _OBJECTWALL_H_

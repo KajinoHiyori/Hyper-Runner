@@ -1,7 +1,7 @@
 //==========================================
 // 
 // パーティクル処理[particle.h]
-// Author : Kajino Hiyori _Create2026/05/18~
+// Author : Kajino Hiyori
 // 
 //==========================================
 //=============================
@@ -32,7 +32,6 @@
 #define MAX_ANGLE		(314)		// 角度の最大数
 #define ANGLE_ADJUST	(100.0f)	// 角度の値を指定
 #define CRASH_SIZE		(5.0f)		// 衝突時のエフェクトサイズ
-#define RAND_ROT		((rand() % 628 - 314) / 100.0f)	// 角度のランダム値
 #define RANDOM_ROT		(D3DXVECTOR3(RAND_ROT, RAND_ROT, RAND_ROT))	// ランダムで角度を設定
 #define RAND_MODELSCALE	((float)(rand() % 5) * 0.5f)	// 出現サイズのランダム化
 #define SOIL_RANDOM		((float)(rand() % 20) + 5.0f)	// 土エフェクトのサイズ

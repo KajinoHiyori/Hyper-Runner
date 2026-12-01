@@ -21,13 +21,14 @@
 #include "debugproc.h"
 #include "loadscripts.h"
 #include "effect.h"
+#include "number3D.h"
 
 //=============================
 // マクロ定義
 //=============================
 #define CHANGE_COLOR	(0.05f)		// 注意喚起の色変更
 #define BREAK_TIME		(300)		// 注意喚起が出てから壊れるまでの時間
-#define SHAKE_TIME		(1.0f)		// 画面振動幅
+#define SHAKE_RANGE		(1.0f)		// 画面振動幅
 #define SHAKE_TIME		(120)		// 振動時間
 #define WARNING_Y		(1.0f)		// 注意表示UIの高度
 #define HEIGHT_DEFAULT	(10.0f)		// ブロックの高さ
@@ -40,7 +41,7 @@
 int CField::m_nNumAll = 0;
 const char* CField::m_apFilePath[NUM_FIELDTEXTURE] =
 {
-	"data\\TEXTURE\\field\\field.jpg",	// 通常時の地面
+	"data\\TEXTURE\\field\\field_00.jpg",	// 通常時の地面
 	"data\\TEXTURE\\field\\field_warning.jpg",	// 注意表示の地面
 };
 
@@ -112,6 +113,8 @@ CField* CField::Create(D3DXVECTOR3 pos, D3DXVECTOR3 rot, float fWidth, float fDe
 //=============================
 HRESULT CField::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, float fWidth, float fDepth)
 {
+	CTexture* pTexture = CManager::GetTexture();
+
 	// 各情報を設定
 	m_pos = pos;
 	m_rot = rot;
@@ -129,12 +132,13 @@ HRESULT CField::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, float fWidth, float fDept
 	m_apSide[SIDE_RIGHT] = CPolygon3D::Create(D3DXVECTOR3(m_fWidth, 0.0f, 0.0f), D3DXVECTOR3(0.0f, -HALF_D3DXPI, 0.0f), COLOR_CYAN, m_fDepth, m_fHeight);
 
 	// 蓋ポリゴンを生成
-	m_apLid[LID_TOP] = CPolygonField::Create(D3DXVECTOR3(0.0f, m_fHeight, 0.0f), INIT_D3DVEC3, COLOR_GREEN, m_fWidth, m_fDepth);
+	m_apLid[LID_TOP] = CPolygonField::Create(D3DXVECTOR3(0.0f, m_fHeight, 0.0f), INIT_D3DVEC3, COLOR_WHITE, m_fWidth, m_fDepth);
+	m_apLid[LID_TOP]->SetTextureIdx(pTexture->Register(m_apFilePath[0]));
 	m_apLid[LID_BUTTON] = CPolygonField::Create(D3DXVECTOR3(0.0f, -m_fHeight, 0.0f), D3DXVECTOR3(D3DX_PI, 0.0f, 0.0f), COLOR_GREEN, m_fWidth, m_fDepth);
 
 	// 注意表示ポリゴン生成
 	m_pWarning = CPolygonField::Create(D3DXVECTOR3(pos.x, pos.y + WARNING_Y + m_fHeight, pos.z), rot, COLOR_WHITE, fWidth, m_fDepth);
-	m_pWarning->SetTextureIdx(CManager::GetTexture()->Register(m_apFilePath[1]));
+	m_pWarning->SetTextureIdx(pTexture->Register(m_apFilePath[1]));
 	m_pWarning->SetColor(COLOR_WHITE_ZERO);
 
 	// オブジェクトにタイプを指定
@@ -142,6 +146,11 @@ HRESULT CField::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, float fWidth, float fDept
 
 	// インデックスを指定
 	m_nIdx = m_nNumAll - 1;
+
+	// インデックス表示の用意
+	m_apIdxDisp[0] = CNumber3D::Create(D3DXVECTOR3(0.0f, 50.0f, 0.0f), COLOR_YELLOW, m_fWidth * 0.25f, m_fWidth * 0.25f, CNumber3D::SetTecU(FIELDIDX_DIGIT, m_nIdx, 0));
+	m_apIdxDisp[1] = CNumber3D::Create(D3DXVECTOR3(m_fWidth * 0.25f, 50.0f, 0.0f), COLOR_YELLOW, m_fWidth * 0.25f, m_fWidth * 0.25f, CNumber3D::SetTecU(FIELDIDX_DIGIT, m_nIdx, 1));
+	m_apIdxDisp[2] = CNumber3D::Create(D3DXVECTOR3(m_fWidth * 0.5f, 50.0f, 0.0f), COLOR_YELLOW, m_fWidth * 0.25f, m_fWidth * 0.25f, CNumber3D::SetTecU(FIELDIDX_DIGIT, m_nIdx, 2));
 
 	return S_OK;
 }
@@ -165,6 +174,11 @@ void CField::Uninit(void)
 	for (int nCntLib = 0; nCntLib < LID_MAX; nCntLib++)
 	{ // 上下面の破棄
 		SAFE_UNINIT(m_apLid[nCntLib]);	// 上下面
+	}
+
+	for (int nCntIdx = 0; nCntIdx < FIELDIDX_DIGIT; nCntIdx++)
+	{ // インデックス表示の破棄
+		SAFE_UNINIT(m_apIdxDisp[nCntIdx]);
 	}
 }
 
@@ -233,6 +247,12 @@ void CField::Draw(void)
 	{ // 上下面
 		if (m_apLid[nCntLib] == NULL)continue;
 		m_apLid[nCntLib]->Draw(mtxWorld);
+	}
+
+	for (int nCntIdx = 0; nCntIdx < FIELDIDX_DIGIT; nCntIdx++)
+	{ // インデックス表示
+		if (m_apIdxDisp[nCntIdx] == NULL) continue;
+		m_apIdxDisp[nCntIdx]->Draw(mtxWorld);
 	}
 
 	if (m_pWarning == NULL || m_state != STATE_WARNING) return;
@@ -308,7 +328,6 @@ void CField::SetState(STATE state)
 #define END_STAGESET	("END_STAGESET")	// END_STAGESET
 #define LINE			("LINE")			// LINE
 #define DEPTH			("DEPTH")			// DEPTH
-
 //=============================
 // ステージ配置処理
 //=============================
@@ -413,7 +432,7 @@ void CField::UpdateWarning(void)
 	{ // 破壊状態に遷移
 		// 位置を更新
 		m_state = STATE_BREALING;
-		CManager::GetRenderer()->SetShake(SHAKE_TIME, SHAKE_TIME);
+		CManager::GetRenderer()->SetShake(SHAKE_RANGE, SHAKE_TIME);
 	}
 
 	// 注意喚起UIの更新処理

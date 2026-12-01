@@ -1,7 +1,7 @@
 //========================================================
 // 
 // メッシュシリンダー処理[meshcylinder.cpp]
-// Author : Kajino Hiyori _Create2026/07/21
+// Author : Kajino Hiyori
 //
 //========================================================
 //=============================
@@ -19,13 +19,13 @@
 //=============================
 // マクロ定義
 //=============================
-#define DIVISION_W	(12)		// 横の分割数
-#define DIVISION_H	(2)		// 高さの分割数
-#define WIDTH_SIZE	(DIVISION_W + 1)	// 横幅の大きさ
-#define HEIGHT_SIZE	(DIVISION_H + 1)	// 奥行きの大きさ
-#define PRIMITIVE	(DIVISION_W * DIVISION_H * 2 + (DIVISION_H - 1) * 4)	// プリミティブ数
-#define INDEX		(PRIMITIVE + 2)					// インデックス数
-#define VERTEX		(WIDTH_SIZE * HEIGHT_SIZE)		// 頂点数
+#define CYLINDER_DIVISION_W	(12)		// 横の分割数
+#define CYLINDER_DIVISION_H	(2)		// 高さの分割数
+#define CYLINDER_WIDTH_SIZE	(CYLINDER_DIVISION_W + 1)	// 横幅の大きさ
+#define CYLINDER_HEIGHT_SIZE	(CYLINDER_DIVISION_H + 1)	// 奥行きの大きさ
+#define CYLINDER_PRIMITIVE	(CYLINDER_DIVISION_W * CYLINDER_DIVISION_H * 2 + (CYLINDER_DIVISION_H - 1) * 4)	// プリミティブ数
+#define CYLINDER_INDEX		(CYLINDER_PRIMITIVE + 2)					// インデックス数
+#define CYLINDER_VERTEX		(CYLINDER_WIDTH_SIZE * CYLINDER_HEIGHT_SIZE)		// 頂点数
 #define SIZE		(70.0f)	// 大きさ
 #define HEIGHT		(950.0f)	// 高さ
 #define MOVE		(1.5f)		// 移動量
@@ -102,7 +102,7 @@ HRESULT CMeshCylinder::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, D3DXCOLOR col, flo
 	m_nWave = nWave;
 
 	// 頂点バッファの生成
-	pDevice->CreateVertexBuffer(sizeof(VERTEX_3D) * VERTEX,	// 確保するバッファのサイズ
+	pDevice->CreateVertexBuffer(sizeof(VERTEX_3D) * CYLINDER_VERTEX,	// 確保するバッファのサイズ
 		D3DUSAGE_WRITEONLY,
 		FVF_VERTEX_3D,									// 頂点フォーマット
 		D3DPOOL_MANAGED,
@@ -113,7 +113,7 @@ HRESULT CMeshCylinder::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, D3DXCOLOR col, flo
 	SetVtx();
 
 	// インデックスバッファの生成
-	pDevice->CreateIndexBuffer(sizeof(WORD) * INDEX,	// 確保するバッファのサイズ
+	pDevice->CreateIndexBuffer(sizeof(WORD) * CYLINDER_INDEX,	// 確保するバッファのサイズ
 		D3DUSAGE_WRITEONLY,
 		D3DFMT_INDEX16,
 		D3DPOOL_MANAGED,
@@ -127,17 +127,17 @@ HRESULT CMeshCylinder::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, D3DXCOLOR col, flo
 	// 頂点番号データを設定
 	int nCntDepth = 0;	// 段ずれの回数をカウント
 
-	for (int nCntVtx = 0; nCntVtx < INDEX / 2; nCntVtx++)
+	for (int nCntVtx = 0; nCntVtx < CYLINDER_INDEX / 2; nCntVtx++)
 	{
-		if (nCntVtx % (DIVISION_W + 2) == WIDTH_SIZE)
+		if (nCntVtx % (CYLINDER_DIVISION_W + 2) == CYLINDER_WIDTH_SIZE)
 		{
 			nCntDepth++;	// 段ずれの回数を追加
 			pIdx[0] = nCntVtx - nCntDepth;
-			pIdx[1] = nCntVtx - nCntDepth + (DIVISION_W + 2);
+			pIdx[1] = nCntVtx - nCntDepth + (CYLINDER_DIVISION_W + 2);
 		}
 		else
 		{
-			pIdx[0] = nCntVtx - nCntDepth + WIDTH_SIZE;
+			pIdx[0] = nCntVtx - nCntDepth + CYLINDER_WIDTH_SIZE;
 			pIdx[1] = nCntVtx - nCntDepth;
 		}
 		pIdx += 2;
@@ -253,9 +253,9 @@ void CMeshCylinder::Draw(void)
 	pDevice->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP,
 		0,
 		0,
-		VERTEX,			// 必要な頂点数
+		CYLINDER_VERTEX,			// 必要な頂点数
 		0,
-		PRIMITIVE);		// 描画するプリミティブの数
+		CYLINDER_PRIMITIVE);		// 描画するプリミティブの数
 
 	// カリングを元に戻す
 	pDevice->SetRenderState(D3DRS_CULLMODE, D3DCULL_CCW);
@@ -270,15 +270,15 @@ void CMeshCylinder::SetVtx(void)
 	// 頂点バッファをロックし、頂点情報へのポインタを取得
 	m_pVtxBuff->Lock(0, 0, (void**)&pVtx, 0);
 
-	for (int nCntHeight = 0; nCntHeight < HEIGHT_SIZE; nCntHeight++, pVtx += WIDTH_SIZE)
+	for (int nCntHeight = 0; nCntHeight < CYLINDER_HEIGHT_SIZE; nCntHeight++, pVtx += CYLINDER_WIDTH_SIZE)
 	{
-		for (int nCntWidth = 0; nCntWidth < WIDTH_SIZE; nCntWidth++)
+		for (int nCntWidth = 0; nCntWidth < CYLINDER_WIDTH_SIZE; nCntWidth++)
 		{
 			// 頂点座標の設定
-			pVtx[nCntWidth].pos.x = sinf(-D3DX_PI / (DIVISION_W / 2) * (nCntWidth)) * m_fRadius;
-			if (nCntHeight == DIVISION_H)
+			pVtx[nCntWidth].pos.x = sinf(-D3DX_PI / (CYLINDER_DIVISION_W / 2) * (nCntWidth)) * m_fRadius;
+			if (nCntHeight == CYLINDER_DIVISION_H)
 			{ // 上端をsinカーブで管理
-				float fRot = D3DX_PI / (WIDTH_SIZE - 1);
+				float fRot = D3DX_PI / (CYLINDER_WIDTH_SIZE - 1);
 				float fAngle = AngleNormalize(m_fCounter + (float)nCntWidth * fRot * m_nWave);
 				pVtx[nCntWidth].pos.y = nCntHeight * m_fHeight + sinf(fAngle) * WAVE_SIZE;
 			}
@@ -286,11 +286,11 @@ void CMeshCylinder::SetVtx(void)
 			{
 				pVtx[nCntWidth].pos.y = nCntHeight * m_fHeight;
 			}
-			pVtx[nCntWidth].pos.z = cosf(-D3DX_PI / (DIVISION_W / 2) * (nCntWidth)) * m_fRadius;
+			pVtx[nCntWidth].pos.z = cosf(-D3DX_PI / (CYLINDER_DIVISION_W / 2) * (nCntWidth)) * m_fRadius;
 
 			// テクスチャ座標の設定
-			pVtx[nCntWidth].tex.x = (float)nCntWidth / DIVISION_W;
-			pVtx[nCntWidth].tex.y = (float)nCntHeight / (DIVISION_H);
+			pVtx[nCntWidth].tex.x = (float)nCntWidth / CYLINDER_DIVISION_W;
+			pVtx[nCntWidth].tex.y = (float)nCntHeight / (CYLINDER_DIVISION_H);
 
 			// 法線の設定
 			pVtx[nCntWidth].nor = NORMAL;

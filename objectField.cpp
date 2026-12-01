@@ -1,7 +1,7 @@
 //==========================================
 // 
 // オブジェクト処理[objectField.h]
-// Author : Kajino Hiyori _Create2026/11/16
+// Author : Kajino Hiyori
 // 
 //==========================================
 #include "main.h"

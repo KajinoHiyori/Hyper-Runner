@@ -1,7 +1,7 @@
 //========================================================
 // 
 // メッシュスキン[平面]処理[meshskin_flat.h]
-// Author : Kajino Hiyori _Create2026/11/11
+// Author : Kajino Hiyori
 //
 //========================================================
 #ifndef _MESHSKIN_FLAT_H_
@@ -16,11 +16,11 @@
 // マクロ定義
 //=============================
 #define MAX_FLATBONE	(2)		// ボーン最大数
-#define DIVISION_W		(10)	// 横の分割数
-#define DIVISION_D		(10)	// 奥行の分割数
-#define WIDTH_SIZE		(DIVISION_W + 1)	// 横幅の大きさ
-#define DEPTH_SIZE		(DIVISION_D + 1)	// 奥行きの大きさ
-#define VERTEX			(WIDTH_SIZE * DEPTH_SIZE)	// 頂点数
+#define FLATSKIN_DIVISION_W		(10)	// 横の分割数
+#define FLATSKIN_DIVISION_D		(10)	// 奥行の分割数
+#define FLATSKIN_WIDTH_SIZE		(FLATSKIN_DIVISION_W + 1)	// 横幅の大きさ
+#define FLATSKIN_DEPTH_SIZE		(FLATSKIN_DIVISION_D + 1)	// 奥行きの大きさ
+#define FLATSKIN_VERTEX			(FLATSKIN_WIDTH_SIZE * FLATSKIN_DEPTH_SIZE)	// 頂点数
 #define SKIN_SIZE		(500.0f)	// 大きさ
 #define SKIN_SIZE_HALF	(SKIN_SIZE * 0.5f)	// 半分の大きさ
 #define MAX_FLATVERTEX		(10)	// 頂点の最大数

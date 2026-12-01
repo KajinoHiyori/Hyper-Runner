@@ -240,7 +240,6 @@ void CPlayer::Update(void)
 	case CScene::MODE_GAME:		// ゲーム
 		// ゲーム処理
 		UpdateGame();
-		//pMeshField = static_cast<CGame*>(CManager::GetScene())->GetMeshField();
 		break;
 
 	case CScene::MODE_RESULT:	// リザルト
@@ -497,11 +496,11 @@ void CPlayer::UpdateGame(void)
 	SetBlock();
 #else
 	// ブロックとの判定
-	CollisionBlock();
+	bool bOn = CollisionBlock();
 #endif // ENABLE_STAGESET
 
 	// 地面との判定
-	CollisionField();
+	CollisionField(bOn);
 
 	// マグマとの判定
 	CollisionMagma(static_cast<CGame*>(CManager::GetScene())->GetMagma());
@@ -678,8 +677,10 @@ void CPlayer::ChangeLine(int nChangeDir)
 //=============================
 // フィールド判定処理
 //=============================
-void CPlayer::CollisionField(void)
+void CPlayer::CollisionField(bool bBlock)
 {
+	if (bBlock == true) return;	// ブロックの上にいる場合早期リターン
+
 	CField* pField = NULL;
 	bool bOnField = false;
 
@@ -863,6 +864,7 @@ bool CPlayer::CollisionBlock(void)
 		// 設置時のモーション管理
 		SetBlockMotion();
 		m_bOnBlock = true;
+		return true;
 	}
 	else if (bHead == true)
 	{ // ブロックに頭をぶつける
@@ -912,13 +914,12 @@ bool CPlayer::CollisionBlock(void)
 	if (bColl == true)
 	{ // 側面で接触
 		m_move.z = 0.0f;
-		return true;
+		return false;
 	}
 	if (bHeight == true)
 	{ // 上面で接触
 		m_move.z = m_fSpeed;
 		m_bOnBlock = true;
-		return true;
 	}
 
 	m_move.z = m_fSpeed;
@@ -927,6 +928,7 @@ bool CPlayer::CollisionBlock(void)
 	{
 		m_monkyState = MONKYSTATE_READY;
 		m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_FALLX, true, BLEND_FRAME);
+		m_bJump = true;
 	}
 	return false;
 }
@@ -1114,14 +1116,6 @@ void CPlayer::MonkyStateManager(int nKeyOld)
 {
 	if (m_apMotion[DIV_MOTION_UPPER]->GetType() != MOTIONUPPER_MONKYBAR) return;
 	int nKey = m_apMotion[DIV_MOTION_UPPER]->GetKey();
-	//if (nKeyOld == 2 && nKey == 3 && m_monkyState == MONKYSTATE_LEFT)
-	//{
-	//	m_monkyState = MONKYSTATE_RIGHT;
-	//}
-	//else if (nKeyOld == 0 && nKey == 1 && m_monkyState == MONKYSTATE_RIGHT)
-	//{
-	//	m_monkyState = MONKYSTATE_LEFT;
-	//}
 
 	if (nKeyOld == 3 && nKey == 0)
 	{

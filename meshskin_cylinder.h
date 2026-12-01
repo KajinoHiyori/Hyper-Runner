@@ -1,7 +1,7 @@
 //========================================================
 // 
 // メッシュスキン[円柱]処理[meshskin_cylinder.h]
-// Author : Kajino Hiyori _Create2026/11/11
+// Author : Kajino Hiyori
 //
 //========================================================
 #ifndef _MESHSKIN_CYLINDER_H_

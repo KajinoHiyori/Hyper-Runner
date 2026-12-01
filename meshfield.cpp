@@ -1,7 +1,7 @@
 //========================================================
 // 
 // メッシュフィールド処理[meshfield.cpp]
-// Author : Kajino Hiyori _Create2026/06/12
+// Author : Kajino Hiyori
 //
 //========================================================
 //=============================
@@ -18,10 +18,10 @@
 // マクロ定義
 //=============================
 #define FILENAME		("data\\SCRIPTS\\meshfield.txt")	// スクリプト
-#define	FIELD_WIDTH		(FIELD_SIZE / 2)	// 幅
-#define FIELD_DEPTH		(FIELD_SIZE / 2)	// 奥行
-#define PRIMITIVE		(DIVISION_W * DIVISION_D * 2 + (DIVISION_D - 1) * 4)	// プリミティブ数
-#define INDEX			(PRIMITIVE + 2)											// インデックス数
+#define	FIELD_FIELD_WIDTH		(FIELD_SIZE / 2)	// 幅
+#define FIELD_FIELD_DEPTH		(FIELD_SIZE / 2)	// 奥行
+#define FIELD_PRIMITIVE		(FIELD_DIVISION_W * FIELD_DIVISION_D * 2 + (FIELD_DIVISION_D - 1) * 4)	// プリミティブ数
+#define FIELD_INDEX			(FIELD_PRIMITIVE + 2)											// インデックス数
 #define HEIGHT			(0.0f)		// 高さ
 #define HEIGHT_RAND		(5.0f)		// 高度変更
 #define MOVE			(1.5f)		// 移動量
@@ -105,7 +105,7 @@ HRESULT CMeshField::Init(D3DXVECTOR3 pos, TYPE type)
 	m_nIdxTexture = -1;
 
 	// 頂点バッファの生成
-	pDevice->CreateVertexBuffer(sizeof(VERTEX_3D) * VERTEX,	// 確保するバッファのサイズ
+	pDevice->CreateVertexBuffer(sizeof(VERTEX_3D) * FIELD_VERTEX,	// 確保するバッファのサイズ
 		D3DUSAGE_WRITEONLY,
 		FVF_VERTEX_3D,									// 頂点フォーマット
 		D3DPOOL_MANAGED,
@@ -116,7 +116,7 @@ HRESULT CMeshField::Init(D3DXVECTOR3 pos, TYPE type)
 	SetVtxBuff(type);
 
 	// インデックスバッファの生成
-	pDevice->CreateIndexBuffer(sizeof(WORD) * INDEX,	// 確保するバッファのサイズ
+	pDevice->CreateIndexBuffer(sizeof(WORD) * FIELD_INDEX,	// 確保するバッファのサイズ
 		D3DUSAGE_WRITEONLY,
 		D3DFMT_INDEX16,
 		D3DPOOL_MANAGED,

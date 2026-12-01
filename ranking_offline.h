@@ -1,7 +1,7 @@
 //==========================================
 // 
 // ランキングデータ処理[ranking_offline.h]
-// Author : Kajino Hiyori _Create2026/07/30
+// Author : Kajino Hiyori
 // 
 //==========================================
 #ifndef _RANKING_OFFLINE_H_

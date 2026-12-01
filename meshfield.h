@@ -1,7 +1,7 @@
 //========================================================
 // 
 // メッシュフィールド処理[meshfield.h]
-// Author : Kajino Hiyori _Create2026/06/12
+// Author : Kajino Hiyori
 //
 //========================================================
 #ifndef _MESHFIELD_H_
@@ -15,11 +15,11 @@
 //=============================
 // マクロ定義
 //=============================
-#define DIVISION_W		(10)	// 横の分割数
-#define DIVISION_D		(10)	// 奥行の分割数
-#define WIDTH_SIZE		(DIVISION_W + 1)	// 横幅の大きさ
-#define DEPTH_SIZE		(DIVISION_D + 1)	// 奥行きの大きさ
-#define VERTEX			(WIDTH_SIZE * DEPTH_SIZE)	// 頂点数
+#define FIELD_DIVISION_W		(10)	// 横の分割数
+#define FIELD_DIVISION_D		(10)	// 奥行の分割数
+#define FIELD_WIDTH_SIZE		(FIELD_DIVISION_W + 1)	// 横幅の大きさ
+#define FIELD_DEPTH_SIZE		(FIELD_DIVISION_D + 1)	// 奥行きの大きさ
+#define FIELD_VERTEX			(FIELD_WIDTH_SIZE * FIELD_DEPTH_SIZE)	// 頂点数
 #define FIELD_SIZE		(500.0f)	// 大きさ
 #define FIELD_SIZE_HALF	(FIELD_SIZE * 0.5f)	// 半分の大きさ
 #define MAX_VERTEX		(16384)	// 頂点の最大数

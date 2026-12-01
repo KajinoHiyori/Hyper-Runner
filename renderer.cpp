@@ -1,7 +1,7 @@
 //==========================================
 // 
 // レンダラー処理[renderer.cpp]
-// Author : Kajino Hiyori _Create2026/05/08
+// Author : Kajino Hiyori
 // フィードバックエフェクトの処理の一部に
 // chatGPTを用いています
 // 

@@ -1,7 +1,7 @@
 //==========================================
 // 
 // °‚Æ•½s‚Èƒ|ƒŠƒSƒ“ˆ—[polygonField.cpp]
-// Author : Kajino Hiyori _Create2026/09/03
+// Author : Kajino Hiyori
 // 
 //==========================================
 #include "main.h"

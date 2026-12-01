@@ -1,7 +1,7 @@
 //==========================================
 // 
 // ƒ|ƒŠƒSƒ“ˆ—[polygon2D.h]
-// Author : Kajino Hiyori _Create2026/05/19~
+// Author : Kajino Hiyori
 // 
 //==========================================
 #ifndef _POLYGON2D_H_

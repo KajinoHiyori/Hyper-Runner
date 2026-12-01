@@ -39,7 +39,6 @@
 #define MARGINE				(0.1f)	// 余白
 #define STARCOLOR_CHANGE	(0.05f)	// 色変更
 #define DEFCOLOR			(2)			// デフォルト色の設定
-#define FRAME				(60)	// 移動フレーム
 #define SHADOW_POS			(D3DXVECTOR3(CObjectX::GetPosition().x, CObjectX::GetPosition().y + 5.0f, CObjectX::GetPosition().z))	// 影の位置
 #define MONKYBARSET				("MONKYBARSET")		// MONKYBARSET
 #define END_MONKYBARSET			("END_MONKYBARSET")	// END_MONKYBARSET
@@ -60,10 +59,6 @@ const char* CMonkyBar::m_pFileName = "data\\MODEL\\monkeybars\\monkeybar.x";
 //=============================
 CMonkyBar::CMonkyBar(CObject::PRIORITY priority): CObjectX(priority)
 {
-	m_posOld = INIT_D3DVEC3;	// モデルの1フレーム前の位置
-	m_move = INIT_D3DVEC3;		// モデルの移動量
-	m_bJump = false;			// ジャンプフラグ
-	m_state = STATE_NONE;		// ステート管理
 	m_nStateCounter = 0;		// ステート管理カウンター
 	m_fSize = 0.0f;				// サイズ
 	m_pShadow = NULL;			// 影
@@ -111,12 +106,6 @@ HRESULT CMonkyBar::Init(D3DXVECTOR3 pos)
 	CObjectX::Init(pos, INIT_D3DVEC3, m_pFileName);
 	CObjectX::SetType(CObject::TYPE_MONKYBAR);
 	
-	m_posOld = pos;	// モデルの1フレーム前の位置
-
-	// 状態管理
-	m_state = STATE_NONE;
-	m_move = APPEAR_JUMP;
-
 	// シャドウの生成
 	if (m_pShadow != NULL) return E_FAIL;
 	m_pShadow = CShadow::Create(CShadow::TYPE_SQUARE, pos, INIT_D3DVEC3, CObjectX::GetVtxMax().x * 2.0f, CObjectX::GetVtxMax().z * 2.0f);
@@ -145,7 +134,6 @@ void CMonkyBar::Uninit(void)
 void CMonkyBar::Update(void)
 {
 	// 過去の情報を保存
-	m_posOld = CObjectX::GetPosition();
 	CField* pField = NULL;
 	CPlayer* pPlayer = NULL;
 	
@@ -178,91 +166,6 @@ void CMonkyBar::Draw(void)
 {
 	// Xオブジェクトの描画処理
 	CObjectX::Draw();
-}
-
-//=============================
-// 雲梯情報読み取り
-//=============================
-void CMonkyBar::LoadInfo(void)
-{
-
-}
-
-//=============================
-// 雲梯配置情報読み取り
-//=============================
-void CMonkyBar::LoadSetting(const char* pFileName)
-{
-	return;
-
-	// スクリプト読み込み処理インスタンス生成
-	CLoadScripts* pLoadScripts = NULL;
-	pLoadScripts = new CLoadScripts;
-
-	bool bLoadEnd = false;		// 読み込み終了フラグ
-	char aString[MAX_STRING];		// ローカルで文字列を格納
-	char aStringCopy[MAX_STRING];	// ローカルで文字列を格納[コピー]
-	char aFileName[MAX_STRING];	// ローカルで文字列を格納[コピー]
-	memset(&aFileName[0], 0, sizeof aFileName);
-	D3DXVECTOR3 pos;	// 位置
-	D3DXVECTOR3 rot;	// 向き
-	int nType = 0;	// 種類
-
-	// ファイルを開く
-	FILE* pFile = fopen(pFileName, "r");
-
-	if (pFile == NULL)
-	{ // 読み込みに失敗
-		return;
-	}
-
-	do
-	{ // 文字列のクリア
-		memset(&aString[0], 0, sizeof aString);
-		memset(&aStringCopy[0], 0, sizeof aStringCopy);
-
-		// 読み込んだ行の文字列判定
-		fgets(&aString[0], MAX_STRING, pFile);	// 1行読み込む
-		pLoadScripts->Judgment(&aString[0], &aStringCopy[0]);	// 有効文字抜き取り
-
-		if (strstr(&aStringCopy[0], MONKYBARSET) != NULL)
-		{ // MONKYBARSETを読み込んだ
-			while (1)
-			{
-				// 文字列のクリア
-				memset(&aString[0], 0, sizeof aString);
-				memset(&aStringCopy[0], 0, sizeof aStringCopy);
-
-				// 読み込んだ行の文字列判定
-				fgets(&aString[0], MAX_STRING, pFile);	// 1行読み込む
-				pLoadScripts->Judgment(&aString[0], &aStringCopy[0]);	// 有効文字抜き取り
-
-				if (strstr(&aStringCopy[0], "TYPE") != NULL)
-				{ // TYPEを読み込んだ
-					nType = pLoadScripts->LoadInt(&aStringCopy[0]);
-				}
-				if (strstr(&aStringCopy[0], POS) != NULL)
-				{ // POSを読み込んだ
-					pos = pLoadScripts->LoadVector3(&aStringCopy[0]);
-				}
-				if (strstr(&aStringCopy[0], ROT) != NULL)
-				{ // ROTを読み込んだ
-					rot = pLoadScripts->LoadVector3(&aStringCopy[0]);
-				}
-				if (strstr(&aStringCopy[0], END_MONKYBARSET) != NULL)
-				{ // END_PLAYERSETを読み込んだ
-					bLoadEnd = true;
-					break;
-				}
-			}
-		}
-	} while (bLoadEnd == false);
-
-	// ファイルを閉じる
-	fclose(pFile);
-
-	// スクリプト破棄
-	SAFE_DELETE_SINGULAR(pLoadScripts);
 }
 
 #define COLLISION	(20.0f)	// 雲梯との判定処理

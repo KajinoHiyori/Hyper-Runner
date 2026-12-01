@@ -1,7 +1,7 @@
 //==========================================
 // 
 // パーティクルモデル処理[particleX.h]
-// Author : Kajino Hiyori _Create2026/09/28~
+// Author : Kajino Hiyori
 // 
 //==========================================
 #ifndef _PARTICLE_X_H_

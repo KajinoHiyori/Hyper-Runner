@@ -143,7 +143,7 @@ private:
 	void Move(void);
 	void MoveXManager(void);
 	void ChangeLine(int nChangeDir);
-	void CollisionField(void);
+	void CollisionField(bool bBlock);
 	void CollisionMagma(CMagma* pMagma);
 	bool CollisionBlock(void);
 	void CollisionMonkyBarEvent(void);

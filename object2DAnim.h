@@ -1,7 +1,7 @@
 //==========================================
 // 
 // 2Dテクスチャアニメーション処理[object2D.h]
-// Author : Kajino Hiyori _Create2026/05/08~
+// Author : Kajino Hiyori
 // 
 //==========================================
 #ifndef _OBJECT2DANIM_H_

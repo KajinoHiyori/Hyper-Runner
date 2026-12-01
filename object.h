@@ -1,7 +1,7 @@
 //==========================================
 // 
 // オブジェクト処理[object.h]
-// Author : Kajino Hiyori _Create2026/05/08
+// Author : Kajino Hiyori
 // 
 //==========================================
 #ifndef _OBJECT_H_
@@ -30,6 +30,7 @@ public:
 		TYPE_NONE = 0,	// 初期化
 		TYPE_MONKYBAR,	// 雲梯
 		TYPE_MONKYBAREVENT,	// 雲梯一括管理
+		TYPE_PENDULUM,	// 振り子
 		TYPE_PLAYER,	// プレイヤー
 		TYPE_ACTION,	// アクション
 		TYPE_FIELD,		// 地面

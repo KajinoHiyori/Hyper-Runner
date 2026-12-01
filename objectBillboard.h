@@ -1,7 +1,7 @@
 //========================================================
 // 
 // ビルボード処理[objectBillboard.h]
-// Author : Kajino Hiyori _Create2026/06/01
+// Author : Kajino Hiyori
 //
 //========================================================
 #ifndef _BILLBOARD_H_

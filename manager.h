@@ -1,7 +1,7 @@
 //==========================================
 // 
 // マネージャー処理[manager.h]
-// Author : Kajino Hiyori _Create2026/05/12~
+// Author : Kajino Hiyori
 // 
 //==========================================
 #ifndef _MANAGER_H_

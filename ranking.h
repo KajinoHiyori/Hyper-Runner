@@ -1,7 +1,7 @@
 //==========================================
 // 
 // ƒ‰ƒ“ƒLƒ“ƒOˆ—[ranking.h]
-// Author : Kajino Hiyori _Create2026/07/30
+// Author : Kajino Hiyori
 // 
 //==========================================
 #ifndef _RANKING_H_

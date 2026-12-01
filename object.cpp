@@ -1,7 +1,7 @@
 //==========================================
 // 
 // オブジェクト処理[object.cpp]
-// Author : Kajino Hiyori _Create2026/05/08~
+// Author : Kajino Hiyori
 // 
 //==========================================
 #include "object.h"

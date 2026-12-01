@@ -19,12 +19,14 @@
 // マクロ定義
 //=============================
 #define NUM_FIELDTEXTURE	(2)	// フィールド関連のテクスチャ数
+#define FIELDIDX_DIGIT		(3)	// フィールドインデックスの数字桁数
 
 //=============================
 // 前方宣言
 //=============================
 class CPolygonField;	// 地面ポリゴン
 class CPolygon3D;		// 壁ポリゴン
+class CNumber3D;		// 数字ポリゴン
 
 //=============================
 // フィールドクラス
@@ -97,6 +99,7 @@ private:
 	void DeleteLine(void);
 	CPolygonField* m_apLid[LID_MAX];	// 上下面
 	CPolygon3D* m_apSide[SIDE_MAX];	// 側面
+	CNumber3D* m_apIdxDisp[FIELDIDX_DIGIT];	// インデックス表示
 	CPolygonField* m_pWarning;	// 注意用ポリゴン
 	D3DXVECTOR3 m_pos;	// 自身の位置
 	D3DXVECTOR3 m_rot;	// 自身の角度

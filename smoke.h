@@ -1,7 +1,7 @@
 //==========================================
 // 
 // ÉXÉÇÅ[ÉNèàóù[smoke.h]
-// Author : Kajino Hiyori _Create2026/08/24~
+// Author : Kajino Hiyori
 // 
 //==========================================
 #ifndef _SMOKE_H_

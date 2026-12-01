@@ -1,7 +1,7 @@
 //========================================================
 // 
 // メッシュシリンダー処理[meshcylinder.h]
-// Author : Kajino Hiyori _Create2026/07/21
+// Author : Kajino Hiyori
 //
 //========================================================
 #ifndef _MESHCYLINDER_H_
