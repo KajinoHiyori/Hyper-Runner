@@ -1,7 +1,7 @@
 //==========================================
 // 
 // ƒAƒNƒVƒ‡ƒ“ˆ—[action.h]
-// Author : Kajino Hiyori _Create2026/11/13~
+// Author : Kajino Hiyori
 // 
 //==========================================
 #ifndef _ACTION_H_

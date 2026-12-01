@@ -1,7 +1,7 @@
 //==========================================
 // 
 // Œ¸‘¬ƒAƒCƒeƒ€ˆ—[item_speeddown.h]
-// Author : Kajino Hiyori _Create2026/11/09~
+// Author : Kajino Hiyori
 // 
 //==========================================
 #ifndef _ITEM_SPEEDDOWN_H_

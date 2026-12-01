@@ -1,7 +1,7 @@
 //==========================================
 // 
 // アクション処理[action.h]
-// Author : Kajino Hiyori _Create2026/11/13~
+// Author : Kajino Hiyori
 // 
 //==========================================
 //=============================
@@ -46,12 +46,12 @@
 #define MARGINE				(0.1f)	// 余白
 #define STARCOLOR_CHANGE	(0.05f)	// 色変更
 #define DEFCOLOR			(2)			// デフォルト色の設定
-#define FRAME				(60)	// 移動フレーム
-#define ACTIONSET				("ACTIONSET")		// ACTIONSET
-#define END_ACTIONSET			("END_ACTIONSET")	// END_ACTIONSET
+#define ACTION_FRAME		(60)	// 移動フレーム
+#define ACTIONSET			("ACTIONSET")		// ACTIONSET
+#define END_ACTIONSET		("END_ACTIONSET")	// END_ACTIONSET
 #define ACTIONINFO			("ACTIONINFO")		// ACTIONINFO
 #define END_ACTIONINFO		("END_ACTIONINFO")	// END_ACTIONINFO
-#define NUMACTION				("NUMACTION")			// NUMACTION
+#define NUMACTION			("NUMACTION")			// NUMACTION
 // ファイルパス
 #define ACTIONINFO_PATH		("data\\SCRIPTS\\action_info.txt")	// アクション情報
 

@@ -1,7 +1,7 @@
 //==========================================
 // 
 // メイン処理[main.h]
-// Author : Kajino Hiyori _Create2026/05/08~
+// Author : Kajino Hiyori
 // 
 //==========================================
 #ifndef _MAIN_H_
@@ -19,6 +19,7 @@
 #include <time.h>
 #include "color.h"		// D3DXCOLOR型の色指定
 #include "d3dx9.h"		// 描画処理に必要
+#define DIRECTINPUT_VERSION	(0x0800)	// ビルド時の警告対処用マクロ
 #include "dinput.h"		// 入力処理に必要
 #include "xaudio2.h"	// サウンド処理に必要
 #include "xinput.h"		// ジョイパッド処理に必要
@@ -37,7 +38,6 @@
 //=============================
 // エラー対策
 //=============================
-#define DIRECTINPUT_VERSION	(0x0800)	// ビルド時の警告対処用マクロ
 
 //=============================
 // マクロ定義

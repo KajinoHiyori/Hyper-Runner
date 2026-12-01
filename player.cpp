@@ -1,13 +1,12 @@
 //========================================================
 // 
 // Player処理[player.cpp]
-// Author : Kajino Hiyori _Create2026/06/02
+// Author : Kajino Hiyori
 //
 //========================================================
 //=============================
 // インクルードファイル
 //=============================
-#include "main.h"
 #include "player.h"
 #include "camera.h"
 #include "input.h"
@@ -345,8 +344,7 @@ void CPlayer::Draw(void)
 	for (int nCntModel = 0; nCntModel < m_nNumModel; nCntModel++)
 	{
 		if (m_apModel[nCntModel] == NULL)continue;
-		 // 使用されていた場合
-		// モデルの描画
+		 // 使用されていた場合、モデルを描画
 		m_apModel[nCntModel]->Draw();
 		
 	}
