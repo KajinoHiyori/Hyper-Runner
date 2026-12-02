@@ -153,9 +153,6 @@ void CEffect::Update(void)
 	//	break;
 	}
 
-	// 寿命の更新
-	m_nLife--;
-
 	// 移動量の更新
 	D3DXVECTOR3 pos = CBillboard::GetPosition();
 
@@ -184,6 +181,9 @@ void CEffect::Update(void)
 		// 自身の破棄
 		Release();
 	}
+
+	// 寿命の更新
+	m_nLife--;
 }
 
 //=============================

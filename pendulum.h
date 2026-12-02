@@ -16,6 +16,8 @@
 //=============================
 // マクロ定義
 //=============================
+#define NUM_LAMPVTX	(4)	// ランプの面頂点数
+
 //=============================
 // 前方宣言
 //=============================
@@ -62,12 +64,14 @@ public:
 private:
 	float GetHeight(D3DXVECTOR3 pos);
 	D3DXVECTOR3 GetModelPos(MODEL model);
+	D3DXVECTOR3 GetModelPos(MODEL model, D3DXVECTOR3 offset);
 	static HRESULT LoadSetting(const char* pFileName);
 	D3DXVECTOR3	m_pos;			// 位置
 	D3DXVECTOR3	m_move;			// 移動量
 	D3DXVECTOR3	m_rot;			// 向き
 	D3DXMATRIX m_mtxWorld;		// ワールドマトリックス
 	CModel* m_apModel[MODEL_MAX];	// モデルのポインタ
+	D3DXVECTOR3 m_aLumpVtxOffset[NUM_LAMPVTX];	// ランプの面計算
 	int m_nNumModel;		// モデル総数
 	float m_fSpeed;	// 移動速度
 	static const char* m_apFilePath[MODEL_MAX];	// モデル名

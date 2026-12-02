@@ -283,12 +283,6 @@ void CPlayer::Update(void)
 	{
 		ChangeSpeed(false);
 	}
-
-	int nKey = m_apMotion[DIV_MOTION_UPPER]->GetKey();
-	// 当たり判定処理を実行
-	D3DXVECTOR3 pos = GetArmPos(MODEL_11LEFTARM);
-	D3DXVECTOR3 pos1 = GetArmPos(MODEL_13RIGHTARM);
-	CManager::GetDebugProc()->Print("LeftArmPos[先端] %f, %f, %f\n", pos.x, pos.y, pos.z);
 	
 	// デバック表示=================================================================================
 	CDebugProc* pDebugProc = CManager::GetDebugProc();
@@ -517,7 +511,7 @@ void CPlayer::Move(void)
 	m_pos.z += m_move.z;
 
 #else
-	float fMove = 5.0f;
+	float fMove = 15.0f;
 	if (pKeyboard->GetPress(DIK_W) == true)
 	{
 		m_pos.z += fMove;
@@ -1184,8 +1178,8 @@ D3DXVECTOR3 CPlayer::GetModelPos(MODEL model)
 		if (nCntModel == model)
 		{ // マトリックス取得
 			D3DXVECTOR3 pos = INIT_D3DVEC3;
-			D3DXVECTOR3 posArm = m_apModel[nCntModel]->GetPosOffset();
-			D3DXVec3TransformCoord(&pos, &posArm, &matrix);
+			D3DXVECTOR3 pos1 = INIT_D3DVEC3;
+			D3DXVec3TransformCoord(&pos, &pos1, &matrix);
 			return pos;
 		}
 	}

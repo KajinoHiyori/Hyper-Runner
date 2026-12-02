@@ -23,7 +23,7 @@
 //=============================
 // マクロ定義
 //=============================
-#define LAMP_POS	(D3DXVECTOR3(0.0f, -500.0f, 0.0f))	// ランプの位置
+#define LAMP_POS	(D3DXVECTOR3(0.0f, -1000.0f, 0.0f))	// ランプの位置
 
 //=============================
 // 静的メンバ変数宣言
@@ -47,6 +47,10 @@ CPendulum::CPendulum(CObject::PRIORITY priority) : CObject(priority)
 	memset(&m_apModel[0], NULL, sizeof m_apModel);	// モデルのポインタ
 	m_nNumModel = 0;			// モデル総数
 	m_fSpeed = 0.0f;	// 速度
+	for (int nCntVtx = 0; nCntVtx < NUM_LAMPVTX; nCntVtx++)
+	{
+		m_aLumpVtxOffset[nCntVtx] = INIT_D3DVEC3;	// ランプの各頂点情報
+	}
 }
 
 //=============================
@@ -95,12 +99,34 @@ HRESULT CPendulum::Init(D3DXVECTOR3 pos)
 	// モデルの用意
 	m_apModel[MODEL_CORD] = CModel::Create(INIT_D3DVEC3, INIT_D3DVEC3, m_apFilePath[MODEL_CORD]);	// [00] コード
 	m_apModel[MODEL_LAMP] = CModel::Create(LAMP_POS, INIT_D3DVEC3, m_apFilePath[MODEL_LAMP]);	// [01] ランプ
-	m_apModel[MODEL_LIGHT] = CModel::Create(LAMP_POS, INIT_D3DVEC3, m_apFilePath[MODEL_LIGHT]);	// [02] 光	 
+	m_apModel[MODEL_LIGHT] = CModel::Create(INIT_D3DVEC3, INIT_D3DVEC3, m_apFilePath[MODEL_LIGHT]);	// [02] 光	 
 
 	// 親の設定
 	m_apModel[MODEL_CORD]->SetParent(NULL);
 	m_apModel[MODEL_LAMP]->SetParent(m_apModel[MODEL_CORD]);
-	m_apModel[MODEL_LIGHT]->SetParent(m_apModel[MODEL_CORD]);
+	m_apModel[MODEL_LIGHT]->SetParent(m_apModel[MODEL_LAMP]);
+
+	// ランプの面情報を設定
+	
+	// 対角線の長さを算出
+	float fWidth = m_apModel[MODEL_LAMP]->GetVtxMax().x;
+	float fDepth = m_apModel[MODEL_LAMP]->GetVtxMax().z;
+
+	float fLength = sqrtf(fWidth * fWidth + fDepth * fDepth);
+	// 対角線の角度を算出
+	float fAngle = atan2f(fWidth, fWidth);
+	m_aLumpVtxOffset[0].x = -sinf(fAngle - m_rot.z) * fLength;
+	m_aLumpVtxOffset[0].y = 0.0f;
+	m_aLumpVtxOffset[0].z = -cosf(fAngle - m_rot.z) * fLength;
+	m_aLumpVtxOffset[1].x = sinf(fAngle + m_rot.z) * fLength;
+	m_aLumpVtxOffset[1].y = 0.0f;
+	m_aLumpVtxOffset[1].z = -cosf(fAngle + m_rot.z) * fLength;
+	m_aLumpVtxOffset[2].x = -sinf(fAngle + m_rot.z) * fLength;
+	m_aLumpVtxOffset[2].y = 0.0f;
+	m_aLumpVtxOffset[2].z = cosf(fAngle + m_rot.z) * fLength;
+	m_aLumpVtxOffset[3].x = sinf(fAngle - m_rot.z) * fLength;
+	m_aLumpVtxOffset[3].y = 0.0f;
+	m_aLumpVtxOffset[3].z = cosf(fAngle - m_rot.z) * fLength;
 
 	return S_OK;
 }
@@ -122,9 +148,26 @@ void CPendulum::Uninit(void)
 //=============================
 void CPendulum::Update(void)
 {
-	if (CManager::GetInputKeyboard()->GetPress(DIK_P) == true)
+	CInputKeyboard* pK = CManager::GetInputKeyboard();
+	if (pK->GetPress(DIK_P) == true)
 	{
 		m_rot.x += 0.05f;
+	}
+	if (pK->GetPress(DIK_K))
+	{
+		m_pos.z -= 10.0f;
+	}
+	if (pK->GetPress(DIK_I))
+	{
+		m_pos.z += 10.0f;
+	}
+	if (pK->GetPress(DIK_J))
+	{
+		m_pos.x -= 10.0f;
+	}
+	if (pK->GetPress(DIK_L))
+	{
+		m_pos.x += 10.0f;
 	}
 
 	GetHeight(INIT_D3DVEC3);
@@ -160,7 +203,6 @@ void CPendulum::Draw(void)
 	for (int nCntModel = 0; nCntModel < m_nNumModel; nCntModel++)
 	{
 		if (m_apModel[nCntModel] == NULL)continue;
-
 		if (nCntModel == MODEL_LIGHT)
 		{ // 加算合成に設定
 			// アルファブレンディングを加算合成に設定
@@ -173,9 +215,10 @@ void CPendulum::Draw(void)
 			pDevice->SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_GREATER);	// 比較方法を設定(基準値より大きい場合描画)
 			pDevice->SetRenderState(D3DRS_ALPHAREF, 0);	// アルファテストの参照値を設定(この場合、0より大きい場合は描画)
 		}
-		 // 使用されていた場合、モデルを描画
-		m_apModel[nCntModel]->Draw();
 
+		// 使用されていた場合、モデルを描画
+		m_apModel[nCntModel]->Draw();
+		
 		if (nCntModel == MODEL_LIGHT)
 		{ // 加算合成に設定
 			// アルファブレンディングを元に戻す
@@ -188,7 +231,6 @@ void CPendulum::Draw(void)
 			pDevice->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
 			pDevice->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
 		}
-		
 	}
 }
 
@@ -210,7 +252,6 @@ bool CPendulum::Collision(D3DXVECTOR3* pPos, D3DXVECTOR3 posOld)
 	return false;
 }
 
-#define NUM_LAMPVTX	(4)	// ランプの面頂点数
 //=============================
 // ランプの面の判定処理
 //=============================
@@ -224,21 +265,14 @@ float CPendulum::GetHeight(D3DXVECTOR3 pos)
 	D3DXVECTOR3 vecLine0, vecLine1, vecLine2;	// 三角形の範囲指定
 	D3DXVECTOR3 vtxPos[NUM_LAMPVTX];	// 各頂点座標を格納
 	D3DXVECTOR3 posLump = GetModelPos(MODEL_LAMP);
-	float fWidth = m_apModel[MODEL_LAMP]->GetVtxMax().x;
-	float fDepth = m_apModel[MODEL_LAMP]->GetVtxMax().z;
-	
-	// 対角線の長さを算出
-	float fLength = sqrtf(fWidth * fWidth + fHeight * fHeight) * 0.5f;
-	// 対角線の角度を算出
-	float fAngle = atan2f(fWidth, fWidth);
+
+	CEffect::Create(posLump, INIT_D3DVEC3, COLOR_RED, CEffect::TYPE_000, 2);
+	pDebugProc->Print("posLump (%f,%f, %f)\n", posLump.x, posLump.y, posLump.z);
 
 	for (int nCnt = 0; nCnt < NUM_LAMPVTX; nCnt++)
-	{
-		vtxPos[nCnt].x = posLump.x - sinf(fAngle - m_rot.x) * fLength;
-		vtxPos[nCnt].y = posLump.y - cosf(fAngle - m_rot.x) * fLength;
-		vtxPos[nCnt].z = posLump.z - cosf(fAngle - m_rot.x) * fLength;
-		CEffect::Create(vtxPos[nCnt], INIT_D3DVEC3, COLOR_RED, CEffect::TYPE_000, 2);
-		pDebugProc->Print("LumpPos%d (%f,%f, %f)\n", nCnt, vtxPos[nCnt].x, vtxPos[nCnt].y, vtxPos[nCnt].z);
+	{ // 各頂点の情報を設定
+		vtxPos[nCnt] = GetModelPos(MODEL_LAMP, m_aLumpVtxOffset[nCnt]);
+		CEffect::Create(vtxPos[nCnt], INIT_D3DVEC3, COLOR_MAGENTA, CEffect::TYPE_001, 2);
 	}
 
 	for (int nCntVtx = 0; nCntVtx < NUM_LAMPVTX; nCntVtx++)
@@ -282,14 +316,60 @@ D3DXVECTOR3 CPendulum::GetModelPos(MODEL model)
 	for (int nCntModel = 0; nCntModel < m_nNumModel; nCntModel++)
 	{
 		if (m_apModel[nCntModel] == NULL)continue;
-		// モデルのマトリックス取得
-		matrix = m_apModel[nCntModel]->GetMtxToPos();
+		
+		if (nCntModel == model)
+		{ // マトリックス取得
+			// モデルのマトリックス取得
+			matrix = m_apModel[nCntModel]->GetMtxToPos();
+			D3DXVECTOR3 pos = INIT_D3DVEC3;
+			D3DXVECTOR3 pos1 = INIT_D3DVEC3;
+			D3DXVec3TransformCoord(&pos, &pos1, &matrix);
+			return pos;
+		}
+	}
+
+	return INIT_D3DVEC3;
+}
+
+//=============================
+// モデルの座標取得
+// 追加でオフセットを指定
+//=============================
+D3DXVECTOR3 CPendulum::GetModelPos(MODEL model, D3DXVECTOR3 offset)
+{
+	// デバイスの取得
+	CRenderer* pRenderer = CManager::GetRenderer();
+	LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
+
+	D3DXMATRIX matrix;
+	D3DXMATRIX mtxRot, mtxTrans;	// 計算用マトリックス
+
+	// ワールドマトリックスの初期化(デフォルトの値にする)
+	D3DXMatrixIdentity(&matrix);
+	D3DXMatrixIdentity(&m_mtxWorld);
+
+	// 向きを反映
+	D3DXMatrixRotationYawPitchRoll(&mtxRot, m_rot.y, m_rot.x, m_rot.z);
+	D3DXMatrixMultiply(&m_mtxWorld, &m_mtxWorld, &mtxRot);
+
+	// 位置を反映
+	D3DXMatrixTranslation(&mtxTrans, m_pos.x, m_pos.y, m_pos.z);
+	D3DXMatrixMultiply(&m_mtxWorld, &m_mtxWorld, &mtxTrans);
+
+	// ワールドマトリックスの設定
+	pDevice->SetTransform(D3DTS_WORLD, &m_mtxWorld);
+
+	// モデルごとに描画
+	for (int nCntModel = 0; nCntModel < m_nNumModel; nCntModel++)
+	{
+		if (m_apModel[nCntModel] == NULL)continue;
 
 		if (nCntModel == model)
 		{ // マトリックス取得
+			// モデルのマトリックス取得
+			matrix = m_apModel[nCntModel]->GetMtxToPos();
 			D3DXVECTOR3 pos = INIT_D3DVEC3;
-			D3DXVECTOR3 pos1 = m_apModel[nCntModel]->GetPosOffset();
-			D3DXVec3TransformCoord(&pos, &pos1, &matrix);
+			D3DXVec3TransformCoord(&pos, &offset, &matrix);
 			return pos;
 		}
 	}

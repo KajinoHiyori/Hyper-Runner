@@ -207,7 +207,7 @@ void CModel::Draw(void)
 }
 
 //=============================
-// 描画処理
+// マトリックス取得処理
 //=============================
 D3DXMATRIX CModel::GetMtxToPos(void)
 {

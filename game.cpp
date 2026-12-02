@@ -118,7 +118,7 @@ HRESULT CGame::Init(void)
 	CMonkyBarEvent::LoadSetting(MONKYBAR_SETTINGPATH);
 
 	// êUÇËéqÇê∂ê¨
-	CPendulum::Create(D3DXVECTOR3(PLAYER_START.x, 700.0f, 0.0f));
+	CPendulum::Create(D3DXVECTOR3(PLAYER_START.x, 1000.0f, PLAYER_START.z));
 
 	return S_OK;
 }
