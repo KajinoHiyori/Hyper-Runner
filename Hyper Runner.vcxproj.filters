@@ -304,7 +304,7 @@
       <Filter>moveAction\cpp</Filter>
     </ClCompile>
     <ClCompile Include="pendulum.cpp">
-      <Filter>moveAction</Filter>
+      <Filter>moveAction\cpp</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -489,7 +489,7 @@
       <Filter>moveAction\h</Filter>
     </ClInclude>
     <ClInclude Include="pendulum.h">
-      <Filter>moveAction</Filter>
+      <Filter>moveAction\h</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

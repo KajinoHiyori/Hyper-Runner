@@ -48,7 +48,6 @@ CGoal* CGame::m_pGoal = NULL;		// ゴールへのポインタ
 //=============================
 #define STAGE_LENGTH	(10000.0f)	// ステージ幅
 #define GAME_TIME		(60)	// ゲーム時間
-#define FIELD_WIDTH		(100.0f)	// フィールド幅
 #define FIELD_SPACE		(200.0f)		// フィールド間の隙間
 #define FIELD_POS(x)	(D3DXVECTOR3(FIELD_SPACE * 2.0f * (float)(x - 1), 0.0f, 0.0f))	// フィールド位置
 #define MAGMA_POS		(D3DXVECTOR3(0.0f, -400.0f, 0.0f))	// マグマ生成位置
@@ -119,7 +118,7 @@ HRESULT CGame::Init(void)
 	CMonkyBarEvent::LoadSetting(MONKYBAR_SETTINGPATH);
 
 	// 振り子を生成
-	CPendulum::Create(D3DXVECTOR3(PLAYER_START.x, 500.0f, PLAYER_START.z));
+	CPendulum::Create(D3DXVECTOR3(PLAYER_START.x, 700.0f, 0.0f));
 
 	return S_OK;
 }

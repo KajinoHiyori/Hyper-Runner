@@ -56,11 +56,13 @@ public:
 	void SetPosition(D3DXVECTOR3 pos) { m_pos = pos; }
 	D3DXVECTOR3 GetPosition(void) { return m_pos; }
 	D3DXVECTOR3 GetRotation(void) { return m_rot; }
+	bool Collision(D3DXVECTOR3* pPos, D3DXVECTOR3 posOld);
 	D3DXVECTOR3 SetLightPos(void);
 
 private:
-	bool Collision(D3DXVECTOR3 pos);
-	HRESULT LoadSetting(const char* pFileName);
+	float GetHeight(D3DXVECTOR3 pos);
+	D3DXVECTOR3 GetModelPos(MODEL model);
+	static HRESULT LoadSetting(const char* pFileName);
 	D3DXVECTOR3	m_pos;			// ˆÊ’u
 	D3DXVECTOR3	m_move;			// ˆÚ“®—Ê
 	D3DXVECTOR3	m_rot;			// Œü‚«

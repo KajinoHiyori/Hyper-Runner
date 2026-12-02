@@ -20,6 +20,7 @@
 #include "ranking.h"
 #include "effect.h"
 #include "player.h"
+#include "field.h"
 
 //=============================
 // マクロ定義
@@ -108,7 +109,7 @@ HRESULT CMonkyBar::Init(D3DXVECTOR3 pos)
 	
 	// シャドウの生成
 	if (m_pShadow != NULL) return E_FAIL;
-	m_pShadow = CShadow::Create(CShadow::TYPE_SQUARE, pos, INIT_D3DVEC3, CObjectX::GetVtxMax().x * 2.0f, CObjectX::GetVtxMax().z * 2.0f);
+	m_pShadow = CShadow::Create(CShadow::TYPE_SQUARE, pos, INIT_D3DVEC3, FIELD_WIDTH, CObjectX::GetVtxMax().z * 2.0f);
 
 	return S_OK;
 }

@@ -31,6 +31,7 @@
 #include "block.h"
 #include "monkybar.h"
 #include "monkybarevent.h"
+#include "pendulum.h"
 #include "goal.h"
 #include "effect.h"
 
@@ -264,6 +265,9 @@ void CPlayer::Update(void)
 		m_moveState = MOVESTATE_NONE;
 		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, BLEND_FRAME);
 	}
+
+	// 振り子処理
+	CollisionPendulum();
 
 	// 影の更新
 	if (m_pShadowST != NULL)
@@ -907,6 +911,40 @@ void CPlayer::CollisionMonkyBar(CMonkyBarEvent* pEvent, int nKeyOld)
 }
 
 //=============================
+// 振り子処理
+//=============================
+void CPlayer::CollisionPendulum(void)
+{
+	D3DXVECTOR3 pos = m_pos;
+	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
+	{
+		CObject* pObject = GetTop(nCntPriority);	// 先頭アドレスを取得
+
+		while (pObject != NULL)
+		{ // 次のオブジェクトがある限りループ
+			CObject* pObjectNext = pObject->GetNext();	// 次のオブジェクトへのポインタを設定
+			bool bOneCollision = false;
+
+			// オブジェクトとの当たり判定
+			if (pObject->GetType() != CObject::TYPE_PENDULUM)
+			{
+				pObject = pObjectNext;	// NULL判定を行う
+				continue;
+			}
+			// アイテムの場合
+			CPendulum* pPendulum = static_cast<CPendulum*>(pObject);
+
+			if (pPendulum->Collision(&pos, m_posOld) == true)
+			{
+				return;
+			}
+
+			pObject = pObjectNext;	// NULL判定を行う
+		}
+	}
+}
+
+//=============================
 // ゴール判定処理
 //=============================
 void CPlayer::CollisionGoal(CGoal* pGoal)
@@ -1155,6 +1193,7 @@ D3DXVECTOR3 CPlayer::GetModelPos(MODEL model)
 	return INIT_D3DVEC3;
 }
 
+#define TO_BARPOSY	(10.0f)	// 腕の位置をくっつける
 //=============================
 // 腕の座標からモデルの座標を算出
 //=============================
@@ -1165,6 +1204,7 @@ void CPlayer::SetPosFromArm(CMonkyBar* pBar, D3DXVECTOR3 posArm)
 	D3DXVECTOR3 barVtxMin = pBar->GetVtxMin();
 	float fDiffY = posArm.y - m_pos.y;
 	m_pos.y = (posBar.y + barVtxMin.y) - fDiffY;
+	m_pos.y += TO_BARPOSY;
 	float fDiffZ = posArm.z - posBack.z;
 	m_pos.z = posBar.z - fDiffZ;
 }

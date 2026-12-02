@@ -32,7 +32,6 @@
 #define SHAKE_TIME		(120)		// 振動時間
 #define WARNING_Y		(1.0f)		// 注意表示UIの高度
 #define HEIGHT_DEFAULT	(10.0f)		// ブロックの高さ
-#define FIELD_WIDTH		(90.0f)	// フィールド幅
 #define FIELD_SPACE		(100.0f * 4.0f)	// フィールド同士の間隔
 
 //=============================

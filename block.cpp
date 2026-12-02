@@ -117,7 +117,7 @@ HRESULT CBlock::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, int type, bool bGravity)
 	m_bGravity = bGravity;	// èdóÕ
 
 	if (m_bGravity == true) return S_OK;
-	m_pShadow = CShadow::Create(CShadow::TYPE_SQUARE, pos, INIT_D3DVEC3, m_fWidth * 0.5f, m_fDepth * 0.5f);
+	m_pShadow = CShadow::Create(CShadow::TYPE_SQUARE, pos, INIT_D3DVEC3, FIELD_WIDTH, m_fDepth * 0.5f);
 	return S_OK;
 }
 
