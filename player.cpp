@@ -100,9 +100,8 @@ CPlayer::CPlayer(CObject::PRIORITY priority) : CObject(priority)
 	m_bKockbackOld = false;	// 跳ね返り管理
 	m_bOnBlock = false;	// ブロック上にいる
 	m_bOnBlockOld = false;	// ブロック上にいる
-	m_monkyState = MONKYSTATE_NONE;	// 雲梯状態を管理
-	m_monkyStateOld = m_monkyState;	// 雲梯状態を管理
-	m_moveMonky = INIT_D3DVEC3;	// 移動量[雲梯]
+	m_moveState = MOVESTATE_NONE;	// 雲梯状態を管理
+	m_moveStateOld = m_moveState;	// 雲梯状態を管理
 	m_posOldLeft = INIT_D3DVEC3;	// 左腕の過去位置
 	m_posOldRight = INIT_D3DVEC3;	// 右腕の過去位置
 }
@@ -216,7 +215,7 @@ void CPlayer::Update(void)
 	m_bJumpOld = m_bJump;
 	m_bKockbackOld = m_bKockback;
 	m_bOnBlockOld = m_bOnBlock;
-	m_monkyStateOld = m_monkyState;
+	m_moveStateOld = m_moveState;
 	int nKeyOld = m_apMotion[DIV_MOTION_UPPER]->GetKey();
 
 	m_posOldLeft = GetArmPos(MODEL_11LEFTARM);	// 左腕の位置
@@ -260,9 +259,9 @@ void CPlayer::Update(void)
 	{ // 雲梯処理
 		CollisionMonkyBar(pMonkyEvent, nKeyOld);
 	}
-	else if (m_monkyState != MONKYSTATE_NONE && m_monkyState != MONKYSTATE_READY)
+	else if (m_moveState == MOVESTATE_MONKYLEFT && m_moveState != MOVESTATE_MONKYRIGHT)
 	{
-		m_monkyState = MONKYSTATE_NONE;
+		m_moveState = MOVESTATE_NONE;
 		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, BLEND_FRAME);
 	}
 
@@ -286,31 +285,17 @@ void CPlayer::Update(void)
 	D3DXVECTOR3 pos = GetArmPos(MODEL_11LEFTARM);
 	D3DXVECTOR3 pos1 = GetArmPos(MODEL_13RIGHTARM);
 	CManager::GetDebugProc()->Print("LeftArmPos[先端] %f, %f, %f\n", pos.x, pos.y, pos.z);
-#ifdef _DEBUG
-	if (m_monkyState == MONKYSTATE_NONE || m_monkyState == MONKYSTATE_READY)
-	{
-	}
-	else if (nKey != nKeyOld && nKey == 0)
-	{
-		CEffect::Create(pos, INIT_D3DVEC3, COLOR_CYAN, CEffect::TYPE_000, 100);
-	}
-	else if (nKey != nKeyOld && nKey == 2)
-	{
-		CEffect::Create(pos1, INIT_D3DVEC3, COLOR_RED, CEffect::TYPE_000, 100);
-	}
-#endif // _DEBUG
 	
 	// デバック表示=================================================================================
 	CDebugProc* pDebugProc = CManager::GetDebugProc();
 	pDebugProc->Print("Playerの位置 : (%.2f, %.2f, %.2f)\n", m_pos.x, m_pos.y, m_pos.z);
 	pDebugProc->Print("Player向き : (%.2f, %.2f, %.2f)\n", m_rot.x, m_rot.y, m_rot.z);
 	pDebugProc->Print("Player移動量 : (%.2f, %.2f, %.2f)\n", m_move.x, m_move.y, m_move.z);
-	pDebugProc->Print("Player雲梯量 : (%.2f, %.2f, %.2f)\n", m_moveMonky.x, m_moveMonky.y, m_moveMonky.z);
 	pDebugProc->Print("Player存在ライン : %d\n", m_nLine);
 	pDebugProc->Print("Player速度 : %f\n", m_fSpeed);
 	pDebugProc->Print("Playerブロック状態 : %d\n", m_bOnBlock);
 	pDebugProc->Print("Playerジャンプ状態 : %d\n", m_bJump);
-	pDebugProc->Print("Player雲梯状態 %d\n", m_monkyState);
+	pDebugProc->Print("Player雲梯状態 %d\n", m_moveState);
 }
 
 //=============================
@@ -432,7 +417,7 @@ void CPlayer::UpdateTutorial(void)
 //=============================
 void CPlayer::UpdateGame(void)
 {
-	if (m_monkyState == MONKYSTATE_NONE || m_monkyState == MONKYSTATE_READY)
+	if (m_moveState == MOVESTATE_NONE || m_moveState == MOVESTATE_READY)
 	{ // 雲梯にぶら下がっていない場合の処理
 		// 移動処理
 		Move();
@@ -468,7 +453,7 @@ void CPlayer::UpdateResult(void)
 }
 
 #define ENABLE_MOVE
-//#undef	ENABLE_MOVE
+#undef	ENABLE_MOVE
 //=============================
 // 移動処理
 //=============================
@@ -618,7 +603,7 @@ void CPlayer::ChangeLine(int nChangeDir)
 	m_move.x = CHANGE_X * nChangeDir;
 	m_move.y = JUMP;
 	m_bJump = true;
-	m_monkyState = MONKYSTATE_READY;
+	m_moveState = MOVESTATE_READY;
 
 	// 下半身でジャンプモーションを設定
 	m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_JUMP, true, BLEND_FRAME);
@@ -682,7 +667,7 @@ void CPlayer::CollisionField(bool bBlock)
 	m_move.y = 0.0f;
 	m_bJump = false;
 	m_pos.y = pField->GetHeight(m_pos);
-	m_monkyState = MONKYSTATE_NONE;
+	m_moveState = MOVESTATE_NONE;
 
 	// 接地時のモーション管理
 	SetMoveMotion();
@@ -778,7 +763,7 @@ bool CPlayer::CollisionBlock(void)
 					default:	// 通常
 						m_bJump = false;
 						m_bOnBlock = true;
-						m_monkyState = MONKYSTATE_NONE;
+						m_moveState = MOVESTATE_NONE;
 						bHeightAll = true;
 						break;
 					}
@@ -876,7 +861,7 @@ bool CPlayer::CollisionBlock(void)
 	m_bOnBlock = false;
 	if (m_bOnBlockOld == true && m_bOnBlock == false)
 	{
-		m_monkyState = MONKYSTATE_READY;
+		m_moveState = MOVESTATE_READY;
 		m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_FALLX, true, BLEND_FRAME);
 		m_bJump = true;
 	}
@@ -888,32 +873,32 @@ bool CPlayer::CollisionBlock(void)
 //=============================
 void CPlayer::CollisionMonkyBar(CMonkyBarEvent* pEvent, int nKeyOld)
 {
-	if (m_monkyState == MONKYSTATE_NONE) return;
+	if (m_moveState == MOVESTATE_NONE) return;
 
 	if (m_apMotion[DIV_MOTION_UPPER]->GetType() != MOTIONUPPER_MONKYBAR && m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_MONKYBAR)
 	{ // モーション切り替え
 		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_MONKYBAR, false, BLEND_FRAME);
-		m_monkyState = MONKYSTATE_LEFT;
+		m_moveState = MOVESTATE_MONKYLEFT;
 	}
 
 	int nKey = m_apMotion[DIV_MOTION_UPPER]->GetKey();
-	CMonkyBar* pBar = pEvent->CollisionBar(m_monkyState, m_monkyStateOld);
+	CMonkyBar* pBar = pEvent->CollisionBar(m_moveState, m_moveStateOld);
 	if (pBar == NULL)
 	{ // 通常状態に戻す
-		if (m_monkyState == MONKYSTATE_LEFT || m_monkyState == MONKYSTATE_RIGHT)
+		if (m_moveState == MOVESTATE_MONKYLEFT || m_moveState == MOVESTATE_MONKYRIGHT)
 		{
-			m_monkyState = MONKYSTATE_NONE;
+			m_moveState = MOVESTATE_NONE;
 			m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, BLEND_FRAME);
 			m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_FALLX, true, BLEND_FRAME);
 		}
 		return;
 	}
 	D3DXVECTOR3 posArm = INIT_D3DVEC3;
-	if (m_monkyState == MONKYSTATE_LEFT)
+	if (m_moveState == MOVESTATE_MONKYLEFT)
 	{ // 左手基準
 		posArm = GetArmPos(MODEL_11LEFTARM);
 	}
-	else if (m_monkyState == MONKYSTATE_RIGHT)
+	else if (m_moveState == MOVESTATE_MONKYRIGHT)
 	{ // 右手基準
 		posArm = GetArmPos(MODEL_13RIGHTARM);
 	}
@@ -1069,11 +1054,11 @@ void CPlayer::MonkyStateManager(int nKeyOld)
 
 	if (nKeyOld == 3 && nKey == 0)
 	{
-		m_monkyState = MONKYSTATE_LEFT;
+		m_moveState = MOVESTATE_MONKYLEFT;
 	}
 	else if (nKeyOld == 1 && nKey == 2)
 	{
-		m_monkyState = MONKYSTATE_RIGHT;
+		m_moveState = MOVESTATE_MONKYRIGHT;
 	}
 }
 

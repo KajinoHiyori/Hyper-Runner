@@ -147,8 +147,8 @@ CMonkyBarEvent* CMonkyBarEvent::CollisionArea(D3DXVECTOR3 pos, CPlayer* pPlayer)
 	{
 		return NULL;	// XZ•ûŒü‚Å”ÍˆÍŠO
 	}
-	CPlayer::MONKYSTATE monkyState = pPlayer->GetMonkyState();
-	if (sqrtf((pos.y - m_pos.y) * (pos.y - m_pos.y)) >= BAR_RADIUS && (monkyState == CPlayer::MONKYSTATE_NONE || monkyState == CPlayer::MONKYSTATE_READY))
+	CPlayer::MOVEYSTATE moveState = pPlayer->GetMonkyState();
+	if (sqrtf((pos.y - m_pos.y) * (pos.y - m_pos.y)) >= BAR_RADIUS && (moveState == CPlayer::MOVESTATE_NONE || moveState == CPlayer::MOVESTATE_READY))
 	{
 		return NULL;
 	}
