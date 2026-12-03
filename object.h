@@ -37,7 +37,7 @@ public:
 		TYPE_BLOCK,		// ブロック
 		TYPE_WALL,		// 壁
 		TYPE_ITEM,		// アイテム
-		TYPE_MAGMA,		// マグマ
+		TYPE_DEADZONE,		// デッドゾーン
 		TYPE_GOAL,		// ゴール
 		TYPE_TIMER,		// タイマー
 		TYPE_PAUSE,		// ポーズ
@@ -51,7 +51,7 @@ public:
 	typedef enum
 	{
 		PRIORITY_SCENE = 0,		// シーンクラス
-		PRIORITY_MAGMA,			// マグマ
+		PRIORITY_DEADZONE,			// デッドゾーン
 		PRIORITY_FIELD,			// 地面
 		PRIORITY_CHARACTOR,		// キャラクター
 		PRIORITY_EVENTS,		// イベント[item / obsculate]

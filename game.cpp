@@ -13,7 +13,7 @@
 #include "input.h"
 #include "sound.h"
 #include "field.h"
-#include "magma.h"
+#include "deadzone.h"
 #include "loadscripts.h"
 #include "particle.h"
 #include "meshcylinder.h"
@@ -35,7 +35,7 @@
 // 静的メンバ変数宣言
 //=============================
 CPlayer* CGame::m_pPlayer = NULL;	// プレイヤーへのポインタ
-CMagma* CGame::m_pMagma = NULL;		// マグマへのポインタ
+CDeadZone* CGame::m_pDeadZone = NULL;		// デッドゾーンへのポインタ
 //CWall* CGame::m_apWall[MAX_GAMEWALL] = {};	// 壁のポインタ
 //CMachine* CGame::m_pMachine = NULL;	// マシンへのポインタ
 CTimer* CGame::m_pTimer = NULL;		// タイマーへのポインタ
@@ -50,7 +50,7 @@ CGoal* CGame::m_pGoal = NULL;		// ゴールへのポインタ
 #define GAME_TIME		(60)	// ゲーム時間
 #define FIELD_SPACE		(200.0f)		// フィールド間の隙間
 #define FIELD_POS(x)	(D3DXVECTOR3(FIELD_SPACE * 2.0f * (float)(x - 1), 0.0f, 0.0f))	// フィールド位置
-#define MAGMA_POS		(D3DXVECTOR3(0.0f, -400.0f, 0.0f))	// マグマ生成位置
+#define DEADZONE_POS		(D3DXVECTOR3(0.0f, -400.0f, 0.0f))	// デッドゾーン生成位置
 #define PLAYER_START	(D3DXVECTOR3(0.0f, 0.0f, -STAGE_LENGTH))	// プレイヤー生成位置
 //#define PLAYER_START	(D3DXVECTOR3(0.0f, 0.0f, -500.0f))	// プレイヤー生成位置
 #define TIMER_POS		(D3DXVECTOR3(640.0f, 100.0f, 0.0f))	// タイマー生成位置
@@ -96,9 +96,9 @@ HRESULT CGame::Init(void)
 	// フィールド生成
 	CField::SetStage(STAGE_PATH);
 
-	// マグマ生成
-	if (m_pMagma != NULL) return E_FAIL;
-	m_pMagma = CMagma::Create(MAGMA_POS);
+	// デッドゾーン生成
+	if (m_pDeadZone != NULL) return E_FAIL;
+	m_pDeadZone = CDeadZone::Create(DEADZONE_POS);
 
 	CAction::Setter(D3DXVECTOR3(-400.0f, 30.0f, 300.0f), 0);
 	CAction::Setter(D3DXVECTOR3(-200.0f, 30.0f, 300.0f), 0);
@@ -130,7 +130,7 @@ void CGame::Uninit(void)
 {
 	// 各ポインタのクリア
 	m_pPlayer = NULL;	// プレイヤーへのポインタ
-	m_pMagma = NULL;	// マグマへのポインタ
+	m_pDeadZone = NULL;	// デッドゾーンへのポインタ
 	m_pTimer = NULL;		// タイマーのクリア
 	m_pGoal = NULL;
 	//m_pField = NULL;		// フィールドへのポインタ

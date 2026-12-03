@@ -19,7 +19,7 @@
 #include "texture.h"
 #include "ObjectX.h"
 #include "field.h"
-#include "magma.h"
+#include "deadzone.h"
 #include "scene.h"
 #include "game.h"
 #include "ranking.h"
@@ -333,8 +333,8 @@ void CItem::UpdateGame(void)
 	// ブロックとの判定処理
 	CollisionBlock();
 
-	// マグマとの判定処理
-	CollisionMagma(pGame->GetMagma());
+	// デッドゾーンとの判定処理
+	CollisionDeadZone(pGame->GetDeadZone());
 }
 
 #define RADIUS	(10.0f)	// 余白
@@ -396,11 +396,11 @@ void CItem::CollisionField(void)
 }
 
 //=============================
-// マグマとの判定
+// デッドゾーンとの判定
 //=============================
-void CItem::CollisionMagma(CMagma* pMagma)
+void CItem::CollisionDeadZone(CDeadZone* pDeadZone)
 {
-	if (pMagma->GetHeight(CObjectX::GetPosition()) < CObjectX::GetPosition().y) return;
+	if (pDeadZone->GetHeight(CObjectX::GetPosition()) < CObjectX::GetPosition().y) return;
 	Release();	// 自身を破棄
 }
 

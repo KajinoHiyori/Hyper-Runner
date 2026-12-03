@@ -22,7 +22,7 @@
 // 前方宣言
 //=============================
 class CField;	// フィールドクラス
-class CMagma;	// マグマクラス
+class CDeadZone;	// デッドゾーンクラス
 class CPlayer;	// プレイヤークラス
 
 //=============================
@@ -77,7 +77,7 @@ private:
 	void UpdateStateNone(CPlayer* pPlayer);
 	void UpdateStatePlayer(CPlayer* pPlayer);
 	void CollisionField(void);
-	void CollisionMagma(CMagma* pMagma);
+	void CollisionDeadZone(CDeadZone* pDeadZone);
 	void CollisionBlock(void);
 	void Move(void);
 	TYPE m_type;					// 種類

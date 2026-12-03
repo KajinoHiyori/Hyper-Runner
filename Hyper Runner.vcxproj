@@ -166,7 +166,7 @@
     <ClCompile Include="item_speedup.cpp" />
     <ClCompile Include="light.cpp" />
     <ClCompile Include="loadscripts.cpp" />
-    <ClCompile Include="magma.cpp" />
+    <ClCompile Include="deadzone.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="manager.cpp" />
     <ClCompile Include="meshcylinder.cpp" />
@@ -229,7 +229,7 @@
     <ClInclude Include="item_speedup.h" />
     <ClInclude Include="light.h" />
     <ClInclude Include="loadscripts.h" />
-    <ClInclude Include="magma.h" />
+    <ClInclude Include="deadzone.h" />
     <ClInclude Include="main.h" />
     <ClInclude Include="manager.h" />
     <ClInclude Include="meshcylinder.h" />

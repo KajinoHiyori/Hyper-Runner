@@ -1,11 +1,11 @@
 //==========================================
 // 
-// マグマ処理[magma.h]
+// デッドゾーン処理[deadzone.h]
 // Author : Kajino Hiyori
 // 
 //==========================================
-#ifndef _MAGMA_H_
-#define _MAGMA_H_
+#ifndef _DEADZONE_H_
+#define _DEADZONE_H_
 
 //=============================
 // インクルードファイル
@@ -22,9 +22,9 @@
 //=============================
 
 //=============================
-// マグマクラス
+// デッドゾーンクラス
 //=============================
-class CMagma : public CObjectField
+class CDeadZone : public CObjectField
 {
 public:
 	// テクスチャの種類
@@ -35,8 +35,8 @@ public:
 		TYPE_MAX
 	}TYPE;
 
-	CMagma(CObject::PRIORITY priority = CObject::PRIORITY_MAGMA);
-	~CMagma();
+	CDeadZone(CObject::PRIORITY priority = CObject::PRIORITY_DEADZONE);
+	~CDeadZone();
 	HRESULT Init(void) { return E_FAIL; }
 	HRESULT Init(D3DXVECTOR3 pos);
 	void Uninit(void);
@@ -44,12 +44,12 @@ public:
 	void Draw(void);
 	void SetPosition(D3DXVECTOR3 pos) {}
 	float GetHeight(D3DXVECTOR3 pos) { return CObjectField::GetHeight(pos); }
-	static CMagma* Create(D3DXVECTOR3 pos);
+	static CDeadZone* Create(D3DXVECTOR3 pos);
 	static int GetNumAll(void) { return m_nNumAll; }
 
 private:
 	static const char* m_apFilenameType[TYPE_MAX];		// テクスチャ名
-	static int m_nNumAll;	// マグマの総数
+	static int m_nNumAll;	// デッドゾーンの総数
 };
 
 #endif

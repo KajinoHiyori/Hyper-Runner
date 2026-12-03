@@ -1,13 +1,13 @@
 //==========================================
 // 
-// マグマ処理[magma.h]
+// デッドゾーン処理[deadzone.h]
 // Author : Kajino Hiyori
 // 
 //==========================================
 //=============================
 // インクルードファイル
 //=============================
-#include "magma.h"
+#include "deadzone.h"
 #include "input.h"
 #include "manager.h"
 #include "renderer.h"
@@ -19,54 +19,54 @@
 //=============================
 // マクロ定義
 //=============================
-#define MAGMA_WIDTH	(1000.0f)		// マグマのサイズ
-#define MAGMA_DEPTH	(10000.0f)		// マグマのサイズ
+#define DEADZONE_WIDTH	(1000.0f)		// デッドゾーンのサイズ
+#define DEADZONE_DEPTH	(10000.0f)		// デッドゾーンのサイズ
 #define SCROLL(x)	(0.0005f * x + -0.0001f)	// スクロール速度
 
 //=============================
 // 静的メンバ変数宣言
 //=============================
-const char* CMagma::m_apFilenameType[CMagma::TYPE_MAX] =
+const char* CDeadZone::m_apFilenameType[CDeadZone::TYPE_MAX] =
 {
-	"data\\TEXTURE\\magma\\field000.jpg",	// テクスチャ000
-	"data\\TEXTURE\\magma\\field008.jpg",	// テクスチャ001
+	"data\\TEXTURE\\deadzone\\field000.jpg",	// テクスチャ000
+	"data\\TEXTURE\\deadzone\\field008.jpg",	// テクスチャ001
 };
-int CMagma::m_nNumAll = 0;
+int CDeadZone::m_nNumAll = 0;
 
 //=============================
 // コンストラクタ
 //=============================
-CMagma::CMagma(CObject::PRIORITY priority): CObjectField(priority)
+CDeadZone::CDeadZone(CObject::PRIORITY priority): CObjectField(priority)
 {
 	// メンバ変数の値をクリア
-	m_nNumAll++;			// マグマの総数を加算
+	m_nNumAll++;			// デッドゾーンの総数を加算
 }
 
 //=============================
 // デストラクタ
 //=============================
-CMagma::~CMagma()
+CDeadZone::~CDeadZone()
 {
 
 }
 
 //=============================
-// マグマ生成処理
+// デッドゾーン生成処理
 //=============================
-CMagma* CMagma::Create(D3DXVECTOR3 pos)
+CDeadZone* CDeadZone::Create(D3DXVECTOR3 pos)
 {
-	CMagma* pMagma = NULL;
+	CDeadZone* pDeadZone = NULL;
 
-	if (pMagma == NULL)
+	if (pDeadZone == NULL)
 	{
-		pMagma = new CMagma;	// インスタンス生成
+		pDeadZone = new CDeadZone;	// インスタンス生成
 		
-		if (pMagma != NULL)
+		if (pDeadZone != NULL)
 		{ // インスタンス生成に成功
-			// マグマの初期化処理
-			pMagma->Init(pos);
+			// デッドゾーンの初期化処理
+			pDeadZone->Init(pos);
 
-			return pMagma;
+			return pDeadZone;
 		}
 	}
 
@@ -77,24 +77,15 @@ CMagma* CMagma::Create(D3DXVECTOR3 pos)
 //=============================
 // 初期化処理
 //=============================
-HRESULT CMagma::Init(D3DXVECTOR3 pos)
+HRESULT CDeadZone::Init(D3DXVECTOR3 pos)
 {
 	// テクスチャの取得
 	CTexture* pTexture = CManager::GetTexture();
 
-	CObjectField::Init(pos, INIT_D3DVEC3, COLOR_WHITE, MAGMA_WIDTH, MAGMA_DEPTH);
+	CObjectField::Init(pos, INIT_D3DVEC3, COLOR_BLACK, DEADZONE_WIDTH, DEADZONE_DEPTH);
 
-	// テクスチャの読み込み
-	for (int nCntType = 0; nCntType < TYPE_MAX; nCntType++)
-	{
-		CObjectField::SetTextureIdx(pTexture->Register(m_apFilenameType[nCntType]));
-		// スクロール速度を指定
-		CObjectField::SetScroll(1, SCROLL(nCntType));
-	}
-	
 	// オブジェクトにタイプを指定
-	CObjectField::SetType(TYPE_MAGMA);
-
+	CObjectField::SetType(TYPE_DEADZONE);
 	
 	return S_OK;
 }
@@ -102,7 +93,7 @@ HRESULT CMagma::Init(D3DXVECTOR3 pos)
 //=============================
 // 終了処理
 //=============================
-void CMagma::Uninit(void)
+void CDeadZone::Uninit(void)
 {
 	// 総数の減算
 	m_nNumAll--;
@@ -114,7 +105,7 @@ void CMagma::Uninit(void)
 //=============================
 // 更新処理
 //=============================
-void CMagma::Update(void)
+void CDeadZone::Update(void)
 {
 	// フィールドの更新処理
 	CObjectField::Update();
@@ -123,12 +114,8 @@ void CMagma::Update(void)
 //=============================
 // 描画処理
 //=============================
-void CMagma::Draw(void)
+void CDeadZone::Draw(void)
 {
-	// デバイスの取得
-	CRenderer* pRenderer = CManager::GetRenderer();
-	LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
-
 	// 描画処理
-	//CObjectField::Draw();
+	CObjectField::Draw();
 }

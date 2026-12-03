@@ -27,7 +27,7 @@
 // 前方宣言
 //=============================
 class CField;	// フィールドクラス
-class CMagma;	// マグマクラス
+class CDeadZone;	// デッドゾーンクラス
 class CShadow;	// 影
 
 //=============================
@@ -61,7 +61,7 @@ public:
 
 private:
 	void CollisionField(void);
-	void CollisionMagma(CMagma* pMagma);
+	void CollisionDeadZone(CDeadZone* pDeadZone);
 	void UpdateScale(void);
 	void UpdateGame(void);
 	static int m_nNumAll;	// 総数

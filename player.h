@@ -25,7 +25,7 @@ class CModel;	// モデルクラス
 class CShadow;	// 影クラス
 class CShadowST;	// 影クラス
 class CField;	// フィールドクラス
-class CMagma;	// マグマクラス
+class CDeadZone;	// デッドゾーンクラス
 class CGoal;	// ゴールクラス
 class CMonkyBar;	// 雲梯
 class CMonkyBarEvent;	// 雲梯一括管理
@@ -147,7 +147,7 @@ private:
 	void MoveXManager(void);
 	void ChangeLine(int nChangeDir);
 	void CollisionField(bool bBlock);
-	void CollisionMagma(CMagma* pMagma);
+	void CollisionDeadZone(CDeadZone* pDeadZone);
 	bool CollisionBlock(void);
 	void CollisionMonkyBar(CMonkyBarEvent* pEvent, int nKeyOld);
 	void CollisionPendulum(void);

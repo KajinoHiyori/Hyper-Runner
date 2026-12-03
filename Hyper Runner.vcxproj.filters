@@ -282,7 +282,7 @@
     <ClCompile Include="objectField.cpp">
       <Filter>object\inheritance\cpp</Filter>
     </ClCompile>
-    <ClCompile Include="magma.cpp">
+    <ClCompile Include="deadzone.cpp">
       <Filter>field\cpp</Filter>
     </ClCompile>
     <ClCompile Include="shadow.cpp">
@@ -467,7 +467,7 @@
     <ClInclude Include="objectField.h">
       <Filter>object\inheritance\h</Filter>
     </ClInclude>
-    <ClInclude Include="magma.h">
+    <ClInclude Include="deadzone.h">
       <Filter>field\h</Filter>
     </ClInclude>
     <ClInclude Include="shadow.h">

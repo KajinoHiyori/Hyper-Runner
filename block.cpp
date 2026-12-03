@@ -18,7 +18,7 @@
 #include "texture.h"
 #include "ObjectX.h"
 #include "field.h"
-#include "magma.h"
+#include "deadzone.h"
 #include "scene.h"
 #include "game.h"
 #include "ranking.h"
@@ -457,12 +457,12 @@ void CBlock::CollisionField(void)
 }
 
 //=============================
-// マグマとの判定処理処理
+// デッドゾーンとの判定処理処理
 //=============================
-void CBlock::CollisionMagma(CMagma* pMagma)
+void CBlock::CollisionDeadZone(CDeadZone* pDeadZone)
 {
 	D3DXVECTOR3 pos = CObjectX::GetPosition();
-	float fHeight = pMagma->GetHeight(D3DXVECTOR3(pos.x, pos.y + CObjectX::GetVtxMin().y * CObjectX::GetScale().y, pos.z));
+	float fHeight = pDeadZone->GetHeight(D3DXVECTOR3(pos.x, pos.y + CObjectX::GetVtxMin().y * CObjectX::GetScale().y, pos.z));
 
 	if (pos.y + CObjectX::GetVtxMin().y * CObjectX::GetScale().y > fHeight)return;
 	Release();	// 自身を破棄
@@ -538,8 +538,8 @@ void CBlock::UpdateGame(void)
 	SetPosition(pos);
 	SetRotation(rot);
 
-	// マグマとの判定処理
-	CollisionMagma(pGame->GetMagma());
+	// デッドゾーンとの判定処理
+	CollisionDeadZone(pGame->GetDeadZone());
 
 	// 地面との当たり判定処理
 	CollisionField();

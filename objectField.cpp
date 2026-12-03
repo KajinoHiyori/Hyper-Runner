@@ -35,11 +35,11 @@ CObjectField::CObjectField(CObjectField::PRIORITY priority) : CObject(priority)
 	m_fWidth = 0.0f;		// 横幅
 	m_fDepth = 0.0f;		// 奥行き
 	m_pVtxBuff = NULL;		// 頂点バッファ	
-	memset(&m_aIdxTexture[0], 0, sizeof m_aIdxTexture);		// テクスチャのインデックス
 	for (int nCntLayer = 0; nCntLayer < NUM_LAYER; nCntLayer++)
 	{
 		memset(&m_aTecU[nCntLayer][0], 0, sizeof(D3DXVECTOR2) * NUM_VTXWALL);	// テクスチャ座標
 		m_aScroll[nCntLayer] = 0.0f;	// スクロール速度
+		m_aIdxTexture[nCntLayer] = -1;	// テクスチャのインデックス
 	}
 }
 
@@ -156,8 +156,11 @@ void CObjectField::Draw(void)
 	// ライトをオフにする
 	pDevice->SetRenderState(D3DRS_LIGHTING, FALSE);
 
-	// テクスチャステージステートの設定
-	pDevice->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_ADD);
+	if (m_nNumLayer != 0)
+	{
+		// テクスチャステージステートの設定
+		pDevice->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_ADD);
+	}
 
 	// ワールドマトリックスの初期化(デフォルトの値にする)
 	D3DXMatrixIdentity(&m_mtxWorld);
@@ -180,9 +183,16 @@ void CObjectField::Draw(void)
 	pDevice->SetFVF(FVF_VERTEX_3D_MULTI);
 
 	// テクスチャの設定
-	for (int nCntTexture = 0; nCntTexture < m_nNumLayer; nCntTexture++)
+	if (m_nNumLayer == 0)
 	{
-		pDevice->SetTexture(nCntTexture, pTexture->GetAddress(m_aIdxTexture[nCntTexture]));
+		pDevice->SetTexture(0, NULL);
+	}
+	else
+	{
+		for (int nCntTexture = 0; nCntTexture < m_nNumLayer; nCntTexture++)
+		{
+			pDevice->SetTexture(nCntTexture, pTexture->GetAddress(m_aIdxTexture[nCntTexture]));
+		}
 	}
 
 	// ポリゴンの描画
@@ -190,19 +200,21 @@ void CObjectField::Draw(void)
 
 	// ライトをオンにする
 	pDevice->SetRenderState(D3DRS_LIGHTING, TRUE);
+	if (m_nNumLayer != 0)
+	{
+		// テクスチャステージステートの初期化
+		pDevice->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+		pDevice->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+		pDevice->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+		pDevice->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
+		pDevice->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
 
-	// テクスチャステージステートの初期化
-	pDevice->SetTextureStageState(0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
-	pDevice->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
-	pDevice->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
-	pDevice->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_DIFFUSE);
-	pDevice->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
-	
-	for (int nCntTexture = 1; nCntTexture < m_nNumLayer; nCntTexture++)
-	{ // マルチテクスチャの設定を無効化
-		pDevice->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
-		pDevice->SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
-		pDevice->SetTexture(1, NULL);
+		for (int nCntTexture = 1; nCntTexture < m_nNumLayer; nCntTexture++)
+		{ // マルチテクスチャの設定を無効化
+			pDevice->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
+			pDevice->SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+			pDevice->SetTexture(1, NULL);
+		}
 	}
 }
 

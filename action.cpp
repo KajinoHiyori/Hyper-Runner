@@ -19,7 +19,7 @@
 #include "texture.h"
 #include "ObjectX.h"
 #include "field.h"
-#include "magma.h"
+#include "deadzone.h"
 #include "scene.h"
 #include "game.h"
 #include "ranking.h"
@@ -292,8 +292,8 @@ void CAction::UpdateGame(void)
 	// 移動処理
 	Move();
 
-	// マグマとの判定処理
-	CollisionMagma(pGame->GetMagma());
+	// デッドゾーンとの判定処理
+	CollisionDeadZone(pGame->GetDeadZone());
 
 	// 地面との判定処理
 	CollisionField();
@@ -418,12 +418,12 @@ void CAction::CollisionField(void)
 }
 
 //=============================
-// マグマとの判定
+// デッドゾーンとの判定
 //=============================
-void CAction::CollisionMagma(CMagma* pMagma)
+void CAction::CollisionDeadZone(CDeadZone* pDeadZone)
 {
 	D3DXVECTOR3 pos = CObjectX::GetPosition();
-	float fHeight = pMagma->GetHeight(D3DXVECTOR3(pos.x, pos.y + CObjectX::GetVtxMin().y * CObjectX::GetScale().y, pos.z));
+	float fHeight = pDeadZone->GetHeight(D3DXVECTOR3(pos.x, pos.y + CObjectX::GetVtxMin().y * CObjectX::GetScale().y, pos.z));
 
 	if (pos.y + CObjectX::GetVtxMax().y * CObjectX::GetScale().y > fHeight)return;
 	Release();	// 自身を破棄

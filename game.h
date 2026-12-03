@@ -24,7 +24,7 @@
 // 前方宣言
 //=============================
 class CPlayer;		// プレイヤークラス
-class CMagma;		// マグマクラス
+class CDeadZone;		// デッドゾーンクラス
 class CTimer;		// タイマークラス
 class CGoal;		// ゴールクラス
 //class CWall;		// 壁クラス
@@ -59,7 +59,7 @@ public:
 	STATE GetState(void) { return m_state; }
 	static CPlayer* GetPlayer(void) { return m_pPlayer; }
 	static void DeletePlayer(void) { m_pPlayer = NULL; }
-	static CMagma* GetMagma(void) { return m_pMagma; }
+	static CDeadZone* GetDeadZone(void) { return m_pDeadZone; }
 	//static CWall* GetWall(int nIdx){ return m_apWall[nIdx]; }
 	//static CMachine* GetMachine(void) { return m_pMachine; }
 	static CTimer* GetTimer(void) { return m_pTimer; }
@@ -70,7 +70,7 @@ public:
 
 private:
 	static CPlayer* m_pPlayer;		// プレイヤークラスへのポインタ
-	static CMagma* m_pMagma;	// マグマへのポインタ
+	static CDeadZone* m_pDeadZone;	// デッドゾーンへのポインタ
 	//static CWall* m_apWall[MAX_GAMEWALL];		// 壁へのポインタ
 	//static CMachine* m_pMachine;	// マシンクラスへのポインタ
 	static CTimer* m_pTimer;		// タイマーへのポインタ

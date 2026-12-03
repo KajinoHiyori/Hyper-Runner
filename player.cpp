@@ -27,7 +27,7 @@
 #include "particle.h"
 #include "sound.h"
 #include "field.h"
-#include "magma.h"
+#include "deadzone.h"
 #include "block.h"
 #include "monkybar.h"
 #include "monkybarevent.h"
@@ -440,8 +440,8 @@ void CPlayer::UpdateGame(void)
 	// 地面との判定
 	CollisionField(bOn);
 
-	// マグマとの判定
-	CollisionMagma(static_cast<CGame*>(CManager::GetScene())->GetMagma());
+	// デッドゾーンとの判定
+	CollisionDeadZone(static_cast<CGame*>(CManager::GetScene())->GetDeadZone());
 
 	// ゴール判定
 	CollisionGoal(static_cast<CGame*>(CManager::GetScene())->GetGoal());
@@ -678,11 +678,11 @@ void CPlayer::CollisionField(bool bBlock)
 
 #define PLAYER_HEIGHT	(120.0f)	// プレイヤーの身長
 //=============================
-// マグマ判定処理
+// デッドゾーン判定処理
 //=============================
-void CPlayer::CollisionMagma(CMagma* pMagma)
+void CPlayer::CollisionDeadZone(CDeadZone* pDeadZone)
 {
-	if (pMagma->GetHeight(m_pos) < m_pos.y + PLAYER_HEIGHT) return;
+	if (pDeadZone->GetHeight(m_pos) < m_pos.y + PLAYER_HEIGHT) return;
 	// 自身を破棄
 	Release();
 	if (m_pShadowST != NULL)
