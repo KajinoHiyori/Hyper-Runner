@@ -58,10 +58,13 @@
 #define KNOCKBACK_Y		(10.0f)		// 跳ね返り高度
 #define KNOCKBACK_Z		(-10.0f)	// 跳ね返り速度
 #define END_KNOCKBACK	(-0.1f)		// 跳ね返り終了
+#define MOVE_RANGE		(10.0f)		// 自動移動管理
 #define ENABLE_CHANGEFRAME	// フレーム切り替え
 //#undef	ENABLE_CHANGEFRAME	// ENABLE_CHANGEFRAMEの無効化
 #define ENABLE_KNOCKBACK	// 跳ね返り
 //#undef	ENABLE_KNOCKBACK	// ENABLE_KNOCKBACKの無効化
+#define ENABLE_MOVE			// 移動管理
+#undef	ENABLE_MOVE		// ENABLE_MOVEを無効化
 
 // ファイルパス
 #define SETTING_PATH		("data\\SCRIPTS\\player_setting.txt")	// プレイヤー設定情報
@@ -415,6 +418,8 @@ void CPlayer::UpdateTutorial(void)
 //=============================
 void CPlayer::UpdateGame(void)
 {
+	if (m_moveState == MOVESTATE_FALLCORD) return;
+
 	if (m_moveState == MOVESTATE_NONE || m_moveState == MOVESTATE_READY)
 	{ // 雲梯にぶら下がっていない場合の処理
 		// 移動処理
@@ -450,8 +455,6 @@ void CPlayer::UpdateResult(void)
 	
 }
 
-#define ENABLE_MOVE
-#undef	ENABLE_MOVE
 //=============================
 // 移動処理
 //=============================
@@ -511,7 +514,7 @@ void CPlayer::Move(void)
 	m_pos.z += m_move.z;
 
 #else
-	float fMove = 15.0f;
+	float fMove = MOVE_RANGE;
 	if (pKeyboard->GetPress(DIK_W) == true)
 	{
 		m_pos.z += fMove;
@@ -550,6 +553,7 @@ void CPlayer::Move(void)
 //=============================
 void CPlayer::MoveXManager(void)
 {
+#ifndef ENABLE_MOVE
 	bool bFall = false;	// X方向の移動管理
 	// X方向管理
 	switch (m_nLine)
@@ -591,6 +595,7 @@ void CPlayer::MoveXManager(void)
 
 	m_pos.x += m_move.x;
 	m_move.x += (0.0f - m_move.x) * CORRECTION_MOVE;
+#endif
 }
 
 //=============================
@@ -928,8 +933,10 @@ void CPlayer::CollisionPendulum(void)
 			// アイテムの場合
 			CPendulum* pPendulum = static_cast<CPendulum*>(pObject);
 
-			if (pPendulum->Collision(&pos, m_posOld) == true)
+			if (pPendulum->Collision(&pos, &m_rot, m_posOld, this) == true)
 			{
+ 				m_pos = pos;
+				//m_moveState = MOVESTATE_PENDULUM;
 				return;
 			}
 

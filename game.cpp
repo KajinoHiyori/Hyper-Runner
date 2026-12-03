@@ -112,13 +112,13 @@ HRESULT CGame::Init(void)
 	m_pGoal = CGoal::Create(GOAL_LINE);
 
 	// ブロックを生成
-	CBlock::LoadSetting(BLOCK_SETTINGPATH);
+	//CBlock::LoadSetting(BLOCK_SETTINGPATH);
 
 	// 雲梯情報を設定
 	CMonkyBarEvent::LoadSetting(MONKYBAR_SETTINGPATH);
 
 	// 振り子を生成
-	CPendulum::Create(D3DXVECTOR3(PLAYER_START.x, 1000.0f, PLAYER_START.z));
+	CPendulum::Create(D3DXVECTOR3(PLAYER_START.x, 1200.0f, 500.0f));
 
 	return S_OK;
 }

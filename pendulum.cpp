@@ -19,11 +19,16 @@
 #include "block.h"
 #include "effect.h"
 #include "input.h"
+#include "player.h"
 
 //=============================
 // マクロ定義
 //=============================
 #define LAMP_POS	(D3DXVECTOR3(0.0f, -1000.0f, 0.0f))	// ランプの位置
+#define SWING_FRAME	(90)	// 振り子の往復時間
+#define SWING_ANDLE	(0.5f)	// 振り子の振れ幅
+#define SWING_ADD	(0.025f)	// 振り子の加算値
+#define SWING_ROT	(0.5f)	// 振り子の開始位置
 
 //=============================
 // 静的メンバ変数宣言
@@ -42,15 +47,15 @@ CPendulum::CPendulum(CObject::PRIORITY priority) : CObject(priority)
 {
 	// 値のクリア
 	m_pos = INIT_D3DVEC3;		// モデルの位置
-	m_move = INIT_D3DVEC3;		// モデルの移動量
-	m_rot = INIT_D3DVEC3;		// モデルの向き
+	m_rot = INIT_D3DVEC3;
 	memset(&m_apModel[0], NULL, sizeof m_apModel);	// モデルのポインタ
 	m_nNumModel = 0;			// モデル総数
-	m_fSpeed = 0.0f;	// 速度
 	for (int nCntVtx = 0; nCntVtx < NUM_LAMPVTX; nCntVtx++)
 	{
 		m_aLumpVtxOffset[nCntVtx] = INIT_D3DVEC3;	// ランプの各頂点情報
 	}
+	m_state = STATE_NONE;
+	m_fAngle = 0.0f;	// 角度
 }
 
 //=============================
@@ -92,10 +97,9 @@ HRESULT CPendulum::Init(D3DXVECTOR3 pos)
 {
 	// 初期化
 	m_pos = pos;
-	m_fSpeed = 0.0f;
-	m_move = D3DXVECTOR3(0.0f, 0.0f, m_fSpeed);
-	m_rot = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
+	m_rot = D3DXVECTOR3(SWING_ANDLE, 0.0f, 0.0f);		// モデルの向き
 	m_nNumModel = MODEL_MAX;
+
 	// モデルの用意
 	m_apModel[MODEL_CORD] = CModel::Create(INIT_D3DVEC3, INIT_D3DVEC3, m_apFilePath[MODEL_CORD]);	// [00] コード
 	m_apModel[MODEL_LAMP] = CModel::Create(LAMP_POS, INIT_D3DVEC3, m_apFilePath[MODEL_LAMP]);	// [01] ランプ
@@ -148,29 +152,9 @@ void CPendulum::Uninit(void)
 //=============================
 void CPendulum::Update(void)
 {
-	CInputKeyboard* pK = CManager::GetInputKeyboard();
-	if (pK->GetPress(DIK_P) == true)
-	{
-		m_rot.x += 0.05f;
-	}
-	if (pK->GetPress(DIK_K))
-	{
-		m_pos.z -= 10.0f;
-	}
-	if (pK->GetPress(DIK_I))
-	{
-		m_pos.z += 10.0f;
-	}
-	if (pK->GetPress(DIK_J))
-	{
-		m_pos.x -= 10.0f;
-	}
-	if (pK->GetPress(DIK_L))
-	{
-		m_pos.x += 10.0f;
-	}
-
-	GetHeight(INIT_D3DVEC3);
+	if (m_state == STATE_NONE) return;	// 待機中は早期リターン
+	m_fAngle += SWING_ADD;
+	m_rot.x = SWING_ROT * sinf(m_fAngle);
 }
 
 //=============================
@@ -234,18 +218,39 @@ void CPendulum::Draw(void)
 	}
 }
 
-#define LAMP_RADIUS	(100.0f)	// ランプの判定範囲
+#define LAMP_RADIUS		(40.0f)	// ランプの判定範囲
 //=============================
 // 当たり判定処理
 //=============================
-bool CPendulum::Collision(D3DXVECTOR3* pPos, D3DXVECTOR3 posOld)
+bool CPendulum::Collision(D3DXVECTOR3* pPos, D3DXVECTOR3* pRot, D3DXVECTOR3 posOld, CPlayer* pPlayer)
 {
 	D3DXVECTOR3 pos = *pPos;
-	float fLength = sqrtf((m_pos.x - pos.x) * (m_pos.x - pos.x) + (m_pos.z - pos.z) * (m_pos.z - pos.z));
-	float fLengthY = m_pos.y;
-	if (fLength <= LAMP_RADIUS && fLengthY <= 0.0f)
+	D3DXVECTOR3 rot = *pRot;
+	D3DXVECTOR3 posLamp = GetModelPos(MODEL_LAMP);
+	float fLength = sqrtf((posLamp.x - pos.x) * (posLamp.x - pos.x) + (posLamp.z - pos.z) * (posLamp.z - pos.z));
+	float fHeight = GetHeight(pos);
+	float fRotX = m_fAngle + HALF_D3DXPI;
+	fRotX = AngleNormalize(fRotX);
+	CPlayer::MOVEYSTATE moveState = pPlayer->GetMoveState();
+	if (moveState == CPlayer::MOVESTATE_FALLCORD)
 	{
-		GetHeight(pos);
+		pos.x = sinf(fRotX) * LAMP_RADIUS + posLamp.x;
+		pos.z = cosf(fRotX) * LAMP_RADIUS + posLamp.z;
+		pos.y = GetHeight(pos);
+		*pPos = pos;
+		rot.x = -m_rot.x;
+		*pRot = rot;
+		return true;
+	}
+	if (fLength <= LAMP_RADIUS)
+	{
+		pPlayer->SetMoveState(CPlayer::MOVESTATE_FALLCORD);
+		m_state = STATE_BACK;
+		if (posOld.y >= pos.y && fHeight >= pos.y)
+		{
+			pos.y = fHeight;
+			*pPos = pos;
+		}
 		return true;
 	}
 
@@ -259,28 +264,83 @@ float CPendulum::GetHeight(D3DXVECTOR3 pos)
 {
 	// デバッグ情報
 	CDebugProc* pDebugProc = CManager::GetDebugProc();
-
 	float fHeight = 0.0f;			// 返り値
-	D3DXVECTOR3 vecToPos[NUM_LAMPVTX];	// 対象物へのベクトル
-	D3DXVECTOR3 vecLine0, vecLine1, vecLine2;	// 三角形の範囲指定
-	D3DXVECTOR3 vtxPos[NUM_LAMPVTX];	// 各頂点座標を格納
 	D3DXVECTOR3 posLump = GetModelPos(MODEL_LAMP);
-
-	CEffect::Create(posLump, INIT_D3DVEC3, COLOR_RED, CEffect::TYPE_000, 2);
-	pDebugProc->Print("posLump (%f,%f, %f)\n", posLump.x, posLump.y, posLump.z);
+	D3DXVECTOR3 vecToPos[NUM_LAMPVTX];	// 対象物へのベクトル
+	D3DXVECTOR3 vtxPos[NUM_LAMPVTX];	// 各頂点座標を格納
+	D3DXVECTOR3 vtxNor[NUM_LAMPVTX];	// 各法線情報を格納
+	for (int nCntVtx = 0; nCntVtx < NUM_LAMPVTX; nCntVtx++)
+	{ // 初期化
+		vecToPos[nCntVtx] = INIT_D3DVEC3;
+		vtxPos[nCntVtx] = INIT_D3DVEC3;
+		vtxNor[nCntVtx] = INIT_D3DVEC3;
+	}
 
 	for (int nCnt = 0; nCnt < NUM_LAMPVTX; nCnt++)
 	{ // 各頂点の情報を設定
 		vtxPos[nCnt] = GetModelPos(MODEL_LAMP, m_aLumpVtxOffset[nCnt]);
-		CEffect::Create(vtxPos[nCnt], INIT_D3DVEC3, COLOR_MAGENTA, CEffect::TYPE_001, 2);
 	}
+
+	// 法線情報を設定
+	D3DXVec3Cross(&vtxNor[2], &vtxPos[0], &vtxPos[3]);
+	D3DXVec3Normalize(&vtxNor[2], &vtxNor[2]);
+	D3DXVec3Cross(&vtxNor[1], &vtxPos[3], &vtxPos[0]);
+	D3DXVec3Normalize(&vtxNor[1], &vtxNor[1]);
+	vtxNor[0] = (vtxNor[1] + vtxNor[2]) / 2.0f;
+	D3DXVec3Normalize(&vtxNor[0], &vtxNor[0]);
+	vtxNor[3] = (vtxNor[1] + vtxNor[2]) / 2.0f;
+	D3DXVec3Normalize(&vtxNor[3], &vtxNor[3]);
 
 	for (int nCntVtx = 0; nCntVtx < NUM_LAMPVTX; nCntVtx++)
 	{
 		vecToPos[nCntVtx] = pos - vtxPos[nCntVtx];	// 各頂点から対象物へのベクトルを格納
 	}
 
-	
+	// 三角形判定△
+	D3DXVECTOR3 vecLine0 = vecToPos[0 + 2] - vecToPos[0];
+	D3DXVECTOR3 vecLine1 = vecToPos[0 + 2 + 1] - vecToPos[0 + 2];
+	D3DXVECTOR3 vecLine2 = vecToPos[0] - vecToPos[0 + 2 + 1];
+
+	if ((vecLine0.z * vecToPos[0].x) - (vecLine0.x * vecToPos[0].z) <= 0.0f
+		&& (vecLine1.z * vecToPos[0 + 2].x) - (vecLine1.x * vecToPos[0 + 2].z) <= 0.0f
+		&& (vecLine2.z * vecToPos[0 + 2 + 1].x) - (vecLine2.x * vecToPos[0 + 2 + 1].z) <= 0.0f)
+	{ // 対象物がポリゴン上にある
+		D3DXVECTOR3 nor;	// 面の法線を格納
+		D3DXVECTOR3 vec1 = vtxPos[0] - vtxPos[0 + 2];
+		D3DXVECTOR3 vec2 = vtxPos[0 + 2 + 1] - vtxPos[0 + 2];
+		D3DXVec3Cross(&nor, &vec1, &vec2);
+		D3DXVec3Normalize(&nor, &nor);
+
+		if (vtxNor[0 + 2].y != 0.0f)
+		{ // 法線yが0.0fでない場合[0割り対策]
+			fHeight = ((-(pos.x - vtxPos[0 + 2].x) * nor.x - (pos.z - vtxPos[0 + 2].z) * nor.z) / nor.y) + vtxPos[0 + 2].y;
+			pDebugProc->Print("Pendulum2 %f\n", fHeight);
+			return fHeight;
+		}
+	}
+
+	// 逆三角形判定▽
+	vecLine0 = vecToPos[0 + 1] - vecToPos[0];
+	vecLine1 = vecToPos[0 + 2 + 1] - vecToPos[0 + 1];
+	vecLine2 = vecToPos[0] - vecToPos[0 + 2 + 1];
+
+	if ((vecLine0.z * vecToPos[0].x) - (vecLine0.x * vecToPos[0].z) >= 0.0f
+		&& (vecLine1.z * vecToPos[0 + 1].x) - (vecLine1.x * vecToPos[0 + 1].z) >= 0.0f
+		&& (vecLine2.z * vecToPos[0 + 2 + 1].x) - (vecLine2.x * vecToPos[0 + 2 + 1].z) >= 0.0f)
+	{ // 対象物がポリゴン上にある
+		D3DXVECTOR3 nor;	// 面の法線を格納
+		D3DXVECTOR3 vec1 = vtxPos[0 + 2 + 1] - vtxPos[0 + 1];
+		D3DXVECTOR3 vec2 = vtxPos[0] - vtxPos[0 + 1];
+		D3DXVec3Cross(&nor, &vec1, &vec2);
+		D3DXVec3Normalize(&nor, &nor);
+
+		if (vtxNor[0 + 1].y != 0.0f)
+		{ // 法線yが0.0fでない場合[0割り対策]
+			fHeight = ((-(pos.x - vtxPos[0 + 1].x) * nor.x - (pos.z - vtxPos[0 + 1].z) * nor.z) / nor.y) + vtxPos[0 + 1].y;
+			pDebugProc->Print("Pendulum1 %f\n", fHeight);
+			return fHeight;
+		}
+	}
 
 	return fHeight;
 }

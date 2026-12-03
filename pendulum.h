@@ -22,6 +22,7 @@
 // 前方宣言
 //=============================
 class CModel;	// モデルクラス
+class CPlayer;	// プレイヤークラス
 
 //=============================
 // 振り子クラス
@@ -58,7 +59,7 @@ public:
 	void SetPosition(D3DXVECTOR3 pos) { m_pos = pos; }
 	D3DXVECTOR3 GetPosition(void) { return m_pos; }
 	D3DXVECTOR3 GetRotation(void) { return m_rot; }
-	bool Collision(D3DXVECTOR3* pPos, D3DXVECTOR3 posOld);
+	bool Collision(D3DXVECTOR3* pPos, D3DXVECTOR3* pRot, D3DXVECTOR3 posOld, CPlayer* pPlayer);
 	D3DXVECTOR3 SetLightPos(void);
 
 private:
@@ -67,13 +68,13 @@ private:
 	D3DXVECTOR3 GetModelPos(MODEL model, D3DXVECTOR3 offset);
 	static HRESULT LoadSetting(const char* pFileName);
 	D3DXVECTOR3	m_pos;			// 位置
-	D3DXVECTOR3	m_move;			// 移動量
 	D3DXVECTOR3	m_rot;			// 向き
 	D3DXMATRIX m_mtxWorld;		// ワールドマトリックス
 	CModel* m_apModel[MODEL_MAX];	// モデルのポインタ
 	D3DXVECTOR3 m_aLumpVtxOffset[NUM_LAMPVTX];	// ランプの面計算
+	STATE m_state;	// 状態
+	float m_fAngle;	// 角度
 	int m_nNumModel;		// モデル総数
-	float m_fSpeed;	// 移動速度
 	static const char* m_apFilePath[MODEL_MAX];	// モデル名
 };
 

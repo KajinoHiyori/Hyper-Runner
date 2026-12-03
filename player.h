@@ -108,6 +108,8 @@ public:
 		MOVESTATE_READY,		// 他アクションへの判定アリ
 		MOVESTATE_MONKYLEFT,	// [雲梯]左手を基準にぶら下がる
 		MOVESTATE_MONKYRIGHT,	// [雲梯]右手を基準にぶら下がる
+		MOVESTATE_FALLCORD,		// 振り子の紐を下っている
+		MOVESTATE_PENDULUM,		// 振り子に乗っている
 		MOVESTATE_MAX
 	}MOVEYSTATE;
 
@@ -131,7 +133,8 @@ public:
 	float GetRadius(void) { return m_fRadius; }
 	SPEED GetSpeed(void) { return m_speed; }
 	bool GetJump(void) { return m_bJump; }
-	MOVEYSTATE GetMonkyState(void) { return m_moveState; }
+	void SetMoveState(MOVEYSTATE state) { m_moveState = state; }
+	MOVEYSTATE GetMoveState(void) { return m_moveState; }
 	void ChangeSpeed(bool bChangeUP);
 	D3DXMATRIX GetRightarmMtx(void);
 
