@@ -18,6 +18,8 @@
 // マクロ定義
 //=============================
 #define NUM_FACTORYTYPE	(2)	// 工場の種類
+#define FACTORY_SIZE	(400.0f)	// 工場のサイズ
+
 //=============================
 // 前方宣言
 //=============================
@@ -38,11 +40,17 @@ public:
 	void Draw(void);
 	void SetPosition(D3DXVECTOR3 pos) { CObjectX::SetPosition(pos); }
 	D3DXVECTOR3 GetPosition(void) { return CObjectX::GetPosition(); }
+	void SetDispIdx(int nIdx) { m_nDispIdx = nIdx; }
+	int GetDispIdx(void) { return m_nDispIdx; }
+	bool GetDisp(void) { return m_bDisp; }
+	void SetDisp(bool bDisp) { m_bDisp = bDisp; }
 	static int GetNumAll(void) { return m_nNumAll; }
 	static void Setter(float fStart, int nDigit);
 
 private:
 	int m_nType;			// 種類
+	int m_nDispIdx;		// 表示管理
+	bool m_bDisp;		// 表示管理
 	static int m_nNumAll;	// 工場の総数
 	static const char* m_apFilePath[NUM_FACTORYTYPE];	// 工場のモデルパス
 };

@@ -741,6 +741,12 @@ bool CPlayer::CollisionBlock(void)
 			}
 			// ブロックの場合
 			CBlock* pBlock = static_cast<CBlock*>(pObject);
+			if (pBlock->GetDisp() == false)
+			{
+				pObject = pObjectNext;	// NULL判定を行う
+				continue;
+			}
+
 			D3DXVECTOR3 posBlock = pBlock->GetPosition();
 			D3DXVECTOR3 vtxMax = pBlock->GetVtxMax();
 			D3DXVECTOR3 vtxMin = pBlock->GetVtxMin();

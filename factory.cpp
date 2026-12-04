@@ -20,7 +20,6 @@
 #define NUM_LINE		(4)	// 横幅設置数
 #define START_POSX		(900.0f)	// X開始位置
 #define START_POSY		(-10.0f)	// Y開始位置
-#define FACTORY_SIZE	(400.0f)	// 工場のサイズ
 
 //=============================
 // 静的メンバ変数宣言
@@ -80,6 +79,8 @@ HRESULT CFactory::Init(D3DXVECTOR3 pos, int nType)
 	// オブジェクトにタイプを指定
 	CObjectX::Init(pos, INIT_D3DVEC3, m_apFilePath[nType]);
 	CObjectX::SetType(CObject::TYPE_FACTORY);
+	m_nDispIdx = -1;		// 表示管理
+	m_bDisp = false;		// 表示管理
 	return S_OK;
 }
 
@@ -111,6 +112,8 @@ void CFactory::Update(void)
 //=============================
 void CFactory::Draw(void)
 {
+	if (m_bDisp == false) return;
+
 	// Xオブジェクトの描画処理
 	CObjectX::Draw();
 }

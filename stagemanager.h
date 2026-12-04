@@ -49,9 +49,10 @@ public:
 	PHASE GetPhase(void) { return m_phase; }
 	void DispSetter(void);
 	void DispManager(void);
-	int Judgement(float fPosZ);
 
 private:
+	int Judgement(float fPosZ);
+	template <class T> void DispFlag(T* pObject);
 	PHASE m_phase;	// フェーズ
 	int m_nNumPhase;	// フェーズ数
 	bool m_bNext;	// 次のフェーズオブジェクトの描画開始フラグ

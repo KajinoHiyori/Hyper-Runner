@@ -105,6 +105,7 @@ void CStageManager::Draw(void)
 
 #include "field.h"
 #include "block.h"
+#include "factory.h"
 //=============================
 // オブジェクトの描画管理処理
 //=============================
@@ -113,6 +114,8 @@ void CStageManager::DispSetter(void)
 	// 各オブジェクトへのポインタ
 	CField* pField = NULL;
 	CBlock* pBlock = NULL;
+	CFactory* pFactory = NULL;
+
 	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
 	{
 		CObject* pObject = GetTop(nCntPriority);	// 先頭アドレスを取得
@@ -133,6 +136,11 @@ void CStageManager::DispSetter(void)
 				pBlock->SetDispIdx(Judgement(pBlock->GetPosition().z - pBlock->GetVtxMax().z));
 				break;
 
+			case CObject::TYPE_FACTORY:	// 工場
+				pFactory = static_cast<CFactory*>(pObject);
+				pFactory->SetDispIdx(Judgement(pFactory->GetPosition().z - FACTORY_SIZE));
+				break;
+
 			default:
 				break;
 			}
@@ -148,9 +156,6 @@ void CStageManager::DispSetter(void)
 void CStageManager::DispManager(void)
 {
 	int nIdx = -1;
-	// 各オブジェクトへのポインタ
-	CField* pField = NULL;
-	CBlock* pBlock = NULL;
 
 	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
 	{
@@ -163,29 +168,18 @@ void CStageManager::DispManager(void)
 			switch (pObject->GetType())
 			{
 			case CObject::TYPE_FIELD:	// フィールド
-				pField = static_cast<CField*>(pObject);
-				nIdx = pField->GetDispIdx();
-				if (nIdx == m_phase || nIdx -1 == m_phase)
-				{
-					pField->SetDisp(true);
-				}
-				else
-				{
-					pField->SetDisp(false);
-				}
+				// 表示管理
+				DispFlag(static_cast<CField*>(pObject));
 				break;
 
 			case CObject::TYPE_BLOCK:	// ブロック
-				pBlock = static_cast<CBlock*>(pObject);
-				nIdx = pBlock->GetDispIdx();
-				if (nIdx == m_phase || nIdx - 1 == m_phase)
-				{
-					pBlock->SetDisp(true);
-				}
-				else
-				{
-					pBlock->SetDisp(false);
-				}
+				// 表示管理
+				DispFlag(static_cast<CBlock*>(pObject));
+				break;
+
+			case CObject::TYPE_FACTORY:	// 工場
+				// 表示管理
+				DispFlag(static_cast<CFactory*>(pObject));
 				break;
 
 			default:
@@ -210,3 +204,20 @@ int CStageManager::Judgement(float fPosZ)
 
 	return m_nNumPhase;
  }
+
+//=============================
+// 表示フラグ管理
+//=============================
+template <class T> void CStageManager::DispFlag(T* pObject)
+{
+	T* pClass =  pObject = static_cast<T*>(pObject);
+	int nIdx = pClass->GetDispIdx();
+	if (nIdx == m_phase || nIdx - 1 == m_phase)
+	{
+		pClass->SetDisp(true);
+	}
+	else
+	{
+		pClass->SetDisp(false);
+	}
+}

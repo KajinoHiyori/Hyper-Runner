@@ -463,6 +463,12 @@ void CAction::CollisionBlock(void)
 			// アクションの場合
 			CBlock* pBlock = static_cast<CBlock*>(pObject);
 
+			if (pBlock->GetDisp() == false)
+			{
+				pObject = pObjectNext;	// NULL判定を行う
+				continue;
+			}
+
 			// 当たり判定処理を実行
 			pBlock->Collision(&pos, m_posOld, m_fSize, MARGINE);
 
