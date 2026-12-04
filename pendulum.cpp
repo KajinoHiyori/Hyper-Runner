@@ -48,6 +48,7 @@ CPendulum::CPendulum(CObject::PRIORITY priority) : CObject(priority)
 	// 値のクリア
 	m_pos = INIT_D3DVEC3;		// モデルの位置
 	m_rot = INIT_D3DVEC3;
+	m_rotOld = INIT_D3DVEC3;		// 向き
 	memset(&m_apModel[0], NULL, sizeof m_apModel);	// モデルのポインタ
 	m_nNumModel = 0;			// モデル総数
 	for (int nCntVtx = 0; nCntVtx < NUM_LAMPVTX; nCntVtx++)
@@ -96,10 +97,11 @@ CPendulum* CPendulum::Create(D3DXVECTOR3 pos)
 HRESULT CPendulum::Init(D3DXVECTOR3 pos)
 {
 	// 初期化
+	m_fAngle = HALF_D3DXPI;
 	m_pos = pos;
-	m_rot = D3DXVECTOR3(SWING_ANDLE, 0.0f, 0.0f);		// モデルの向き
+	m_rot = D3DXVECTOR3(SWING_ROT * sinf(m_fAngle), 0.0f, 0.0f);		// モデルの向き
 	m_nNumModel = MODEL_MAX;
-
+	
 	// モデルの用意
 	m_apModel[MODEL_CORD] = CModel::Create(INIT_D3DVEC3, INIT_D3DVEC3, m_apFilePath[MODEL_CORD]);	// [00] コード
 	m_apModel[MODEL_LAMP] = CModel::Create(LAMP_POS, INIT_D3DVEC3, m_apFilePath[MODEL_LAMP]);	// [01] ランプ
@@ -110,14 +112,10 @@ HRESULT CPendulum::Init(D3DXVECTOR3 pos)
 	m_apModel[MODEL_LAMP]->SetParent(m_apModel[MODEL_CORD]);
 	m_apModel[MODEL_LIGHT]->SetParent(m_apModel[MODEL_LAMP]);
 
-	// ランプの面情報を設定
-	
-	// 対角線の長さを算出
+	// ランプの面情報を設定	
 	float fWidth = m_apModel[MODEL_LAMP]->GetVtxMax().x;
 	float fDepth = m_apModel[MODEL_LAMP]->GetVtxMax().z;
-
 	float fLength = sqrtf(fWidth * fWidth + fDepth * fDepth);
-	// 対角線の角度を算出
 	float fAngle = atan2f(fWidth, fWidth);
 	m_aLumpVtxOffset[0].x = -sinf(fAngle - m_rot.z) * fLength;
 	m_aLumpVtxOffset[0].y = 0.0f;
@@ -152,9 +150,19 @@ void CPendulum::Uninit(void)
 //=============================
 void CPendulum::Update(void)
 {
+	m_rotOld = m_rot;
+
 	if (m_state == STATE_NONE) return;	// 待機中は早期リターン
 	m_fAngle += SWING_ADD;
+	m_fAngle = AngleNormalize(m_fAngle);
 	m_rot.x = SWING_ROT * sinf(m_fAngle);
+	if (m_rot.x >= m_rotOld.x && m_state == STATE_BACK)
+	{
+		m_state = STATE_FRONT;
+	}
+	
+	CManager::GetDebugProc()->Print("CPendulum m_fAngle %f\n", m_fAngle);
+	CManager::GetDebugProc()->Print("CPendulum m_rot.x %f\n", m_rot.x);
 }
 
 //=============================
@@ -224,6 +232,8 @@ void CPendulum::Draw(void)
 //=============================
 bool CPendulum::Collision(D3DXVECTOR3* pPos, D3DXVECTOR3* pRot, D3DXVECTOR3 posOld, CPlayer* pPlayer)
 {
+	CManager::GetDebugProc()->Print("CPendulum state %d\n", m_state);
+
 	D3DXVECTOR3 pos = *pPos;
 	D3DXVECTOR3 rot = *pRot;
 	D3DXVECTOR3 posLamp = GetModelPos(MODEL_LAMP);
@@ -232,7 +242,8 @@ bool CPendulum::Collision(D3DXVECTOR3* pPos, D3DXVECTOR3* pRot, D3DXVECTOR3 posO
 	float fRotX = m_fAngle + HALF_D3DXPI;
 	fRotX = AngleNormalize(fRotX);
 	CPlayer::MOVEYSTATE moveState = pPlayer->GetMoveState();
-	if (moveState == CPlayer::MOVESTATE_FALLCORD)
+
+	if (moveState == CPlayer::MOVESTATE_PENDULUM)
 	{
 		pos.x = sinf(fRotX) * LAMP_RADIUS + posLamp.x;
 		pos.z = cosf(fRotX) * LAMP_RADIUS + posLamp.z;
@@ -245,11 +256,14 @@ bool CPendulum::Collision(D3DXVECTOR3* pPos, D3DXVECTOR3* pRot, D3DXVECTOR3 posO
 	if (fLength <= LAMP_RADIUS)
 	{
 		pPlayer->SetMoveState(CPlayer::MOVESTATE_FALLCORD);
-		m_state = STATE_BACK;
 		if (posOld.y >= pos.y && fHeight >= pos.y)
 		{
 			pos.y = fHeight;
 			*pPos = pos;
+		}
+		if (m_state == STATE_NONE)
+		{
+			m_state = STATE_BACK;
 		}
 		return true;
 	}

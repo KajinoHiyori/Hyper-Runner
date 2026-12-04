@@ -30,13 +30,13 @@
 #define PLAYER_HEIGHT	(100.0f)	// プレイヤー高度
 #define FORWARD			(150.0f)	// プレイヤーの少し前に注視点置く
 #define CORRECTION		(0.05f)		// カメラの位置補正
-#define CORRECTION_ROT	(0.035f)	// カメラの回り込み補正
 #define SPEED			(1.0f)		// 停止カメラになる速度の基準
 #define CAMERA_ROLL		(120)		// カメラの回り込み間隔
 #define CAMERA_ROLL_MIN	(0)			// カメラの回り込み間隔(最小)
 #define CAMERA_ROLL_MAX	(360)		// カメラの回り込み間隔(最大)
 #define	GAME_HEIGHT		(100.0f)	// カメラ高度
 #define	RESULT_HEIGHT	(100.0f)	// カメラ高度
+#define CORRECTION_CAMERAROT	(0.035f)	// カメラの回り込み補正
 #define CAMERA_POS		(D3DXVECTOR3(0.0f, GAME_HEIGHT, -DISTANCE))	// カメラの位置
 #define DEFAULT			(D3DXVECTOR3(0.0f, 0.0f, 0.0f))			// デフォルトの座標値
 #define VEC_U			(D3DXVECTOR3(0.0f, 1.0f, 0.0f))			// カメラの向き
@@ -227,9 +227,9 @@ void CCamera::UpdateGame(void)
 	pDebug->Print("rotDest.y %f\n", m_rotDest.y);
 
 	// 視点情報更新
-	m_posR.x += (m_posRDest.x - m_posR.x) * CORRECTION_ROT;
-	m_posR.y += (m_posRDest.y - m_posR.y) * CORRECTION_ROT;
-	m_posR.z += (m_posRDest.z - m_posR.z) * CORRECTION_ROT;
+	m_posR.x += (m_posRDest.x - m_posR.x) * CORRECTION_CAMERAROT;
+	m_posR.y += (m_posRDest.y - m_posR.y) * CORRECTION_CAMERAROT;
+	m_posR.z += (m_posRDest.z - m_posR.z) * CORRECTION_CAMERAROT;
 	m_posV.x = m_posR.x - sinf(m_rot.y) * (DISTANCE);
 	m_posV.y = m_posR.y + GAME_HEIGHT;
 	m_posV.z = m_posR.z - cosf(m_rot.y) * (DISTANCE);

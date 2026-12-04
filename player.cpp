@@ -444,7 +444,7 @@ void CPlayer::UpdateGame(void)
 	CollisionDeadZone(static_cast<CGame*>(CManager::GetScene())->GetDeadZone());
 
 	// ゴール判定
-	CollisionGoal(static_cast<CGame*>(CManager::GetScene())->GetGoal());
+	//CollisionGoal(static_cast<CGame*>(CManager::GetScene())->GetGoal());
 }
 
 //=============================
@@ -671,6 +671,11 @@ void CPlayer::CollisionField(bool bBlock)
 	m_bJump = false;
 	m_pos.y = pField->GetHeight(m_pos);
 	m_moveState = MOVESTATE_NONE;
+
+	// 角度補正
+	float fRotDiffKey = AngleNormalize(m_rotDest.x - m_rot.x);	// 差分を計算
+	m_rot.x += (fRotDiffKey)*CORRECTION_ROT;
+	m_rot.x = AngleNormalize(m_rot.x);
 
 	// 接地時のモーション管理
 	SetMoveMotion();
@@ -930,13 +935,25 @@ void CPlayer::CollisionPendulum(void)
 				pObject = pObjectNext;	// NULL判定を行う
 				continue;
 			}
-			// アイテムの場合
+			// 振り子の場合
 			CPendulum* pPendulum = static_cast<CPendulum*>(pObject);
+			CPendulum::STATE statePendulum = pPendulum->GetState();
 
 			if (pPendulum->Collision(&pos, &m_rot, m_posOld, this) == true)
 			{
- 				m_pos = pos;
-				//m_moveState = MOVESTATE_PENDULUM;
+				if (statePendulum == CPendulum::STATE_FRONT)
+				{
+					m_move.y = JUMP;
+					m_bJump = true;
+					m_moveState = MOVESTATE_READY;
+					m_rotDest.x = 0.0f;
+				}
+				else
+				{
+					m_pos = pos;
+					m_moveState = MOVESTATE_PENDULUM;
+					m_bJump = false;
+				}
 				return;
 			}
 

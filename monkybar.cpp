@@ -27,8 +27,6 @@
 //=============================
 #define SIZE				(10.0f)	// モデルの基本サイズ
 #define FIELD_NORMAL		(D3DXVECTOR3(0.0f, 1.0f, 0.0f))	// フィールド情報
-#define CORRECTION_ROT		(0.1f)				// 回転の減衰係数
-#define CORRECTION_MOVE		(0.1f)				// 移動の減衰係数
 #define NOT_JUMP			(1.35f)	// ジャンプの反転を停止
 #define TRANSPOTATION		(10.0f)	// 運搬時の上昇値
 #define APPEAR_JUMP			(D3DXVECTOR3(0.0f, 30.0f, 0.0f))	// 出現時の飛び跳ね処理

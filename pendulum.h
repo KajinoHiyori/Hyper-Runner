@@ -60,7 +60,7 @@ public:
 	D3DXVECTOR3 GetPosition(void) { return m_pos; }
 	D3DXVECTOR3 GetRotation(void) { return m_rot; }
 	bool Collision(D3DXVECTOR3* pPos, D3DXVECTOR3* pRot, D3DXVECTOR3 posOld, CPlayer* pPlayer);
-	D3DXVECTOR3 SetLightPos(void);
+	STATE GetState(void) { return m_state; }
 
 private:
 	float GetHeight(D3DXVECTOR3 pos);
@@ -69,6 +69,7 @@ private:
 	static HRESULT LoadSetting(const char* pFileName);
 	D3DXVECTOR3	m_pos;			// 位置
 	D3DXVECTOR3	m_rot;			// 向き
+	D3DXVECTOR3	m_rotOld;		// 向き
 	D3DXMATRIX m_mtxWorld;		// ワールドマトリックス
 	CModel* m_apModel[MODEL_MAX];	// モデルのポインタ
 	D3DXVECTOR3 m_aLumpVtxOffset[NUM_LAMPVTX];	// ランプの面計算
