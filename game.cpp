@@ -30,6 +30,7 @@
 #include "timer.h"
 #include "goal.h"
 #include "pendulum.h"
+#include "factory.h"
 
 //=============================
 // 静的メンバ変数宣言
@@ -50,9 +51,11 @@ CGoal* CGame::m_pGoal = NULL;		// ゴールへのポインタ
 #define GAME_TIME		(60)	// ゲーム時間
 #define FIELD_SPACE		(200.0f)		// フィールド間の隙間
 #define FIELD_POS(x)	(D3DXVECTOR3(FIELD_SPACE * 2.0f * (float)(x - 1), 0.0f, 0.0f))	// フィールド位置
-#define DEADZONE_POS		(D3DXVECTOR3(0.0f, -400.0f, 0.0f))	// デッドゾーン生成位置
+#define DEADZONE_POS		(D3DXVECTOR3(0.0f, -40.0f, 0.0f))	// デッドゾーン生成位置
 #define PLAYER_START	(D3DXVECTOR3(0.0f, 0.0f, -STAGE_LENGTH))	// プレイヤー生成位置
 //#define PLAYER_START	(D3DXVECTOR3(0.0f, 0.0f, -500.0f))	// プレイヤー生成位置
+#define FACTORY_START	(PLAYER_START.z - 500.0f)	// 工場の生成位置
+#define SET_FACTORY		(500)		// 工場の接地個数
 #define TIMER_POS		(D3DXVECTOR3(640.0f, 100.0f, 0.0f))	// タイマー生成位置
 #define GOAL_LINE		(4750.0f)	// ゴールの位置
 // ファイルパス
@@ -119,6 +122,9 @@ HRESULT CGame::Init(void)
 
 	// 振り子を生成
 	CPendulum::Create(D3DXVECTOR3(PLAYER_START.x, 1200.0f, 500.0f));
+
+	// 工場を生成
+	CFactory::Setter(FACTORY_START, SET_FACTORY);
 
 	return S_OK;
 }

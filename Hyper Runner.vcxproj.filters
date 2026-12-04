@@ -124,6 +124,15 @@
     <Filter Include="moveAction\h">
       <UniqueIdentifier>{d107d487-58ca-4384-8a2a-360db26cb128}</UniqueIdentifier>
     </Filter>
+    <Filter Include="background">
+      <UniqueIdentifier>{ed7a0998-9112-4643-b301-2d7f77bfd032}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="background\cpp">
+      <UniqueIdentifier>{a021416f-48e3-4d86-a61c-8a58649e2377}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="background\h">
+      <UniqueIdentifier>{7933a419-2c2e-4f04-b252-fe5347d518f3}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="camera.cpp">
@@ -305,6 +314,9 @@
     </ClCompile>
     <ClCompile Include="pendulum.cpp">
       <Filter>moveAction\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="factory.cpp">
+      <Filter>background\cpp</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -490,6 +502,9 @@
     </ClInclude>
     <ClInclude Include="pendulum.h">
       <Filter>moveAction\h</Filter>
+    </ClInclude>
+    <ClInclude Include="factory.h">
+      <Filter>background\h</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

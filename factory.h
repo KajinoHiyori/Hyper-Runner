@@ -1,0 +1,50 @@
+//==========================================
+// 
+// 工場処理[factory.h]
+// Author : Kajino Hiyori
+// 
+//==========================================
+#ifndef _FACTORY_H_
+#define _FACTORY_H_
+
+//=============================
+// インクルードファイル
+//=============================
+#include "main.h"
+#include "objectX.h"
+#include "loadscripts.h"
+
+//=============================
+// マクロ定義
+//=============================
+#define NUM_FACTORYTYPE	(2)	// 工場の種類
+//=============================
+// 前方宣言
+//=============================
+
+//=============================
+// 工場クラス
+//=============================
+class CFactory : public CObjectX
+{
+public:
+	CFactory(CObject::PRIORITY priority = CObject::PRIORITY_EVENTS);
+	~CFactory();
+	static CFactory* Create(D3DXVECTOR3 pos, int Type);
+	HRESULT Init(void) { return E_FAIL; }
+	HRESULT Init(D3DXVECTOR3 pos, int nType);
+	void Uninit(void);
+	void Update(void);
+	void Draw(void);
+	void SetPosition(D3DXVECTOR3 pos) { CObjectX::SetPosition(pos); }
+	D3DXVECTOR3 GetPosition(void) { return CObjectX::GetPosition(); }
+	static int GetNumAll(void) { return m_nNumAll; }
+	static void Setter(float fStart, int nDigit);
+
+private:
+	int m_nType;			// 種類
+	static int m_nNumAll;	// 工場の総数
+	static const char* m_apFilePath[NUM_FACTORYTYPE];	// 工場のモデルパス
+};
+
+#endif
