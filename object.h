@@ -36,6 +36,7 @@ public:
 		TYPE_FIELD,		// 地面
 		TYPE_BLOCK,		// ブロック
 		TYPE_FACTORY,	// 工場
+		TYPE_SHUTTER,	// シャッター
 		TYPE_WALL,		// 壁
 		TYPE_ITEM,		// アイテム
 		TYPE_DEADZONE,		// デッドゾーン

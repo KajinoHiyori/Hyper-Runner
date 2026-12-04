@@ -17,6 +17,10 @@
 //=============================
 // マクロ定義
 //=============================
+#define NUM_LINE		(4)	// 横幅設置数
+#define START_POSX		(850.0f)	// X開始位置
+#define START_POSY		(-100.0f)	// Y開始位置
+#define FACTORY_SIZE	(300.0f)	// 工場のサイズ
 
 //=============================
 // 静的メンバ変数宣言
@@ -111,10 +115,6 @@ void CFactory::Draw(void)
 	CObjectX::Draw();
 }
 
-#define NUM_LINE		(4)	// 横幅設置数
-#define START_POSX		(700.0f)	// X開始位置
-#define START_POSY		(-100.0f)	// Y開始位置
-#define FACTORY_SIZE	(300.0f)	// 工場のサイズ
 //=============================
 // アイテム生成処理
 //=============================

@@ -31,6 +31,7 @@
 #include "goal.h"
 #include "pendulum.h"
 #include "factory.h"
+#include "shutter.h"
 
 //=============================
 // 静的メンバ変数宣言
@@ -125,6 +126,9 @@ HRESULT CGame::Init(void)
 
 	// 工場を生成
 	CFactory::Setter(FACTORY_START, SET_FACTORY);
+
+	// シャッター生成
+	CShutter::Create(D3DXVECTOR3(0.0f, DEADZONE_POS.y, -5500.0f));
 
 	return S_OK;
 }
