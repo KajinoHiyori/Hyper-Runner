@@ -88,6 +88,10 @@ public:
 	bool OnField(D3DXVECTOR3 pos, float fRadius);
 	void SetState(STATE state);
 	STATE GetState(void) { return m_state; }
+	void SetDispIdx(int nIdx) { m_nDispIdx = nIdx; }
+	int GetDispIdx(void) { return m_nDispIdx; }
+	bool GetDisp(void) { return m_bDisp; }
+	void SetDisp(bool bDisp) { m_bDisp = bDisp; }
 	static bool SetStage(const char* pFilePath);
 	static int GetNumAll(void) { return m_nNumAll; }
 
@@ -116,6 +120,8 @@ private:
 	int m_nStateCounter;	// ステート管理
 	int m_nIdx;	// インデックス
 	bool m_bDegital;	// デジタル判定
+	int m_nDispIdx;		// 表示管理
+	bool m_bDisp;		// 表示管理
 	static int m_nNumAll;	// フィールドの総数
 	static const char* m_apFilePath[NUM_FIELDTEXTURE];	// テクスチャパス
 };

@@ -18,9 +18,9 @@
 // マクロ定義
 //=============================
 #define NUM_LINE		(4)	// 横幅設置数
-#define START_POSX		(850.0f)	// X開始位置
-#define START_POSY		(-100.0f)	// Y開始位置
-#define FACTORY_SIZE	(300.0f)	// 工場のサイズ
+#define START_POSX		(900.0f)	// X開始位置
+#define START_POSY		(-10.0f)	// Y開始位置
+#define FACTORY_SIZE	(400.0f)	// 工場のサイズ
 
 //=============================
 // 静的メンバ変数宣言

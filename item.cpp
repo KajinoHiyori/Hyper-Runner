@@ -364,6 +364,17 @@ void CItem::CollisionField(void)
 			// アイテムの場合
 			pField = static_cast<CField*>(pObject);
 
+			// ゲーム画面での管理
+			if (CManager::GetMode() == CScene::MODE_GAME)
+			{ // 表示インデックスと異なる場合描画処理を無効化
+				if (pField->GetDisp() == false)
+				{
+					pObject = pObjectNext;	// NULL判定を行う
+					pField = NULL;
+					continue;
+				}
+			}
+
 			// 当たり判定処理を実行
 			if (pField->OnField(pos, RADIUS) == false)
 			{

@@ -54,6 +54,10 @@ public:
 	D3DXVECTOR3 GetRotation(void) { return CObjectX::GetRotation(); }
 	void SetBound(void);
 	void Release(void) { CObjectX::Release(); if (m_pShadow != NULL) { m_pShadow->Release(); } }
+	void SetDispIdx(int nIdx) { m_nDispIdx = nIdx; }
+	int GetDispIdx(void) { return m_nDispIdx; }
+	bool GetDisp(void) { return m_bDisp; }
+	void SetDisp(bool bDisp) { m_bDisp = bDisp; }
 	static int GetNumAll(void) { return m_nNumAll; }
 	static void LoadInfo(void);
 	static void LoadSetting(const char* pFileName);
@@ -78,6 +82,8 @@ private:
 	bool m_bScaing;		// スケール管理
 	int m_nStateCounter;	// ステート管理
 	float m_fScaleCounter;	// スケールカウンター
+	int m_nDispIdx;		// 表示管理
+	bool m_bDisp;		// 表示管理
 	static char m_apModelName[MAX_BLOCK][MAX_STRING];	// モデル名
 };
 

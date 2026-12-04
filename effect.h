@@ -62,8 +62,6 @@ public:
 private:
 	void UpdateTutorial(void);
 	void UpdateGame(void);
-	void CollisionField(CField* pMeshField);
-	void UpdateDefault(CField* pMeshField);
 	static const char* m_apFilenameType[TYPE_MAX];		// テクスチャ名
 	D3DXVECTOR3 m_move;	// 移動量
 	D3DXVECTOR3 m_posDest;	// 目的地

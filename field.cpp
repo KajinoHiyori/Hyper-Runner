@@ -72,6 +72,8 @@ CField::CField(CObject::PRIORITY priority) : CObject(priority)
 		m_apLid[nCntLib] = NULL;	// 上下面
 	}
 	m_warning = WARNING_ADD;
+	m_nDispIdx = -1;		// 表示管理
+	m_bDisp = false;		// 表示管理
 	m_nNumAll++;
 }
 
@@ -205,10 +207,7 @@ void CField::Update(void)
 		break;
 	}
 
-#ifndef ENABLE_STAGESET
-	// カメラ位置に応じて削除
-	//DeleteLine();
-#endif // !ENABLE_STAGESET
+	DeleteLine();
 }
 
 //=============================
@@ -216,6 +215,8 @@ void CField::Update(void)
 //=============================
 void CField::Draw(void)
 {
+	if (m_bDisp == false) return;	// 非表示中は処理を無視
+
 	// デバイスの取得
 	CRenderer* pRenderer = CManager::GetRenderer();
 	LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();

@@ -429,13 +429,8 @@ void CPlayer::UpdateGame(void)
 	// X方向の移動処理
 	MoveXManager();
 
-#ifdef ENABLE_STAGESET
-	// ブロックを配置
-	SetBlock();
-#else
 	// ブロックとの判定
 	bool bOn = CollisionBlock();
-#endif // ENABLE_STAGESET
 
 	// 地面との判定
 	CollisionField(bOn);
@@ -639,6 +634,17 @@ void CPlayer::CollisionField(bool bBlock)
 			}
 			// アイテムの場合
 			pField = static_cast<CField*>(pObject);
+
+			// ゲーム画面での管理
+			if (CManager::GetMode() == CScene::MODE_GAME)
+			{ // 表示インデックスと異なる場合描画処理を無効化
+				if (pField->GetDisp() == false)
+				{
+					pObject = pObjectNext;	// NULL判定を行う
+					pField = NULL;
+					continue;
+				}
+			}
 
 			// 当たり判定処理を実行
 			if (pField->OnField(m_pos, RADIUS) == false || pField->GetIndex() == -1)

@@ -321,6 +321,9 @@
     <ClCompile Include="shutter.cpp">
       <Filter>factory\cpp</Filter>
     </ClCompile>
+    <ClCompile Include="stagemanager.cpp">
+      <Filter>event\cpp</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="color.h">
@@ -511,6 +514,9 @@
     </ClInclude>
     <ClInclude Include="shutter.h">
       <Filter>factory\h</Filter>
+    </ClInclude>
+    <ClInclude Include="stagemanager.h">
+      <Filter>event\h</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

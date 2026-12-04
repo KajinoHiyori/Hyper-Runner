@@ -1,0 +1,212 @@
+//========================================================
+// 
+// ステージ管理処理[stagemanager.h]
+// Author : Kajino Hiyori
+//
+//========================================================
+//=============================
+// インクルードファイル
+//=============================
+#include "main.h"
+#include "stagemanager.h"
+#include "shutter.h"
+#include "manager.h"
+#include "camera.h"
+
+//=============================
+// マクロ定義
+//=============================
+#define NUM_PHASE	(10)	// フェーズ総数
+#define PHASE_SPACE	(2500.0f)	// フェーズ間の間隔
+#define PHASE_POS(z)	(D3DXVECTOR3(0.0f, 0.0f, -10000.0f + (z) * PHASE_SPACE))	// フェーズ切り替えライン
+
+//=============================
+// コンストラクタ
+//=============================
+CStageManager::CStageManager(CObject::PRIORITY priority) : CObject(priority)
+{
+	// 値のクリア
+	m_phase = PHASE_00;	// フェーズ
+	m_nNumPhase = 0;	// フェーズ数
+	m_bNext = false;	// 次のフェーズオブジェクトの描画開始フラグ
+	m_bPrev = false;	// 前のフェーズのオブジェクトの描画終了フラグ
+}
+
+//=============================
+// デストラクタ
+//=============================
+CStageManager::~CStageManager()
+{
+
+}
+
+//=============================
+// StageManager生成処理
+//=============================
+CStageManager* CStageManager::Create(void)
+{
+	CStageManager* pStageManager = NULL;	// オブジェクトへのポインタを用意
+	if (pStageManager == NULL)
+	{ // NULLが設定できている場合
+		pStageManager = new CStageManager;
+		if (pStageManager != NULL)
+		{ // インスタンス生成に成功した場合
+			// 初期化処理
+			pStageManager->Init();
+
+			return pStageManager;
+		}
+	}
+	// インスタンス生成に失敗
+	return NULL;
+}
+
+//=============================
+// 初期化処理
+//=============================
+HRESULT CStageManager::Init(void)
+{
+	// 初期化
+	SetType(CObject::TYPE_STAGEMANAGER);
+	m_nNumPhase = NUM_PHASE;
+	for (int nCntPhase = 0; nCntPhase < NUM_PHASE; nCntPhase++)
+	{ // シャッター[境目を用意]
+		CShutter::Create(PHASE_POS(nCntPhase));
+	}
+
+	return S_OK;
+}
+
+//=============================
+// 終了処理
+//=============================
+void CStageManager::Uninit(void)
+{
+}
+
+//=============================
+// 更新処理
+//=============================
+void CStageManager::Update(void)
+{
+	float fPosZ = CManager::GetCamera()->GetPosV().z;
+	if (fPosZ >= PHASE_POS((int)m_phase + 1).z)
+	{
+		m_phase = (PHASE)(m_phase + 1);
+	}
+}
+
+//=============================
+// 描画処理
+//=============================
+void CStageManager::Draw(void)
+{
+}
+
+#include "field.h"
+#include "block.h"
+//=============================
+// オブジェクトの描画管理処理
+//=============================
+void CStageManager::DispSetter(void)
+{
+	// 各オブジェクトへのポインタ
+	CField* pField = NULL;
+	CBlock* pBlock = NULL;
+	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
+	{
+		CObject* pObject = GetTop(nCntPriority);	// 先頭アドレスを取得
+
+		while (pObject != NULL)
+		{ // 次のオブジェクトがある限りループ
+			CObject* pObjectNext = pObject->GetNext();	// 次のオブジェクトへのポインタを設定
+
+			switch (pObject->GetType())
+			{
+			case CObject::TYPE_FIELD:	// フィールド
+				pField = static_cast<CField*>(pObject);
+				pField->SetDispIdx(Judgement(pField->GetPosition().z - pField->GetDepth()));
+				break;
+
+			case CObject::TYPE_BLOCK:	// ブロック
+				pBlock = static_cast<CBlock*>(pObject);
+				pBlock->SetDispIdx(Judgement(pBlock->GetPosition().z - pBlock->GetVtxMax().z));
+				break;
+
+			default:
+				break;
+			}
+			pObject = pObjectNext;	// NULL判定を行う
+
+		}
+	}
+}
+
+//=============================
+// 表示フラグ管理処理
+//=============================
+void CStageManager::DispManager(void)
+{
+	int nIdx = -1;
+	// 各オブジェクトへのポインタ
+	CField* pField = NULL;
+	CBlock* pBlock = NULL;
+
+	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
+	{
+		CObject* pObject = GetTop(nCntPriority);	// 先頭アドレスを取得
+
+		while (pObject != NULL)
+		{ // 次のオブジェクトがある限りループ
+			CObject* pObjectNext = pObject->GetNext();	// 次のオブジェクトへのポインタを設定
+
+			switch (pObject->GetType())
+			{
+			case CObject::TYPE_FIELD:	// フィールド
+				pField = static_cast<CField*>(pObject);
+				nIdx = pField->GetDispIdx();
+				if (nIdx == m_phase || nIdx -1 == m_phase)
+				{
+					pField->SetDisp(true);
+				}
+				else
+				{
+					pField->SetDisp(false);
+				}
+				break;
+
+			case CObject::TYPE_BLOCK:	// ブロック
+				pBlock = static_cast<CBlock*>(pObject);
+				nIdx = pBlock->GetDispIdx();
+				if (nIdx == m_phase || nIdx - 1 == m_phase)
+				{
+					pBlock->SetDisp(true);
+				}
+				else
+				{
+					pBlock->SetDisp(false);
+				}
+				break;
+
+			default:
+				break;
+			}
+			pObject = pObjectNext;	// NULL判定を行う
+
+		}
+	}
+}
+
+//=============================
+// 表示インデックス管理
+//=============================
+int CStageManager::Judgement(float fPosZ)
+{
+	for (int nCntPhase = 0; nCntPhase < m_nNumPhase; nCntPhase++)
+	{
+		float f = PHASE_POS(nCntPhase + 1).z;
+		if (PHASE_POS(nCntPhase + 1).z >= fPosZ) return nCntPhase;
+	}
+
+	return m_nNumPhase;
+ }

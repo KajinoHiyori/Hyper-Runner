@@ -65,6 +65,8 @@ CBlock::CBlock(CObject::PRIORITY priority) : CObjectX(priority)
 	m_bGravity = false;	// 重力
 	m_bScaing = false;		// スケール管理
 	m_fScaleCounter = 0.0f;	// スケールカウンター
+	m_nDispIdx = -1;		// 表示管理
+	m_bDisp = false;		// 表示管理
 	m_nNumAll++;
 }
 
@@ -137,7 +139,7 @@ void CBlock::Uninit(void)
 //=============================
 void CBlock::Update(void)
 {
-	//if (m_nType == 0) return;	// フェンスの場合早期リターン
+	if (m_bDisp == false) return;	// 非表示の場合更新なし
 
 	// シーン情報を取得
 	CScene::MODE mode = CManager::GetMode();
@@ -173,6 +175,11 @@ void CBlock::Update(void)
 	// スケール管理
 	UpdateScale();
 
+	if (CManager::GetCamera()->GetPosV().z >= CObjectX::GetPosition().z)
+	{ // カメラより奥に行ったら非表示
+		Release();
+	}
+
 	if (m_pShadow == NULL) return;
 	m_pShadow->SetPosition(CObjectX::GetPosition());
 }
@@ -182,6 +189,8 @@ void CBlock::Update(void)
 //=============================
 void CBlock::Draw(void)
 {
+	if (m_bDisp == false) return;	// 非表示中は処理を無視
+
 	// アイテムの描画
 	CObjectX::Draw();
 }
@@ -426,6 +435,17 @@ void CBlock::CollisionField(void)
 			}
 			// アイテムの場合
 			pField = static_cast<CField*>(pObject);
+
+			// ゲーム画面での管理
+			if (CManager::GetMode() == CScene::MODE_GAME)
+			{ // 表示インデックスと異なる場合描画処理を無効化
+				if (pField->GetDisp() == false)
+				{
+					pObject = pObjectNext;	// NULL判定を行う
+					pField = NULL;
+					continue;
+				}
+			}
 
 			// 当たり判定処理を実行
 			if (pField->OnField(pos, RADIUS) == false || pField->GetIndex() == -1)
