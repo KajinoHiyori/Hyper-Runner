@@ -19,7 +19,7 @@
 //=============================
 #define NUM_LINE		(4)	// 横幅設置数
 #define START_POSX		(900.0f)	// X開始位置
-#define START_POSY		(-10.0f)	// Y開始位置
+#define START_POSY		(-40.0f)	// Y開始位置
 
 //=============================
 // 静的メンバ変数宣言
@@ -29,6 +29,8 @@ const char* CFactory::m_apFilePath[NUM_FACTORYTYPE] =
 {
 	"data\\MODEL\\factory\\factory000.x",
 	"data\\MODEL\\factory\\factory001.x",
+	"data\\MODEL\\factory\\factory002.x",
+	"data\\MODEL\\factory\\factory003.x",
 };
 
 //=============================
@@ -118,6 +120,7 @@ void CFactory::Draw(void)
 	CObjectX::Draw();
 }
 
+#define RAND_FACTORYTYPE	(2)	// ランダム値
 //=============================
 // アイテム生成処理
 //=============================
@@ -125,12 +128,14 @@ void CFactory::Setter(float fStart, int nDigit)
 {
 	for (int nCntFactory = 0; nCntFactory < nDigit; nCntFactory++)
 	{
-		for (int nCntLine = 0; nCntLine < NUM_LINE; nCntLine++)
+		//for (int nCntLine = 0; nCntLine < NUM_LINE; nCntLine++)
+		for (int nCntLine = 0; nCntLine < 2; nCntLine++)
 		{
 			float fPosX = START_POSX + nCntLine * FACTORY_SIZE;
 			float fPosZ = fStart + nCntFactory * FACTORY_SIZE;
-			CFactory::Create(D3DXVECTOR3(fPosX, START_POSY, fPosZ), rand() % NUM_FACTORYTYPE);
-			CFactory::Create(D3DXVECTOR3(-fPosX, START_POSY, fPosZ), rand() % NUM_FACTORYTYPE);
+			int n = (rand() % RAND_FACTORYTYPE) + nCntLine * RAND_FACTORYTYPE;
+			CFactory::Create(D3DXVECTOR3(fPosX, START_POSY, fPosZ), (rand() % RAND_FACTORYTYPE) + nCntLine * RAND_FACTORYTYPE);
+			CFactory::Create(D3DXVECTOR3(-fPosX, START_POSY, fPosZ), (rand() % RAND_FACTORYTYPE) + nCntLine * RAND_FACTORYTYPE);
 		}
 	}
 }
