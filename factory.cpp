@@ -17,7 +17,7 @@
 //=============================
 // マクロ定義
 //=============================
-#define NUM_LINE		(4)	// 横幅設置数
+#define NUM_LINE		(NUM_FACTORYTYPE / 2)	// 横幅設置数
 #define START_POSX		(900.0f)	// X開始位置
 #define START_POSY		(-40.0f)	// Y開始位置
 
@@ -31,6 +31,10 @@ const char* CFactory::m_apFilePath[NUM_FACTORYTYPE] =
 	"data\\MODEL\\factory\\factory001.x",
 	"data\\MODEL\\factory\\factory002.x",
 	"data\\MODEL\\factory\\factory003.x",
+	"data\\MODEL\\factory\\factory004.x",
+	"data\\MODEL\\factory\\factory005.x",
+	"data\\MODEL\\factory\\factory006.x",
+	"data\\MODEL\\factory\\factory007.x",
 };
 
 //=============================
@@ -52,7 +56,7 @@ CFactory::~CFactory()
 //=============================
 // アイテム生成処理
 //=============================
-CFactory* CFactory::Create(D3DXVECTOR3 pos, int Type)
+CFactory* CFactory::Create(D3DXVECTOR3 pos, D3DXVECTOR3 rot, int Type)
 {
 	CFactory* pFactory = NULL;
 
@@ -63,7 +67,7 @@ CFactory* CFactory::Create(D3DXVECTOR3 pos, int Type)
 		if (pFactory != NULL)
 		{ // インスタンス生成に成功
 			// アイテムの初期化処理
-			pFactory->Init(pos, Type);
+			pFactory->Init(pos,rot, Type);
 
 			return pFactory;
 		}
@@ -76,10 +80,10 @@ CFactory* CFactory::Create(D3DXVECTOR3 pos, int Type)
 //=============================
 // 初期化処理
 //=============================
-HRESULT CFactory::Init(D3DXVECTOR3 pos, int nType)
+HRESULT CFactory::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, int nType)
 {
 	// オブジェクトにタイプを指定
-	CObjectX::Init(pos, INIT_D3DVEC3, m_apFilePath[nType]);
+	CObjectX::Init(pos, rot, m_apFilePath[nType]);
 	CObjectX::SetType(CObject::TYPE_FACTORY);
 	m_nDispIdx = -1;		// 表示管理
 	m_bDisp = false;		// 表示管理
@@ -128,14 +132,14 @@ void CFactory::Setter(float fStart, int nDigit)
 {
 	for (int nCntFactory = 0; nCntFactory < nDigit; nCntFactory++)
 	{
-		//for (int nCntLine = 0; nCntLine < NUM_LINE; nCntLine++)
-		for (int nCntLine = 0; nCntLine < 2; nCntLine++)
+		for (int nCntLine = 0; nCntLine < NUM_LINE; nCntLine++)
+		//for (int nCntLine = 0; nCntLine < 2; nCntLine++)
 		{
 			float fPosX = START_POSX + nCntLine * FACTORY_SIZE;
 			float fPosZ = fStart + nCntFactory * FACTORY_SIZE;
 			int n = (rand() % RAND_FACTORYTYPE) + nCntLine * RAND_FACTORYTYPE;
-			CFactory::Create(D3DXVECTOR3(fPosX, START_POSY, fPosZ), (rand() % RAND_FACTORYTYPE) + nCntLine * RAND_FACTORYTYPE);
-			CFactory::Create(D3DXVECTOR3(-fPosX, START_POSY, fPosZ), (rand() % RAND_FACTORYTYPE) + nCntLine * RAND_FACTORYTYPE);
+			CFactory::Create(D3DXVECTOR3(fPosX, START_POSY, fPosZ), D3DXVECTOR3(0.0f, 0.0f, 0.0f), (rand() % RAND_FACTORYTYPE) + nCntLine * RAND_FACTORYTYPE);
+			CFactory::Create(D3DXVECTOR3(-fPosX, START_POSY, fPosZ), D3DXVECTOR3(0.0f, D3DX_PI, 0.0f), (rand() % RAND_FACTORYTYPE) + nCntLine * RAND_FACTORYTYPE);
 		}
 	}
 }

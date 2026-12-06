@@ -17,7 +17,7 @@
 //=============================
 // マクロ定義
 //=============================
-#define NUM_FACTORYTYPE	(4)	// 工場の種類
+#define NUM_FACTORYTYPE	(8)	// 工場の種類
 #define FACTORY_SIZE	(400.0f)	// 工場のサイズ
 
 //=============================
@@ -32,9 +32,9 @@ class CFactory : public CObjectX
 public:
 	CFactory(CObject::PRIORITY priority = CObject::PRIORITY_EVENTS);
 	~CFactory();
-	static CFactory* Create(D3DXVECTOR3 pos, int Type);
+	static CFactory* Create(D3DXVECTOR3 pos, D3DXVECTOR3 rot, int Type);
 	HRESULT Init(void) { return E_FAIL; }
-	HRESULT Init(D3DXVECTOR3 pos, int nType);
+	HRESULT Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, int nType);
 	void Uninit(void);
 	void Update(void);
 	void Draw(void);

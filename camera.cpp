@@ -392,19 +392,11 @@ void CCamera::UpdateOperate(void)
 	if (pKeyboard->GetPress(DIK_Y) == true )	// 上昇
 	{
 		m_posV.y += ROTATE * DISTANCE;
-		if (m_posV.y >= MAX_V)
-		{
-			m_posV.y = MAX_V;
-		}
 	}
 	else if (pKeyboard->GetPress(DIK_N) == true)	// 下降
 	{
 		m_posV.y -= ROTATE * DISTANCE;
 		m_posV.y -= ROTATE * DISTANCE;
-		if (m_posV.y <= 0)
-		{
-			m_posV.y = 0;
-		}
 	}
 
 	// 視点の起点としたカメラ移動(首振り)
@@ -439,17 +431,9 @@ void CCamera::UpdateOperate(void)
 	if (pKeyboard->GetPress(DIK_T) == true || pJoypad->GetRightStick(CInputJoypad::JOYKEY_RSTICK_UP) == true)	// アオリ
 	{
 		m_posR.y += ROTATE * DISTANCE;
-		if (m_posR.y >= MAX_R)
-		{
-			m_posR.y = MAX_R;
-		}
 	}
 	else if (pKeyboard->GetPress(DIK_B) == true || pJoypad->GetRightStick(CInputJoypad::JOYKEY_RSTICK_DOWN) == true)	// フカン
 	{
 		m_posR.y -= ROTATE * DISTANCE;
-		if (m_posR.y <= -MAX_R)
-		{
-			m_posR.y = -MAX_R;
-		}
 	}
 }
