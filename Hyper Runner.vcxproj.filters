@@ -324,6 +324,9 @@
     <ClCompile Include="stagemanager.cpp">
       <Filter>event\cpp</Filter>
     </ClCompile>
+    <ClCompile Include="modelX.cpp">
+      <Filter>object\no inheritance</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="color.h">
@@ -517,6 +520,9 @@
     </ClInclude>
     <ClInclude Include="stagemanager.h">
       <Filter>event\h</Filter>
+    </ClInclude>
+    <ClInclude Include="modelX.h">
+      <Filter>object\no inheritance</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

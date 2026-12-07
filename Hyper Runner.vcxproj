@@ -176,6 +176,7 @@
     <ClCompile Include="meshskin_cylinder.cpp" />
     <ClCompile Include="meshskin_flat.cpp" />
     <ClCompile Include="model.cpp" />
+    <ClCompile Include="modelX.cpp" />
     <ClCompile Include="monkybar.cpp" />
     <ClCompile Include="monkybarevent.cpp" />
     <ClCompile Include="motion.cpp" />
@@ -242,6 +243,7 @@
     <ClInclude Include="meshskin_cylinder.h" />
     <ClInclude Include="meshskin_flat.h" />
     <ClInclude Include="model.h" />
+    <ClInclude Include="modelX.h" />
     <ClInclude Include="monkybar.h" />
     <ClInclude Include="monkybarevent.h" />
     <ClInclude Include="motion.h" />

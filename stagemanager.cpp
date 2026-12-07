@@ -11,14 +11,17 @@
 #include "stagemanager.h"
 #include "shutter.h"
 #include "manager.h"
+#include "scene.h"
+#include "game.h"
 #include "camera.h"
+#include "player.h"
 
 //=============================
 // マクロ定義
 //=============================
-#define NUM_PHASE	(10)	// フェーズ総数
-#define PHASE_SPACE	(2500.0f)	// フェーズ間の間隔
-#define PHASE_POS(z)	(D3DXVECTOR3(0.0f, 0.0f, -10000.0f + (z) * PHASE_SPACE))	// フェーズ切り替えライン
+#define NUM_PHASE	(4)	// フェーズ総数
+#define PHASE_SPACE	(5000.0f)	// フェーズ間の間隔
+#define PHASE_POS(z)	(D3DXVECTOR3(0.0f, -40.0f, -5000.0f + (z) * PHASE_SPACE))	// フェーズ切り替えライン
 
 //=============================
 // コンストラクタ
@@ -28,8 +31,6 @@ CStageManager::CStageManager(CObject::PRIORITY priority) : CObject(priority)
 	// 値のクリア
 	m_phase = PHASE_00;	// フェーズ
 	m_nNumPhase = 0;	// フェーズ数
-	m_bNext = false;	// 次のフェーズオブジェクトの描画開始フラグ
-	m_bPrev = false;	// 前のフェーズのオブジェクトの描画終了フラグ
 }
 
 //=============================
@@ -89,7 +90,10 @@ void CStageManager::Uninit(void)
 //=============================
 void CStageManager::Update(void)
 {
-	float fPosZ = CManager::GetCamera()->GetPosV().z;
+	if (CManager::GetMode() != CScene::MODE_GAME) return;
+	CPlayer* pPlayer = static_cast<CGame*>(CManager::GetScene())->GetPlayer();
+	if (pPlayer == NULL) return;
+	float fPosZ = pPlayer->GetPosition().z;
 	if (fPosZ >= PHASE_POS((int)m_phase + 1).z)
 	{
 		m_phase = (PHASE)(m_phase + 1);
@@ -115,6 +119,7 @@ void CStageManager::DispSetter(void)
 	CField* pField = NULL;
 	CBlock* pBlock = NULL;
 	CFactory* pFactory = NULL;
+	CShutter* pShutter = NULL;
 
 	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
 	{
@@ -139,6 +144,11 @@ void CStageManager::DispSetter(void)
 			case CObject::TYPE_FACTORY:	// 工場
 				pFactory = static_cast<CFactory*>(pObject);
 				pFactory->SetDispIdx(Judgement(pFactory->GetPosition().z - FACTORY_SIZE));
+				break;
+
+			case CObject::TYPE_SHUTTER:	// シャッター
+				pShutter = static_cast<CShutter*>(pObject);
+				pShutter->SetDispIdx(Judgement(pShutter->GetPosition().z));
 				break;
 
 			default:
@@ -182,6 +192,11 @@ void CStageManager::DispManager(void)
 				DispFlag(static_cast<CFactory*>(pObject));
 				break;
 
+			case CObject::TYPE_SHUTTER:	// シャッター
+				// 表示管理
+				DispFlag(static_cast<CShutter*>(pObject));
+				break;
+
 			default:
 				break;
 			}
@@ -212,7 +227,7 @@ template <class T> void CStageManager::DispFlag(T* pObject)
 {
 	T* pClass =  pObject = static_cast<T*>(pObject);
 	int nIdx = pClass->GetDispIdx();
-	if (nIdx == m_phase || nIdx - 1 == m_phase)
+	if (nIdx + 1 == m_phase || nIdx == m_phase || nIdx - 1 == m_phase)
 	{
 		pClass->SetDisp(true);
 	}

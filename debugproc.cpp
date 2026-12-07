@@ -11,6 +11,12 @@
 #include "input.h"
 
 //=============================
+// マクロ定義
+//=============================
+#define FONT_SIZE	(18)	// フォントサイズ
+#define FONT_COLOR	(D3DCOLOR_RGBA(255, 255, 0, 255))
+
+//=============================
 // コンストラクタ
 //=============================
 CDebugProc::CDebugProc()
@@ -43,7 +49,7 @@ void CDebugProc::Init(void)
 	LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
 
 	// デバッグ表示用のフォントの生成
-	D3DXCreateFont(pDevice, 18, 0, 0, 0, FALSE, SHIFTJIS_CHARSET,
+	D3DXCreateFont(pDevice, FONT_SIZE, 0, 0, 0, FALSE, SHIFTJIS_CHARSET,
 		OUT_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH,
 		"PixelMplus12", &m_pFont);
 }
@@ -82,7 +88,7 @@ void CDebugProc::Draw(void)
 	if (m_bDisp == true)
 	{
 		// テキストの描画
-		m_pFont->DrawText(NULL, &m_aStr[0], -1, &rect, DT_LEFT, D3DCOLOR_RGBA(255, 0, 0, 255));
+		m_pFont->DrawText(NULL, &m_aStr[0], -1, &rect, DT_LEFT, FONT_COLOR);
 	}
 	// デバッグ情報バッファのクリア
 	memset(&m_aStr[0], 0, sizeof m_aStr);

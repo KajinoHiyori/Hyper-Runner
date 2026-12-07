@@ -55,8 +55,6 @@ private:
 	template <class T> void DispFlag(T* pObject);
 	PHASE m_phase;	// フェーズ
 	int m_nNumPhase;	// フェーズ数
-	bool m_bNext;	// 次のフェーズオブジェクトの描画開始フラグ
-	bool m_bPrev;	// 前のフェーズのオブジェクトの描画終了フラグ
 };
 
 #endif
