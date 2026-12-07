@@ -44,6 +44,7 @@ public:
 	bool GetTrigger(int nKey);
 	bool GetRelease(int nKey);
 	bool GetRepeat(int nKey);
+	bool GetDouble(int nKey);
 	bool GetWASDTrigger(void);
 	bool GetWASDRelease(void);
 	bool GetIJKLTrigger(void);
@@ -57,6 +58,9 @@ private:
 	BYTE m_aKeyStateRelease[NUM_KEY_MAX];	// リリース情報
 	BYTE m_aKeyStateRepeat[NUM_KEY_MAX];	// リピート情報
 	int m_aCountRepeat[NUM_KEY_MAX];		// リピート時間を計測
+	int m_aCountDouble[NUM_KEY_MAX];		// ダブルクリックを判定
+	bool m_bStartClick[NUM_KEY_MAX];		// ダブルクリック開始判定
+	bool m_bDoubleClick[NUM_KEY_MAX];		// ダブルクリック状態
 };
 
 //===============================
@@ -139,6 +143,7 @@ public:
 	bool GetRelease(JOYKEY key);
 	bool GetRepeat(JOYKEY key);	
 	bool GetAnyButton(void);
+	bool GetDouble(JOYKEY key);
 
 	bool GetLeftStick(JOYKEY key);
 	bool GetLeftStickValue(float* pValueH, float* pValueV);
@@ -171,6 +176,9 @@ private:
 	XINPUT_VIBRATION	m_joyKeyVibration;	// バイブレーション情報
 	int m_aCountRepeat[JOYKEY_MAX];		// リピート時間を計測
 	int m_nVibrationTime = 0;				// バイブレーションの継続時間を計測
+	int m_aCountDouble[JOYKEY_MAX];		// ダブルクリックを判定
+	bool m_bStartClick[JOYKEY_MAX];		// ダブルクリック開始判定
+	bool m_bDoubleClick[JOYKEY_MAX];	// ダブルクリック状態
 };
 
 #endif

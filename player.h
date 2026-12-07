@@ -151,6 +151,7 @@ private:
 	bool CollisionBlock(void);
 	void CollisionMonkyBar(CMonkyBarEvent* pEvent, int nKeyOld);
 	void CollisionPendulum(void);
+	void CollisionRunWall(void);
 	void CollisionGoal(CGoal* pGoal);
 	CMonkyBarEvent* CollisionArea(void);
 

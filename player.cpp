@@ -32,6 +32,7 @@
 #include "monkybar.h"
 #include "monkybarevent.h"
 #include "pendulum.h"
+#include "runwall.h"
 #include "goal.h"
 #include "effect.h"
 
@@ -272,13 +273,21 @@ void CPlayer::Update(void)
 	// 振り子処理
 	CollisionPendulum();
 
+	// 走れる壁処理
+	CollisionRunWall();
+
 	// 影の更新
 	if (m_pShadowST != NULL)
 	{
 		m_pShadowST->SetPosition(SHADOW_POS);
 	}
 
-	if (CManager::GetInputKeyboard()->GetTrigger(DIK_W) == true)
+	if (CManager::GetInputJoypad()->GetDouble(CInputJoypad::JOYKEY_A) == true)
+	{
+		CEffect::Create(m_pos, INIT_D3DVEC3, COLOR_MAGENTA, CEffect::TYPE_000, 1);
+	}
+
+	if (CManager::GetInputKeyboard()->GetDouble(DIK_W) == true)
 	{
 		ChangeSpeed(true);
 	}
@@ -700,6 +709,7 @@ void CPlayer::CollisionDeadZone(CDeadZone* pDeadZone)
 	{ // ステンシルシャドウを破棄
 		m_pShadowST->Release();
 	}
+
 	// 死亡情報を渡す
 	switch (CManager::GetMode())
 	{
@@ -966,6 +976,45 @@ void CPlayer::CollisionPendulum(void)
 					m_moveState = MOVESTATE_PENDULUM;
 					m_bJump = false;
 				}
+				return;
+			}
+
+			pObject = pObjectNext;	// NULL判定を行う
+		}
+	}
+}
+
+//=============================
+// 走れる壁殿判定処理
+//=============================
+void CPlayer::CollisionRunWall(void)
+{
+	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
+	{
+		CObject* pObject = GetTop(nCntPriority);	// 先頭アドレスを取得
+
+		while (pObject != NULL)
+		{ // 次のオブジェクトがある限りループ
+			CObject* pObjectNext = pObject->GetNext();	// 次のオブジェクトへのポインタを設定
+			bool bOneCollision = false;
+
+			// オブジェクトとの当たり判定
+			if (pObject->GetType() != CObject::TYPE_PENDULUM)
+			{
+				pObject = pObjectNext;	// NULL判定を行う
+				continue;
+			}
+			// 走れる壁の場合
+			CRunWall* pRunWall = static_cast<CRunWall*>(pObject);
+			if (pRunWall->GetDisp() == false)
+			{
+				pObject = pObjectNext;	// NULL判定を行う
+				continue;
+			}
+
+			if (pRunWall->Collision(m_pos) == true)
+			{
+				CEffect::Create(m_pos, INIT_D3DVEC3, COLOR_MAGENTA, CEffect::TYPE_002, 1);
 				return;
 			}
 

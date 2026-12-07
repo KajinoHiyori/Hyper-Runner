@@ -15,11 +15,12 @@
 #include "game.h"
 #include "camera.h"
 #include "player.h"
+#include "debugproc.h"
 
 //=============================
 // マクロ定義
 //=============================
-#define NUM_PHASE	(4)	// フェーズ総数
+#define NUM_PHASE	(10)	// フェーズ総数
 #define PHASE_SPACE	(5000.0f)	// フェーズ間の間隔
 #define PHASE_POS(z)	(D3DXVECTOR3(0.0f, -40.0f, -5000.0f + (z) * PHASE_SPACE))	// フェーズ切り替えライン
 
@@ -94,10 +95,12 @@ void CStageManager::Update(void)
 	CPlayer* pPlayer = static_cast<CGame*>(CManager::GetScene())->GetPlayer();
 	if (pPlayer == NULL) return;
 	float fPosZ = pPlayer->GetPosition().z;
-	if (fPosZ >= PHASE_POS((int)m_phase + 1).z)
+	if (fPosZ >= PHASE_POS((int)m_phase).z)
 	{
 		m_phase = (PHASE)(m_phase + 1);
 	}
+
+	CManager::GetDebugProc()->Print("m_phase = %d\n", m_phase);
 }
 
 //=============================
@@ -213,8 +216,7 @@ int CStageManager::Judgement(float fPosZ)
 {
 	for (int nCntPhase = 0; nCntPhase < m_nNumPhase; nCntPhase++)
 	{
-		float f = PHASE_POS(nCntPhase + 1).z;
-		if (PHASE_POS(nCntPhase + 1).z >= fPosZ) return nCntPhase;
+		if (PHASE_POS(nCntPhase).z >= fPosZ) return nCntPhase;
 	}
 
 	return m_nNumPhase;

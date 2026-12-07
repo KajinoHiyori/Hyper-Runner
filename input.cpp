@@ -20,6 +20,7 @@
 #define JOYPAD_TRIGGER			(255)		// LTRTトリガーの値
 #define JOYPAD_LEFT_TRIGGER		(0x0400)	// ZLトリガーのビット
 #define JOYPAD_RIGHT_TRIGGER	(0x0800)	// ZRトリガーのビット
+#define DOUBLECLICK_INTERVAL	(20)		// ダブルクリック間隔
 
 //===============================
 // 静的メンバ変数宣言
@@ -92,6 +93,9 @@ CInputKeyboard::CInputKeyboard()
 	memset(&m_aKeyStateRelease[0], 0, sizeof m_aKeyStateRelease);	// リリース情報
 	memset(&m_aKeyStateRepeat[0], 0, sizeof m_aKeyStateRepeat);		// リピート情報
 	memset(&m_aCountRepeat[0], 0, sizeof(int) * NUM_KEY_MAX);		// 計測時間の初期化
+	memset(&m_aCountDouble[0], 0, sizeof(int) * NUM_KEY_MAX);		// ダブルクリックを判定
+	memset(&m_bStartClick[0], false, sizeof(bool) * NUM_KEY_MAX);	// ダブルクリック開始判定
+	memset(&m_bDoubleClick[0], false, sizeof(bool) * NUM_KEY_MAX);	// ダブルクリック状態
 }
 
 //===============================
@@ -167,6 +171,11 @@ void CInputKeyboard::Update(void)
 			{ // トリガーからリピートに入るまで若干の余裕を持たせる
 				m_aCountRepeat[nCntKey] = TRIGGER_INTERVAL;
 				m_aKeyStateRepeat[nCntKey] = aKeyState[nCntKey];
+				if (m_bStartClick[nCntKey] == false)
+				{ // ダブルクリック処理
+					m_bStartClick[nCntKey] = true;
+					m_aCountDouble[nCntKey] = 0;
+				}
 			}
 			if (GetPress(nCntKey) == true)
 			{ // キーが押されている場合、時間を計測
@@ -187,6 +196,22 @@ void CInputKeyboard::Update(void)
 				m_aCountRepeat[nCntKey] = 0;
 			}
 			m_aKeyState[nCntKey] = aKeyState[nCntKey];	// キーボードのプレス情報を保存
+
+			if (m_bStartClick[nCntKey] == true)
+			{ // ダブルクリック判定ならカウンターを加算
+				if (m_aCountDouble[nCntKey] >= DOUBLECLICK_INTERVAL)
+				{ // 一定時間経過した場合ダブルクリック判定を切る
+					m_bStartClick[nCntKey] = false;
+					m_bDoubleClick[nCntKey] = false;
+				}
+				else if (GetTrigger(nCntKey) == true && m_aCountDouble[nCntKey] != 0)
+				{
+					m_bDoubleClick[nCntKey] = true;
+					m_bStartClick[nCntKey] = false;
+					m_aCountDouble[nCntKey] = 0;
+				}
+				m_aCountDouble[nCntKey]++;
+			}
 		}
 	}
 	else
@@ -227,6 +252,21 @@ bool CInputKeyboard::GetRelease(int nKey)
 bool CInputKeyboard::GetRepeat(int nKey)
 {
 	return (m_aKeyStateRepeat[nKey] & 0x80) ? true : false;
+}
+
+//===============================
+// ダブルクリック情報を取得
+//===============================
+bool CInputKeyboard::GetDouble(int nKey)
+{
+	if (m_bDoubleClick[nKey] == true)
+	{
+		m_bDoubleClick[nKey] = false;
+		m_bStartClick[nKey] = false;
+		m_aCountDouble[nKey] = 0;
+		return true;
+	}
+	return false;
 }
 
 //===============================
@@ -600,8 +640,9 @@ CInputJoypad::CInputJoypad()
 	memset(&m_joyKeyStateRelease, 0, sizeof(XINPUT_STATE));
 	memset(&m_aCountRepeat[0], 0, sizeof m_aCountRepeat);
 	ZeroMemory(&m_joyKeyVibration, sizeof(XINPUT_VIBRATION));
-
-	// バイブレーションの継続時間の初期化
+	memset(&m_aCountDouble[0], 0, sizeof(int) * JOYKEY_MAX);		// ダブルクリックを判定
+	memset(&m_bStartClick[0], false, sizeof(bool) * JOYKEY_MAX);	// ダブルクリック開始判定
+	memset(&m_bDoubleClick[0], false, sizeof(bool) * JOYKEY_MAX);	// ダブルクリック状態
 	m_nVibrationTime = 0;
 }
 
@@ -734,6 +775,43 @@ bool CInputJoypad::GetAnyButton(void)
 		}
 	}
 
+	return false;
+}
+
+//===============================
+// リピート情報を取得
+//===============================
+bool CInputJoypad::GetDouble(JOYKEY key)
+{
+	if (m_bStartClick[key] == false && GetTrigger(key) == true)
+	{
+		m_bStartClick[key] = true;
+		m_aCountDouble[key] = 0;
+	}
+
+	if (m_bStartClick[key] == true)
+	{ // ダブルクリック判定ならカウンターを加算
+		if (m_aCountDouble[key] >= DOUBLECLICK_INTERVAL)
+		{ // 一定時間経過した場合ダブルクリック判定を切る
+			m_bStartClick[key] = false;
+			m_bDoubleClick[key] = false;
+		}
+		else if (GetTrigger(key) == true && m_aCountDouble[key] != 0)
+		{
+			m_bDoubleClick[key] = true;
+			m_bStartClick[key] = false;
+			m_aCountDouble[key] = 0;
+		}
+		m_aCountDouble[key]++;
+	}
+
+	if (m_bDoubleClick[key] == true)
+	{
+		m_bDoubleClick[key] = false;
+		m_bStartClick[key] = false;
+		m_aCountDouble[key] = 0;
+		return true;
+	}
 	return false;
 }
 

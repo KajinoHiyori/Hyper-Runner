@@ -44,7 +44,6 @@ CShadowST::CShadowST(CObject::PRIORITY priority): CObjectX(priority)
 //=============================
 CShadowST::~CShadowST()
 {
-
 }
 
 //=============================

@@ -23,6 +23,7 @@
 #include "item_speedup.h"
 #include "fileX.h"
 #include "shadowST.h"
+#include "shadow.h"
 
 //=============================
 // 静的メンバ変数宣言
@@ -424,6 +425,8 @@ void CManager::Update(void)
 
 	// デバック表示
 	m_pDebugProc->Print("オブジェクト数 : %d\n", CObject::GetNumAll());
+	m_pDebugProc->Print("shadowST数 : %d\n", CShadowST::GetNumAll());
+	m_pDebugProc->Print("shadow数 : %d\n", CShadow::GetNumAll());
 
 	// レンダラー更新処理
 	m_pRenderer->Update();

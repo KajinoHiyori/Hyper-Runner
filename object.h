@@ -32,6 +32,7 @@ public:
 		TYPE_MONKYBAR,		// 雲梯
 		TYPE_MONKYBAREVENT,	// 雲梯一括管理
 		TYPE_PENDULUM,		// 振り子
+		TYPE_RUNWALL,		// 走れる壁
 		TYPE_PLAYER,		// プレイヤー
 		TYPE_ACTION,		// アクション
 		TYPE_FIELD,			// 地面

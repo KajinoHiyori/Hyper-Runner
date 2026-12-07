@@ -170,8 +170,6 @@ void CEffect::Update(void)
 	// 移動量更新
 	pos += m_move;
 
-	CManager::GetDebugProc()->Print("EffectPos %f. %f. %f\n", pos.x, pos.y, pos.z);
-
 	// 位置情報の更新
 	CBillboard::SetPosition(pos);
 

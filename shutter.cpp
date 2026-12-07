@@ -19,6 +19,7 @@
 #include "player.h"
 #include "scene.h"
 #include "game.h"
+#include "stagemanager.h"
 
 //=============================
 // マクロ定義
@@ -140,6 +141,9 @@ void CShutter::Update(void)
 //=============================
 void CShutter::Draw(void)
 {
+
+	return;
+
 	if (m_bDisp == false) return;	// 非表示中は処理を無視
 	
 	// モデルの描画処理
@@ -155,11 +159,12 @@ void CShutter::Draw(void)
 //=============================
 void CShutter::UpdateState(CPlayer* pPlayer)
 {
-	if (pPlayer == NULL) return;
+	if (pPlayer == NULL || CManager::GetMode() != CScene::MODE_GAME) return;
 	float fPosZ = pPlayer->GetPosition().z;
 	if (m_state == STATE_CLOSED && m_pos.z - fPosZ <= UP_START)
 	{
 		m_state = STATE_UP;
+		//static_cast<CGame*>(CManager::GetScene())->GetStageManager()->AddPhase();	// フェーズを変える
 	}
 }
 

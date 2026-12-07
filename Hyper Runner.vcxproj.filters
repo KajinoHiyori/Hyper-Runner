@@ -133,6 +133,15 @@
     <Filter Include="factory\h">
       <UniqueIdentifier>{7933a419-2c2e-4f04-b252-fe5347d518f3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="parkour">
+      <UniqueIdentifier>{b0be416d-c859-45ea-9853-db36505e36c9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="parkour\cpp">
+      <UniqueIdentifier>{50696eee-e187-4b01-a4fd-739ecadb1681}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="parkour\h">
+      <UniqueIdentifier>{ad4a7c0b-3dfe-460f-9c5c-97aafab17ccb}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="camera.cpp">
@@ -324,8 +333,11 @@
     <ClCompile Include="stagemanager.cpp">
       <Filter>event\cpp</Filter>
     </ClCompile>
+    <ClCompile Include="runwall.cpp">
+      <Filter>parkour\cpp</Filter>
+    </ClCompile>
     <ClCompile Include="modelX.cpp">
-      <Filter>object\no inheritance</Filter>
+      <Filter>object\no inheritance\cpp</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -521,8 +533,11 @@
     <ClInclude Include="stagemanager.h">
       <Filter>event\h</Filter>
     </ClInclude>
+    <ClInclude Include="runwall.h">
+      <Filter>parkour\h</Filter>
+    </ClInclude>
     <ClInclude Include="modelX.h">
-      <Filter>object\no inheritance</Filter>
+      <Filter>object\no inheritance\h</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

@@ -40,6 +40,7 @@ public:
 	void SetPosition(D3DXVECTOR3 pos) { CObjectX::SetPosition(pos); }
 	static void UninitPolygon(void);
 	static void DrawStencil(void);
+	static int GetNumAll(void) { return m_nNumAll; }
 
 private:
 	float m_fRadius;	// ”¼Œa[Šg‘å—¦]

@@ -32,6 +32,7 @@
 #include "pendulum.h"
 #include "factory.h"
 #include "shutter.h"
+#include "runwall.h"
 
 //=============================
 // 静的メンバ変数宣言
@@ -123,6 +124,9 @@ HRESULT CGame::Init(void)
 	// 工場を生成
 	CFactory::Setter(FACTORY_START, SET_FACTORY);
 
+	// 走れる壁を生成
+	CRunWall::Create(D3DXVECTOR3(0.0f, 0.0f, 5000.0f));
+
 	// フェーズごとの表示管理
 	m_pStageManager->DispSetter();
 
@@ -151,7 +155,7 @@ void CGame::Update(void)
 	CInputKeyboard* pKeyboard = CManager::GetInputKeyboard();
 	CInputJoypad* pJoypad = CManager::GetInputJoypad();
 	
-	if ((pKeyboard->GetTrigger(DIK_RETURN) == true || pJoypad->GetAnyButton() == true) /* && CManager::GetFadeState() == CFade::STATE_FADENONE && m_state == STATE_END*/)
+	if ((pKeyboard->GetTrigger(DIK_RETURN) == true || pJoypad->GetTrigger(CInputJoypad::JOYKEY_START) == true) /* && CManager::GetFadeState() == CFade::STATE_FADENONE && m_state == STATE_END*/)
 	{ // リザルトに遷移
 		CManager::GetFade()->SetFade(CFade::TYPE_ALPHA, SCREEN_CENTER, COLOR_BLACK, CScene::MODE_RESULT);
 	}
