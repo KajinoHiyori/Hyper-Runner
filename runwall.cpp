@@ -58,6 +58,7 @@ const char* CRunWall::m_pFileName = "data\\MODEL\\parkour\\parkour000.x";
 //=============================
 CRunWall::CRunWall(CObject::PRIORITY priority): CObjectX(priority)
 {
+	m_type = TYPE_LEFT;			// 壁の向き
 	m_nStateCounter = 0;		// ステート管理カウンター
 	m_fSize = 0.0f;				// サイズ
 	m_nDispIdx = -1;		// 表示管理
@@ -76,7 +77,7 @@ CRunWall::~CRunWall()
 //=============================
 // 雲梯生成処理
 //=============================
-CRunWall* CRunWall::Create(D3DXVECTOR3 pos)
+CRunWall* CRunWall::Create(D3DXVECTOR3 pos, TYPE type)
 {
 	CRunWall* pRunWall = NULL;
 
@@ -87,7 +88,7 @@ CRunWall* CRunWall::Create(D3DXVECTOR3 pos)
 		if (pRunWall != NULL)
 		{ // インスタンス生成に成功
 			// 雲梯の初期化処理
-			pRunWall->Init(pos);
+			pRunWall->Init(pos, type);
 
 			return pRunWall;
 		}
@@ -97,13 +98,26 @@ CRunWall* CRunWall::Create(D3DXVECTOR3 pos)
 	return NULL;
 }
 
+#define POSX_NORMALIZE	(150.0f)	// 位置の正規化
 //=============================
 // 初期化処理
 //=============================
-HRESULT CRunWall::Init(D3DXVECTOR3 pos)
+HRESULT CRunWall::Init(D3DXVECTOR3 pos, TYPE type)
 {
 	// オブジェクトにタイプを指定
-	CObjectX::Init(pos, INIT_D3DVEC3, m_pFileName);
+	m_type = type;
+	D3DXVECTOR3 rot = INIT_D3DVEC3;
+	D3DXVECTOR3 pos1 = pos;
+	if (m_type == TYPE_LEFT)
+	{
+		pos1.x -= POSX_NORMALIZE;
+	}
+	else if (m_type == TYPE_RIGHT)
+	{
+		pos1.x += POSX_NORMALIZE;
+		rot.y = D3DX_PI;
+	}
+	CObjectX::Init(pos1, rot, m_pFileName);
 	CObjectX::SetType(CObject::TYPE_RUNWALL);
 
 	return S_OK;
@@ -127,27 +141,8 @@ void CRunWall::Uninit(void)
 void CRunWall::Update(void)
 {
 	if (m_bDisp == false) return;	// 非表示の場合更新なし
-	
-	// 過去の情報を保存
-	CField* pField = NULL;
-	CPlayer* pPlayer = NULL;
-	
-	switch (CManager::GetMode())
-	{
-	case CScene::MODE_TITLE:	// タイトル
-	
-		break;
-	
-
-	case CScene::MODE_GAME:	// ゲーム
-		// ゲーム処理
-		UpdateGame();
-		break;
-
-	case CScene::MODE_RESULT:	// リザルト
-		
-		break;
-	}
+	D3DXVECTOR3 pos = CObjectX::GetPosition();
+	CManager::GetDebugProc()->Print("runwallPos %f, %f, %f\n", pos.x, pos.y, pos.z);
 }
 
 //=============================
@@ -165,22 +160,23 @@ void CRunWall::Draw(void)
 //=============================
 // プレイヤーとの判定処理
 //=============================
-bool CRunWall::Collision(D3DXVECTOR3 pos)
+bool CRunWall::Collision(D3DXVECTOR3 pos, bool bSide)
 {
+	//if (m_bDisp == false) return false;	// 非表示は早期リターン
+	//if ((bSide == false && m_type == TYPE_LEFT)					// 右に移動しようとしている&&壁が左側に接地されている
+	//	|| (bSide == true && m_type == TYPE_RIGHT))return false;	// 左に移動しようとしている&&壁が右側に設置されている
+	
 	D3DXVECTOR3 posWall = CObjectX::GetPosition();
 	D3DXVECTOR3 vtxMaxWall = CObjectX::GetVtxMax();
 	D3DXVECTOR3 vtxMinWall = CObjectX::GetVtxMin();
-	if (posWall.z + vtxMinWall.z <= pos.z && posWall.z + vtxMaxWall.z >= pos.z)
-	{
+	
+	if (posWall.z + vtxMinWall.z <= pos.z && posWall.z + vtxMaxWall.z >= pos.z && pos.x >= posWall.x && bSide == true)
+	{ // 左方向に入力
+		return true;
+	}
+	if (posWall.z + vtxMinWall.z <= pos.z && posWall.z + vtxMaxWall.z >= pos.z && pos.x <= posWall.x && bSide == false)
+	{ // 右方向に入力
 		return true;
 	}
 	return false;
-}
-
-//=============================
-// ゲーム処理
-//=============================
-void CRunWall::UpdateGame(void)
-{
-
 }

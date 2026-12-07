@@ -30,17 +30,25 @@ class CPlayer;	// プレイヤークラス
 class CRunWall : public CObjectX
 {
 public:
+	// 壁の種類
+	typedef enum
+	{
+		TYPE_LEFT = 0,	// 左側に貼られている壁
+		TYPE_RIGHT,	// 右側に貼られている壁
+		TYPE_MAX
+	}TYPE;
+
 	CRunWall(CObject::PRIORITY priority = CObject::PRIORITY_EVENTS);
 	~CRunWall();
-	static CRunWall* Create(D3DXVECTOR3 pos);
+	static CRunWall* Create(D3DXVECTOR3 pos, TYPE type);
 	HRESULT Init(void) { return E_FAIL; }
-	HRESULT Init(D3DXVECTOR3 pos);
+	HRESULT Init(D3DXVECTOR3 pos, TYPE type);
 	void Uninit(void);
 	void Update(void);
 	void Draw(void);
 	void SetPosition(D3DXVECTOR3 pos) { CObjectX::SetPosition(pos); }
 	D3DXVECTOR3 GetPosition(void) { return CObjectX::GetPosition(); }
-	bool Collision(D3DXVECTOR3 pos);
+	bool Collision(D3DXVECTOR3 pos, bool bSide);
 	void SetDispIdx(int nIdx) { m_nDispIdx = nIdx; }
 	int GetDispIdx(void) { return m_nDispIdx; }
 	bool GetDisp(void) { return m_bDisp; }
@@ -48,7 +56,6 @@ public:
 	static int GetNumAll(void) { return m_nNumAll; }
 
 private:
-	void UpdateGame(void);
 	TYPE m_type;					// 種類
 	float m_fSize;					// 値判定サイズ
 	int m_nStateCounter;			// ステートカウンター

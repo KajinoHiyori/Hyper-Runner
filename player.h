@@ -104,14 +104,16 @@ public:
 	// 雲梯状態を管理
 	typedef enum
 	{
-		MOVESTATE_NONE = 0,		// 通常
-		MOVESTATE_READY,		// 他アクションへの判定アリ
-		MOVESTATE_MONKYLEFT,	// [雲梯]左手を基準にぶら下がる
-		MOVESTATE_MONKYRIGHT,	// [雲梯]右手を基準にぶら下がる
-		MOVESTATE_FALLCORD,		// 振り子の紐を下っている
-		MOVESTATE_PENDULUM,		// 振り子に乗っている
+		MOVESTATE_NONE = 0,			// 通常
+		MOVESTATE_READY,			// 他アクションへの判定アリ
+		MOVESTATE_MONKYLEFT,		// [雲梯]左手を基準にぶら下がる
+		MOVESTATE_MONKYRIGHT,		// [雲梯]右手を基準にぶら下がる
+		MOVESTATE_FALLCORD,			// [振り子]紐を下っている
+		MOVESTATE_PENDULUM,			// [振り子]乗っている
+		MOVESTATE_RUNWALL_LEFT,		// [走れる壁]左側の毛紅貼りついて走る
+		MOVESTATE_RUNWALL_RIGHT,	// [走れる壁]右側の毛紅貼りついて走る
 		MOVESTATE_MAX
-	}MOVEYSTATE;
+	}MOVESTATE;
 
 	CPlayer(CObject::PRIORITY priority = CObject::PRIORITY_CHARACTOR);
 	~CPlayer();
@@ -133,8 +135,8 @@ public:
 	float GetRadius(void) { return m_fRadius; }
 	SPEED GetSpeed(void) { return m_speed; }
 	bool GetJump(void) { return m_bJump; }
-	void SetMoveState(MOVEYSTATE state) { m_moveState = state; }
-	MOVEYSTATE GetMoveState(void) { return m_moveState; }
+	void SetMoveState(MOVESTATE state) { m_moveState = state; }
+	MOVESTATE GetMoveState(void) { return m_moveState; }
 	void ChangeSpeed(bool bChangeUP);
 	D3DXMATRIX GetRightarmMtx(void);
 
@@ -195,8 +197,8 @@ private:
 	int m_nLineOld;	// 移動しているラインを取得
 	bool m_bKockback;	// 跳ね返り管理
 	bool m_bKockbackOld;	// 跳ね返り管理
-	MOVEYSTATE m_moveState;	// 雲梯状態を管理
-	MOVEYSTATE m_moveStateOld;	// 雲梯状態を管理
+	MOVESTATE m_moveState;	// 雲梯状態を管理
+	MOVESTATE m_moveStateOld;	// 雲梯状態を管理
 	D3DXVECTOR3 m_posOldLeft;	// 左腕の過去位置
 	D3DXVECTOR3 m_posOldRight;	// 右腕の過去位置
 };

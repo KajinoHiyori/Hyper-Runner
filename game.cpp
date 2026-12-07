@@ -125,7 +125,7 @@ HRESULT CGame::Init(void)
 	CFactory::Setter(FACTORY_START, SET_FACTORY);
 
 	// 走れる壁を生成
-	CRunWall::Create(D3DXVECTOR3(0.0f, 0.0f, 5000.0f));
+	CRunWall::Create(D3DXVECTOR3(-400.0f, 0.0f, 3000.0f), CRunWall::TYPE_LEFT);
 
 	// フェーズごとの表示管理
 	m_pStageManager->DispSetter();

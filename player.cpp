@@ -989,6 +989,28 @@ void CPlayer::CollisionPendulum(void)
 //=============================
 void CPlayer::CollisionRunWall(void)
 {
+	// 入力情報取得
+	CInputKeyboard* pKeyboard = CManager::GetInputKeyboard();
+	CInputJoypad* pJoypad = CManager::GetInputJoypad();
+	int nChangeDir = -1;	// 移動方向設定
+	bool bSide = false;
+	MOVESTATE moveStateOld = m_moveState;
+	if ((pKeyboard->GetDouble(DIK_D) == true
+		|| pKeyboard->GetDouble(DIK_RIGHTARROW) == true
+		|| pJoypad->GetDouble(CInputJoypad::JOYKEY_RIGHT) == true)
+		&& m_bJump == false)
+	{ // 右側に壁走り入力を成功
+		nChangeDir = 0;
+		bSide = false;
+	}
+	else if ((pKeyboard->GetDouble(DIK_A) == true
+		|| pKeyboard->GetDouble(DIK_LEFTARROW) == true
+		|| pJoypad->GetDouble(CInputJoypad::JOYKEY_LEFT) == true))
+	{ // 左側に壁走り入力を成功
+		nChangeDir = 0;
+		bSide = true;
+	}
+
 	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
 	{
 		CObject* pObject = GetTop(nCntPriority);	// 先頭アドレスを取得
@@ -999,7 +1021,7 @@ void CPlayer::CollisionRunWall(void)
 			bool bOneCollision = false;
 
 			// オブジェクトとの当たり判定
-			if (pObject->GetType() != CObject::TYPE_PENDULUM)
+			if (pObject->GetType() != CObject::TYPE_RUNWALL)
 			{
 				pObject = pObjectNext;	// NULL判定を行う
 				continue;
@@ -1012,15 +1034,28 @@ void CPlayer::CollisionRunWall(void)
 				continue;
 			}
 
-			if (pRunWall->Collision(m_pos) == true)
-			{
-				CEffect::Create(m_pos, INIT_D3DVEC3, COLOR_MAGENTA, CEffect::TYPE_002, 1);
-				return;
+			if (nChangeDir != -1)
+			{ // 壁走りコマンドに成功
+				if (pRunWall->Collision(m_pos, bSide) == true)
+				{
+					if ((m_moveState == MOVESTATE_READY || m_moveState == MOVESTATE_RUNWALL_RIGHT) && bSide == true)
+					{
+						m_moveState = MOVESTATE_RUNWALL_LEFT;
+						CEffect::Create(m_pos, INIT_D3DVEC3, COLOR_MAGENTA, CEffect::TYPE_002, 1);
+					}
+					else if ((m_moveState == MOVESTATE_READY || m_moveState == MOVESTATE_RUNWALL_LEFT) && bSide == false)
+					{
+						m_moveState = MOVESTATE_RUNWALL_RIGHT;
+						CEffect::Create(m_pos, INIT_D3DVEC3, COLOR_RED, CEffect::TYPE_002, 1);
+					}
+				}
 			}
 
 			pObject = pObjectNext;	// NULL判定を行う
 		}
 	}
+
+
 }
 
 //=============================

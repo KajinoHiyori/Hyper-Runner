@@ -241,7 +241,7 @@ bool CPendulum::Collision(D3DXVECTOR3* pPos, D3DXVECTOR3* pRot, D3DXVECTOR3 posO
 	float fHeight = GetHeight(pos);
 	float fRotX = m_fAngle + HALF_D3DXPI;
 	fRotX = AngleNormalize(fRotX);
-	CPlayer::MOVEYSTATE moveState = pPlayer->GetMoveState();
+	CPlayer::MOVESTATE moveState = pPlayer->GetMoveState();
 
 	if (moveState == CPlayer::MOVESTATE_PENDULUM)
 	{
