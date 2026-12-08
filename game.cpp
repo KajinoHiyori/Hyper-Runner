@@ -128,6 +128,7 @@ HRESULT CGame::Init(void)
 	CWallRun::Create(D3DXVECTOR3(-400.0f, 0.0f, 3000.0f), CWallRun::TYPE_LEFT);
 	CWallRun::Create(D3DXVECTOR3(-400.0f, 0.0f, 3000.0f), CWallRun::TYPE_RIGHT);
 	CWallRun::Create(D3DXVECTOR3(0.0f, 0.0f, -1500.0f), CWallRun::TYPE_RIGHT);
+	CWallRun::Create(D3DXVECTOR3(0.0f, 0.0f, -1500.0f), CWallRun::TYPE_LEFT);
 
 	// フェーズごとの表示管理
 	m_pStageManager->DispSetter();

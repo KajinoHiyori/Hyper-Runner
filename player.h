@@ -107,8 +107,8 @@ public:
 	{
 		MOVESTATE_NONE = 0,			// ’Êí
 		MOVESTATE_READY,			// ‘¼ƒAƒNƒVƒ‡ƒ“‚Ö‚Ì”»’èƒAƒŠ
-		MOVESTATE_MONKYLEFT,		// [‰_’ò]¶è‚ğŠî€‚É‚Ô‚ç‰º‚ª‚é
-		MOVESTATE_MONKYRIGHT,		// [‰_’ò]‰Eè‚ğŠî€‚É‚Ô‚ç‰º‚ª‚é
+		MOVESTATE_MONKY_LEFT,		// [‰_’ò]¶è‚ğŠî€‚É‚Ô‚ç‰º‚ª‚é
+		MOVESTATE_MONKY_RIGHT,		// [‰_’ò]‰Eè‚ğŠî€‚É‚Ô‚ç‰º‚ª‚é
 		MOVESTATE_FALLCORD,			// [U‚èq]•R‚ğ‰º‚Á‚Ä‚¢‚é
 		MOVESTATE_PENDULUM,			// [U‚èq]æ‚Á‚Ä‚¢‚é
 		MOVESTATE_WALLRUN_LEFT,		// [‘–‚ê‚é•Ç]¶‘¤‚Ì–Ñg“\‚è‚Â‚¢‚Ä‘–‚é
@@ -149,20 +149,21 @@ private:
 	void UpdateMonkyBar(int nKeyOld);
 	void UpdateWallRun(void);
 	void Move(void);
-	void MoveWallRun(void);
+	bool MoveWallRun(bool* pSide);
 	void MoveXManager(void);
 	void ChangeLine(int nChangeDir);
 	void CollisionField(bool bBlock);
 	void CollisionDeadZone(CDeadZone* pDeadZone);
 	bool CollisionBlock(void);
+	CMonkyBarEvent* CollisionArea(void);
 	void CollisionMonkyBar(CMonkyBarEvent* pEvent, int nKeyOld);
 	void CollisionPendulum(void);
-	bool CollisionWallRun(void);
 	bool CollisionWallRunArea(int nChangeDir);
 	bool CrushWallRun(void);
-	void CollisionGoal(CGoal* pGoal);
-	CMonkyBarEvent* CollisionArea(void);
+	void CollisionSideWallRun(void);
+	void ChangeWallRun(bool bSide);
 
+	void CollisionGoal(CGoal* pGoal);
 	void SpeedUp(void);
 	void SpeedDown(void);
 	void SpeedManager(void);

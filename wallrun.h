@@ -14,6 +14,7 @@
 #include "objectX.h"
 #include "loadscripts.h"
 #include "shadow.h"
+#include "player.h"
 
 //=============================
 // マクロ定義
@@ -22,7 +23,6 @@
 //=============================
 // 前方宣言
 //=============================
-class CPlayer;	// プレイヤークラス
 
 //=============================
 // 走れる壁クラス
@@ -61,7 +61,7 @@ public:
 	bool Collision(D3DXVECTOR3 pos);
 	bool Collision(D3DXVECTOR3* pPos, D3DXVECTOR3 posOld, D3DXVECTOR3* pMove, float fMargine);
 	bool Collision(D3DXVECTOR3 pos, bool bSide, float fMargine);
-	bool CollisionSide(D3DXVECTOR3* pPos, D3DXVECTOR3 posOld, D3DXVECTOR3* pMove, float fMargine);
+	bool CollisionSide(D3DXVECTOR3* pPos, D3DXVECTOR3 posOld, D3DXVECTOR3* pMove, float fMargine, CPlayer::MOVESTATE moveState);
 	bool GetStick(void) { return m_bStick; }
 	TYPE GetType(void) { return m_type; }
 	void SetDispIdx(int nIdx) { m_nDispIdx = nIdx; }

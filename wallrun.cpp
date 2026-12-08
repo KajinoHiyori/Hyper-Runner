@@ -210,7 +210,7 @@ bool CWallRun::Collision(D3DXVECTOR3* pPos, D3DXVECTOR3 posOld, D3DXVECTOR3* pMo
 			&& posWall.z + vtxMinWall.z <= posLocal.z
 			&& posWall.z + vtxMaxWall.z >= posLocal.z)
 		{ // 右側からめり込む
-			posLocal.x = posWall.x + vtxMinWall.x + fMargine;
+			posLocal.x = posWall.x + vtxMinWall.x - fMargine;
 			*pPos = posLocal;
 			move.x = 0.0f;
 			*pMove = move;
@@ -224,7 +224,7 @@ bool CWallRun::Collision(D3DXVECTOR3* pPos, D3DXVECTOR3 posOld, D3DXVECTOR3* pMo
 			&& posWall.z + vtxMinWall.z <= posLocal.z
 			&& posWall.z + vtxMaxWall.z >= posLocal.z)
 		{ // 左側からめり込む
-			posLocal.x = posWall.x - vtxMinWall.x - fMargine;
+			posLocal.x = posWall.x - vtxMinWall.x + fMargine;
 			*pPos = posLocal;
 			move.x = 0.0f;
 			*pMove = move;
@@ -253,7 +253,7 @@ bool CWallRun::Collision(D3DXVECTOR3 pos, bool bSide, float fMargine)
 	if ((posWall.z + vtxMinWall.z <= pos.z + fMargine && posWall.z + vtxMaxWall.z >= pos.z - fMargine && pos.x >= posWall.x && bSide == true)
 		|| (posWall.z + vtxMinWall.z <= pos.z + fMargine && posWall.z + vtxMaxWall.z >= pos.z - fMargine && pos.x <= posWall.x && bSide == false))
 	{
-		m_bStick = true;
+		//m_bStick = true;
 		return true;
 	}
 	return false;
@@ -263,9 +263,10 @@ bool CWallRun::Collision(D3DXVECTOR3 pos, bool bSide, float fMargine)
 // プレイヤーとの判定処理
 // [壁を走っているかを判定]
 //=============================
-bool CWallRun::CollisionSide(D3DXVECTOR3* pPos, D3DXVECTOR3 posOld, D3DXVECTOR3* pMove, float fMargine)
+bool CWallRun::CollisionSide(D3DXVECTOR3* pPos, D3DXVECTOR3 posOld, D3DXVECTOR3* pMove, float fMargine, CPlayer::MOVESTATE moveState)
 {
 	if (m_bDisp == false) return false;	// 非表示は早期リターン
+	if ((moveState == CPlayer::MOVESTATE_WALLRUN_LEFT && m_type == TYPE_RIGHT) || (moveState == CPlayer::MOVESTATE_WALLRUN_RIGHT && m_type == TYPE_LEFT)) return false;
 	D3DXVECTOR3 posWall = CObjectX::GetPosition();
 	D3DXVECTOR3 vtxMaxWall = CObjectX::GetVtxMax();
 	D3DXVECTOR3 vtxMinWall = CObjectX::GetVtxMin();
