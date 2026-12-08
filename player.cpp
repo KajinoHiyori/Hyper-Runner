@@ -39,30 +39,31 @@
 //=============================
 // マクロ定義
 //=============================
-#define NUM_DIVMOTION	(7)		// 分割時のモデル数
-#define BLEND_FRAME		(10)	// ブレンドモーションのフレーム数
-#define SHADOW_RADIUS	(2.0f)	// 影の拡大率
-#define SPEED			(3.0f)	// 移動速度
-#define JUMP			(30.0f)	// ジャンプ
-#define CHANGE_X		(50.0f)	// X方向切り替え
-#define RADIUS			(15.0f)		// 半径
-#define HEIGHT			(117.0f)	// 身長
-#define FOOT_HEIGHT		(12.0f)		// 足の高さ
-#define MARGINE			(0.1f)		// 余白
-#define SHADOW_POS		(D3DXVECTOR3(m_pos.x, m_pos.y + 1.0f, m_pos.z))	// 影の位置
-#define SLOWWALK_FRAME	(40)	// 遅く歩く際のフレーム数
-#define FASTWALK_FRAME	(30)	// 早く歩く際のフレーム数
-#define SLOWRUN_FRAME	(20)	// 遅く走る際のフレーム数
-#define FASTRUN_FRAME	(10)	// 早く走る際のフレーム数
-#define FASTEST_RUN		(5)		// 最速で走る際のフレーム数
-#define FIELD_POSX		(400.0f)	// 行動ラインを指定
-#define KNOCKBACK_Y		(10.0f)		// 跳ね返り高度
-#define KNOCKBACK_Z		(-10.0f)	// 跳ね返り速度
-#define END_KNOCKBACK	(-0.1f)		// 跳ね返り終了
-#define MOVE_RANGE		(10.0f)		// 自動移動管理
-#define PLAYER_HEIGHT	(120.0f)	// プレイヤーの身長
-#define MOVE_WALLRUN	(10.0f)	// 走る壁に移動
-#define GRAVITY_WALLRUN	(0.0f)	// 壁走り時の重量変更値
+#define NUM_DIVMOTION		(7)		// 分割時のモデル数
+#define BLEND_FRAME			(10)	// ブレンドモーションのフレーム数
+#define SHADOW_RADIUS		(2.0f)	// 影の拡大率
+#define SPEED				(3.0f)	// 移動速度
+#define JUMP				(30.0f)	// ジャンプ
+#define CHANGE_X			(50.0f)	// X方向切り替え
+#define RADIUS				(15.0f)		// 半径
+#define HEIGHT				(117.0f)	// 身長
+#define FOOT_HEIGHT			(12.0f)		// 足の高さ
+#define MARGINE				(0.1f)		// 余白
+#define SHADOW_POS			(D3DXVECTOR3(m_pos.x, m_pos.y + 1.0f, m_pos.z))	// 影の位置
+#define SLOWWALK_FRAME		(40)	// 遅く歩く際のフレーム数
+#define FASTWALK_FRAME		(30)	// 早く歩く際のフレーム数
+#define SLOWRUN_FRAME		(20)	// 遅く走る際のフレーム数
+#define FASTRUN_FRAME		(10)	// 早く走る際のフレーム数
+#define FASTEST_RUN			(5)		// 最速で走る際のフレーム数
+#define FIELD_POSX			(400.0f)	// 行動ラインを指定
+#define KNOCKBACK_Y			(10.0f)		// 跳ね返り高度
+#define KNOCKBACK_Z			(-10.0f)	// 跳ね返り速度
+#define END_KNOCKBACK		(-0.1f)		// 跳ね返り終了
+#define MOVE_RANGE			(10.0f)		// 自動移動管理
+#define PLAYER_HEIGHT		(120.0f)	// プレイヤーの身長
+#define MOVE_WALLRUN		(10.0f)	// 走る壁に移動
+#define GRAVITY_WALLRUN		(0.0f)	// 壁走り時の重量変更値
+#define LAND_POSXCHANGE		(0.5f)	// 接地時のX方向管理
 
 #define ENABLE_CHANGEFRAME	// フレーム切り替え
 //#undef	ENABLE_CHANGEFRAME	// ENABLE_CHANGEFRAMEの無効化
@@ -269,6 +270,9 @@ void CPlayer::Update(void)
 	// 走れる壁処理
 	UpdateWallRun();
 
+	// X方向の管理処理[地上制御]
+	LandPosXManager();
+
 	// 影の更新
 	if (m_pShadowST != NULL)
 	{
@@ -434,8 +438,8 @@ void CPlayer::UpdateGame(void)
 		Move();
 	}
 
-	// X方向の移動処理
-	MoveXManager();
+	// X方向の移動処理[空中]
+	AirPosXManager();
 
 	// ブロックとの判定
 	bool bOn = CollisionBlock();
@@ -603,9 +607,9 @@ void CPlayer::Move(void)
 }
 
 //=============================
-// 移動処理
+// X方向の管理処理[空中制御]
 //=============================
-void CPlayer::MoveXManager(void)
+void CPlayer::AirPosXManager(void)
 {
 #ifndef ENABLE_MOVE
 	bool bFall = false;	// X方向の移動管理
@@ -650,6 +654,51 @@ void CPlayer::MoveXManager(void)
 	m_pos.x += m_move.x;
 	m_move.x += (0.0f - m_move.x) * CORRECTION_MOVE;
 #endif
+}
+
+//=============================
+// X方向の管理処理[地上制御]
+//=============================
+void CPlayer::LandPosXManager(void)
+{
+	if (m_bJump == true) return;
+	switch (m_nLine)
+	{
+	case LINE_LEFT:	// 左側
+		XChanger(-FIELD_POSX);
+		break;
+
+	case LINE_CENTER:	// 中央
+		XChanger(0.0f);
+		break;
+
+	case LINE_RIGHT:	// 右側
+		XChanger(FIELD_POSX);
+		break;
+	}
+}
+
+//=============================
+// X方向の管理処理[関数分け]
+//=============================
+void CPlayer::XChanger(float fDest)
+{
+	if (m_pos.x < fDest)
+	{
+		m_pos.x += LAND_POSXCHANGE;
+		if (m_pos.x >= fDest)
+		{
+			m_pos.x = fDest;
+		}
+	}
+	else if (m_pos.x > fDest)
+	{
+		m_pos.x -= LAND_POSXCHANGE;
+		if (m_pos.x <= fDest)
+		{
+			m_pos.x = fDest;
+		}
+	}
 }
 
 //=============================

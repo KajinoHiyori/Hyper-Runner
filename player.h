@@ -149,8 +149,9 @@ private:
 	void UpdateMonkyBar(int nKeyOld);
 	void UpdateWallRun(void);
 	void Move(void);
-	bool MoveWallRun(bool* pSide);
-	void MoveXManager(void);
+	void AirPosXManager(void);
+	void LandPosXManager(void);
+	void XChanger(float fDest);
 	void ChangeLine(int nChangeDir);
 	void CollisionField(bool bBlock);
 	void CollisionDeadZone(CDeadZone* pDeadZone);
@@ -158,6 +159,7 @@ private:
 	CMonkyBarEvent* CollisionArea(void);
 	void CollisionMonkyBar(CMonkyBarEvent* pEvent, int nKeyOld);
 	void CollisionPendulum(void);
+	bool MoveWallRun(bool* pSide);
 	bool CollisionWallRunArea(int nChangeDir);
 	bool CrushWallRun(void);
 	void CollisionSideWallRun(void);
