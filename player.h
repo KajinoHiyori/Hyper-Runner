@@ -29,6 +29,7 @@ class CDeadZone;	// デッドゾーンクラス
 class CGoal;	// ゴールクラス
 class CMonkyBar;	// 雲梯
 class CMonkyBarEvent;	// 雲梯一括管理
+class CWallRun;		// 走れる壁クラス
 
 //=============================
 // プレイヤークラス
@@ -110,8 +111,8 @@ public:
 		MOVESTATE_MONKYRIGHT,		// [雲梯]右手を基準にぶら下がる
 		MOVESTATE_FALLCORD,			// [振り子]紐を下っている
 		MOVESTATE_PENDULUM,			// [振り子]乗っている
-		MOVESTATE_RUNWALL_LEFT,		// [走れる壁]左側の毛紅貼りついて走る
-		MOVESTATE_RUNWALL_RIGHT,	// [走れる壁]右側の毛紅貼りついて走る
+		MOVESTATE_WALLRUN_LEFT,		// [走れる壁]左側の毛紅貼りついて走る
+		MOVESTATE_WALLRUN_RIGHT,	// [走れる壁]右側の毛紅貼りついて走る
 		MOVESTATE_MAX
 	}MOVESTATE;
 
@@ -145,7 +146,10 @@ private:
 	void UpdateTutorial(void);
 	void UpdateGame(void);
 	void UpdateResult(void);
+	void UpdateMonkyBar(int nKeyOld);
+	void UpdateWallRun(void);
 	void Move(void);
+	void MoveWallRun(void);
 	void MoveXManager(void);
 	void ChangeLine(int nChangeDir);
 	void CollisionField(bool bBlock);
@@ -153,7 +157,9 @@ private:
 	bool CollisionBlock(void);
 	void CollisionMonkyBar(CMonkyBarEvent* pEvent, int nKeyOld);
 	void CollisionPendulum(void);
-	void CollisionRunWall(void);
+	bool CollisionWallRun(void);
+	bool CollisionWallRunArea(int nChangeDir);
+	bool CrushWallRun(void);
 	void CollisionGoal(CGoal* pGoal);
 	CMonkyBarEvent* CollisionArea(void);
 
@@ -197,6 +203,7 @@ private:
 	int m_nLineOld;	// 移動しているラインを取得
 	bool m_bKockback;	// 跳ね返り管理
 	bool m_bKockbackOld;	// 跳ね返り管理
+	bool m_bStick;			// 壁に貼りついているかを判定
 	MOVESTATE m_moveState;	// 雲梯状態を管理
 	MOVESTATE m_moveStateOld;	// 雲梯状態を管理
 	D3DXVECTOR3 m_posOldLeft;	// 左腕の過去位置

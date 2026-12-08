@@ -32,7 +32,7 @@
 #include "pendulum.h"
 #include "factory.h"
 #include "shutter.h"
-#include "runwall.h"
+#include "wallrun.h"
 
 //=============================
 // 静的メンバ変数宣言
@@ -125,7 +125,9 @@ HRESULT CGame::Init(void)
 	CFactory::Setter(FACTORY_START, SET_FACTORY);
 
 	// 走れる壁を生成
-	CRunWall::Create(D3DXVECTOR3(-400.0f, 0.0f, 3000.0f), CRunWall::TYPE_LEFT);
+	CWallRun::Create(D3DXVECTOR3(-400.0f, 0.0f, 3000.0f), CWallRun::TYPE_LEFT);
+	CWallRun::Create(D3DXVECTOR3(-400.0f, 0.0f, 3000.0f), CWallRun::TYPE_RIGHT);
+	CWallRun::Create(D3DXVECTOR3(0.0f, 0.0f, -1500.0f), CWallRun::TYPE_RIGHT);
 
 	// フェーズごとの表示管理
 	m_pStageManager->DispSetter();

@@ -20,7 +20,7 @@
 #include "field.h"
 #include "block.h"
 #include "factory.h"
-#include "runwall.h"
+#include "wallrun.h"
 
 //=============================
 // マクロ定義
@@ -125,7 +125,7 @@ void CStageManager::DispSetter(void)
 	CBlock* pBlock = NULL;
 	CFactory* pFactory = NULL;
 	CShutter* pShutter = NULL;
-	CRunWall* pRunWall = NULL;
+	CWallRun* pWallRun = NULL;
 
 	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
 	{
@@ -157,9 +157,9 @@ void CStageManager::DispSetter(void)
 				pShutter->SetDispIdx(Judgement(pShutter->GetPosition().z));
 				break;
 
-			case CObject::TYPE_RUNWALL:	// 走れる壁
-				pRunWall = static_cast<CRunWall*>(pObject);
-				pRunWall->SetDispIdx(Judgement(pRunWall->GetPosition().z - pRunWall->GetVtxMax().z));
+			case CObject::TYPE_WALLRUN:	// 走れる壁
+				pWallRun = static_cast<CWallRun*>(pObject);
+				pWallRun->SetDispIdx(Judgement(pWallRun->GetPosition().z - pWallRun->GetVtxMax().z));
 				break;
 
 			default:
@@ -208,9 +208,9 @@ void CStageManager::DispManager(void)
 				DispFlag(static_cast<CShutter*>(pObject));
 				break;
 
-			case CObject::TYPE_RUNWALL:	// 走れる壁
+			case CObject::TYPE_WALLRUN:	// 走れる壁
 				// 表示管理
-				DispFlag(static_cast<CRunWall*>(pObject));
+				DispFlag(static_cast<CWallRun*>(pObject));
 				break;
 
 			default:

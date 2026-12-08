@@ -32,7 +32,7 @@
 #include "monkybar.h"
 #include "monkybarevent.h"
 #include "pendulum.h"
-#include "runwall.h"
+#include "wallrun.h"
 #include "goal.h"
 #include "effect.h"
 
@@ -60,6 +60,8 @@
 #define KNOCKBACK_Z		(-10.0f)	// 跳ね返り速度
 #define END_KNOCKBACK	(-0.1f)		// 跳ね返り終了
 #define MOVE_RANGE		(10.0f)		// 自動移動管理
+#define PLAYER_HEIGHT	(120.0f)	// プレイヤーの身長
+#define MOVE_WALLRUN	(10.0f)	// 走る壁に移動
 #define ENABLE_CHANGEFRAME	// フレーム切り替え
 //#undef	ENABLE_CHANGEFRAME	// ENABLE_CHANGEFRAMEの無効化
 #define ENABLE_KNOCKBACK	// 跳ね返り
@@ -109,6 +111,7 @@ CPlayer::CPlayer(CObject::PRIORITY priority) : CObject(priority)
 	m_moveStateOld = m_moveState;	// 雲梯状態を管理
 	m_posOldLeft = INIT_D3DVEC3;	// 左腕の過去位置
 	m_posOldRight = INIT_D3DVEC3;	// 右腕の過去位置
+	m_bStick = false;			// 壁に貼りついているかを判定
 }
 
 //=============================
@@ -255,26 +258,14 @@ void CPlayer::Update(void)
 		break;
 	}
 
-	// 雲梯状態管理
-	MonkyStateManager(nKeyOld);
-
-	// 雲梯イベント開始判定処理
-	CMonkyBarEvent* pMonkyEvent = CollisionArea();
-	if (pMonkyEvent != NULL)
-	{ // 雲梯処理
-		CollisionMonkyBar(pMonkyEvent, nKeyOld);
-	}
-	else if (m_moveState == MOVESTATE_MONKYLEFT && m_moveState != MOVESTATE_MONKYRIGHT)
-	{
-		m_moveState = MOVESTATE_NONE;
-		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, BLEND_FRAME);
-	}
+	// 雲梯管理
+	UpdateMonkyBar(nKeyOld);
 
 	// 振り子処理
 	CollisionPendulum();
 
 	// 走れる壁処理
-	CollisionRunWall();
+	UpdateWallRun();
 
 	// 影の更新
 	if (m_pShadowST != NULL)
@@ -427,7 +418,7 @@ void CPlayer::UpdateTutorial(void)
 //=============================
 void CPlayer::UpdateGame(void)
 {
-	if (m_moveState == MOVESTATE_FALLCORD) return;
+	if (m_moveState == MOVESTATE_FALLCORD || m_moveState == MOVESTATE_WALLRUN_LEFT || m_moveState == MOVESTATE_WALLRUN_RIGHT) return;
 
 	if (m_moveState == MOVESTATE_NONE || m_moveState == MOVESTATE_READY)
 	{ // 雲梯にぶら下がっていない場合の処理
@@ -460,6 +451,48 @@ void CPlayer::UpdateResult(void)
 }
 
 //=============================
+// 雲梯処理
+//=============================
+void CPlayer::UpdateMonkyBar(int nKeyOld)
+{
+	// 雲梯状態処理
+	MonkyStateManager(nKeyOld);
+
+	// 雲梯イベント開始判定処理
+	CMonkyBarEvent* pMonkyEvent = CollisionArea();
+	if (pMonkyEvent != NULL)
+	{ // 雲梯処理
+		CollisionMonkyBar(pMonkyEvent, nKeyOld);
+	}
+	else if (m_moveState == MOVESTATE_MONKYLEFT && m_moveState != MOVESTATE_MONKYRIGHT)
+	{
+		m_moveState = MOVESTATE_NONE;
+		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, BLEND_FRAME);
+	}
+}
+
+//=============================
+// 走れる壁処理
+//=============================
+void CPlayer::UpdateWallRun(void)
+{
+	// 壁との衝突処理
+	CrushWallRun();
+
+	// 壁走り開始判定処理
+	CollisionWallRun();
+
+	if (m_moveState == MOVESTATE_WALLRUN_LEFT || m_moveState == MOVESTATE_WALLRUN_RIGHT)
+	{
+		// 移動処理
+		MoveWallRun();
+
+		// 地面との判定処理
+		CollisionField(false);
+	}
+}
+
+//=============================
 // 移動処理
 //=============================
 void CPlayer::Move(void)
@@ -468,6 +501,7 @@ void CPlayer::Move(void)
 	CInputKeyboard* pKeyboard = CManager::GetInputKeyboard();
 	CInputJoypad* pJoypad = CManager::GetInputJoypad();
 	int nChangeDir = 0;	// 移動方向設定
+	bool bMove = false;
 #ifndef ENABLE_MOVE
 	if ((pKeyboard->GetTrigger(DIK_D) == true
 		|| pKeyboard->GetTrigger(DIK_RIGHTARROW) == true
@@ -481,13 +515,9 @@ void CPlayer::Move(void)
 		}
 		else
 		{
-			m_nLineOld = m_nLine;
-			m_nLine++;
 			nChangeDir = 1;
 		}
-		
-		// 列切り替え処理
-		ChangeLine(nChangeDir);
+		bMove = true;
 	}
 	else if ((pKeyboard->GetTrigger(DIK_A) == true
 		|| pKeyboard->GetTrigger(DIK_LEFTARROW) == true
@@ -501,12 +531,23 @@ void CPlayer::Move(void)
 		}
 		else
 		{
-			m_nLineOld = m_nLine;
-			m_nLine--;
 			nChangeDir = -1;
 		}
-		
-		// 列切り替え処理
+		bMove = true;
+	}
+
+	// 列切り替え処理
+	if (bMove == true)
+	{
+		if (CollisionWallRunArea(nChangeDir) == true)
+		{
+			nChangeDir = 0;
+		}
+
+		m_nLineOld = m_nLine;
+		m_nLine += nChangeDir;
+
+		// 列変更
 		ChangeLine(nChangeDir);
 	}
 
@@ -550,6 +591,82 @@ void CPlayer::Move(void)
 		}
 	}
 #endif
+}
+
+#define GRAVITY_WALLRUN	(0.05f)	// 壁走り時の重量変更値
+//=============================
+// 移動処理[壁走り]
+//=============================
+void CPlayer::MoveWallRun(void)
+{
+	if (m_moveState != MOVESTATE_WALLRUN_LEFT && m_moveState != MOVESTATE_WALLRUN_RIGHT) return;
+
+	D3DXVECTOR3 pos = m_pos;
+	D3DXVECTOR3 move = m_move;
+	bool bChangeGravity = false;
+	bool bCollision = false;
+	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
+	{
+		CObject* pObject = GetTop(nCntPriority);	// 先頭アドレスを取得
+
+		while (pObject != NULL)
+		{ // 次のオブジェクトがある限りループ
+			CObject* pObjectNext = pObject->GetNext();	// 次のオブジェクトへのポインタを設定
+			bool bOneCollision = false;
+
+			// オブジェクトとの当たり判定
+			if (pObject->GetType() != CObject::TYPE_WALLRUN)
+			{
+				pObject = pObjectNext;	// NULL判定を行う
+				continue;
+			}
+			// 走れる壁の場合
+			CWallRun* pWallRun = static_cast<CWallRun*>(pObject);
+			if (pWallRun->GetDisp() == false)
+			{
+				pObject = pObjectNext;	// NULL判定を行う
+				continue;
+			}
+
+			if (pWallRun->CollisionSide(&pos, m_posOld, &move, RADIUS) == true)
+			{
+				m_bStick = true;
+				m_pos.x = pos.x;
+				m_move.x = 0.0f;
+				m_move.y = 0.0f;
+				m_pos += m_move;
+				m_move.x += (0.0f - m_move.x) * CORRECTION_MOVE;
+				m_move.y += (0.0f - m_move.y) * CORRECTION_MOVE;
+				return;
+			}
+			else
+			{
+				bChangeGravity = true;
+			}
+			pObject = pObjectNext;	// NULL判定を行う
+		}
+	}
+	if (bChangeGravity == true)
+	{
+		if (m_bStick == true)
+		{ // 過去に接地していれば元に戻す
+			if (m_moveStateOld == MOVESTATE_WALLRUN_LEFT)
+			{
+				m_move.x = MOVE_WALLRUN;
+			}
+			else if (m_moveStateOld == MOVESTATE_WALLRUN_RIGHT)
+			{
+				m_move.x = -MOVE_WALLRUN;
+			}
+			m_bStick = false;
+		//	m_moveState = MOVESTATE_READY;
+			m_bJump = true;
+		}
+		m_move.y -= GRAVITY;
+	}
+	m_pos += m_move;
+	m_move.x += (0.0f - m_move.x) * CORRECTION_MOVE;
+	m_move.y += (0.0f - m_move.y) * CORRECTION_MOVE;
 }
 
 //=============================
@@ -696,7 +813,6 @@ void CPlayer::CollisionField(bool bBlock)
 	SetMoveMotion();
 }
 
-#define PLAYER_HEIGHT	(120.0f)	// プレイヤーの身長
 //=============================
 // デッドゾーン判定処理
 //=============================
@@ -984,11 +1100,14 @@ void CPlayer::CollisionPendulum(void)
 	}
 }
 
+
 //=============================
-// 走れる壁殿判定処理
+// 走れる壁判定処理
 //=============================
-void CPlayer::CollisionRunWall(void)
+bool CPlayer::CollisionWallRun(void)
 {
+	if (m_moveState != MOVESTATE_WALLRUN_LEFT && m_moveState != MOVESTATE_WALLRUN_RIGHT && m_moveState != MOVESTATE_READY)return false;
+
 	// 入力情報取得
 	CInputKeyboard* pKeyboard = CManager::GetInputKeyboard();
 	CInputJoypad* pJoypad = CManager::GetInputJoypad();
@@ -997,8 +1116,7 @@ void CPlayer::CollisionRunWall(void)
 	MOVESTATE moveStateOld = m_moveState;
 	if ((pKeyboard->GetDouble(DIK_D) == true
 		|| pKeyboard->GetDouble(DIK_RIGHTARROW) == true
-		|| pJoypad->GetDouble(CInputJoypad::JOYKEY_RIGHT) == true)
-		&& m_bJump == false)
+		|| pJoypad->GetDouble(CInputJoypad::JOYKEY_RIGHT) == true))
 	{ // 右側に壁走り入力を成功
 		nChangeDir = 0;
 		bSide = false;
@@ -1021,14 +1139,14 @@ void CPlayer::CollisionRunWall(void)
 			bool bOneCollision = false;
 
 			// オブジェクトとの当たり判定
-			if (pObject->GetType() != CObject::TYPE_RUNWALL)
+			if (pObject->GetType() != CObject::TYPE_WALLRUN)
 			{
 				pObject = pObjectNext;	// NULL判定を行う
 				continue;
 			}
 			// 走れる壁の場合
-			CRunWall* pRunWall = static_cast<CRunWall*>(pObject);
-			if (pRunWall->GetDisp() == false)
+			CWallRun* pWallRun = static_cast<CWallRun*>(pObject);
+			if (pWallRun->GetDisp() == false)
 			{
 				pObject = pObjectNext;	// NULL判定を行う
 				continue;
@@ -1036,26 +1154,98 @@ void CPlayer::CollisionRunWall(void)
 
 			if (nChangeDir != -1)
 			{ // 壁走りコマンドに成功
-				if (pRunWall->Collision(m_pos, bSide) == true)
+				if (pWallRun->Collision(m_pos, bSide, RADIUS) == true)
 				{
-					if ((m_moveState == MOVESTATE_READY || m_moveState == MOVESTATE_RUNWALL_RIGHT) && bSide == true)
+					if ((m_moveState == MOVESTATE_READY || m_moveState == MOVESTATE_WALLRUN_RIGHT) && bSide == true)
 					{
-						m_moveState = MOVESTATE_RUNWALL_LEFT;
+						m_moveState = MOVESTATE_WALLRUN_LEFT;
 						CEffect::Create(m_pos, INIT_D3DVEC3, COLOR_MAGENTA, CEffect::TYPE_002, 1);
+						m_move.x = -MOVE_WALLRUN;
+						m_pos.x += m_move.x;
+						return true;
 					}
-					else if ((m_moveState == MOVESTATE_READY || m_moveState == MOVESTATE_RUNWALL_LEFT) && bSide == false)
+					else if ((m_moveState == MOVESTATE_READY || m_moveState == MOVESTATE_WALLRUN_LEFT) && bSide == false)
 					{
-						m_moveState = MOVESTATE_RUNWALL_RIGHT;
+						m_moveState = MOVESTATE_WALLRUN_RIGHT;
 						CEffect::Create(m_pos, INIT_D3DVEC3, COLOR_RED, CEffect::TYPE_002, 1);
+						m_move.x = MOVE_WALLRUN;
+						m_pos.x += m_move.x;
+						return true;
 					}
 				}
 			}
-
 			pObject = pObjectNext;	// NULL判定を行う
 		}
 	}
 
+	return false;
+}
 
+//=============================
+// 走れる壁判定処理
+//=============================
+bool CPlayer::CollisionWallRunArea(int nChangeDir)
+{
+	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
+	{
+		CObject* pObject = GetTop(nCntPriority);	// 先頭アドレスを取得
+
+		while (pObject != NULL)
+		{ // 次のオブジェクトがある限りループ
+			CObject* pObjectNext = pObject->GetNext();	// 次のオブジェクトへのポインタを設定
+			bool bOneCollision = false;
+
+			// オブジェクトとの当たり判定
+			if (pObject->GetType() != CObject::TYPE_WALLRUN)
+			{
+				pObject = pObjectNext;	// NULL判定を行う
+				continue;
+			}
+			// 走れる壁の場合
+			CWallRun* pWallRun = static_cast<CWallRun*>(pObject);
+			if (pWallRun->GetDisp() == false || pWallRun->GetLine() != m_nLine)
+			{ // 非表示 || 同じライン上にない
+				pObject = pObjectNext;	// NULL判定を行う
+				continue;
+			}
+			
+			if (pWallRun->Collision(m_pos) == true
+				&& pWallRun->GetType() == nChangeDir) return true;
+			pObject = pObjectNext;	// NULL判定を行う
+		}
+	}
+	return false;
+}
+
+//=============================
+// 走れる壁衝突判定処理
+//=============================
+bool CPlayer::CrushWallRun(void)
+{
+	D3DXVECTOR3 pos = m_pos;
+	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
+	{
+		CObject* pObject = GetTop(nCntPriority);	// 先頭アドレスを取得
+
+		while (pObject != NULL)
+		{ // 次のオブジェクトがある限りループ
+			CObject* pObjectNext = pObject->GetNext();	// 次のオブジェクトへのポインタを設定
+			bool bOneCollision = false;
+
+			// オブジェクトとの当たり判定
+			if (pObject->GetType() != CObject::TYPE_WALLRUN)
+			{
+				pObject = pObjectNext;	// NULL判定を行う
+				continue;
+			}
+			// 走れる壁の場合
+			CWallRun* pWallRun = static_cast<CWallRun*>(pObject);
+			
+			if (pWallRun->Collision(&pos, m_posOld, &m_move, RADIUS) == true) return true;
+			pObject = pObjectNext;	// NULL判定を行う
+		}
+	}
+	return false;
 }
 
 //=============================

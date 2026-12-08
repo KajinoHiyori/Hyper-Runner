@@ -333,7 +333,7 @@
     <ClCompile Include="stagemanager.cpp">
       <Filter>event\cpp</Filter>
     </ClCompile>
-    <ClCompile Include="runwall.cpp">
+    <ClCompile Include="wallrun.cpp">
       <Filter>parkour\cpp</Filter>
     </ClCompile>
     <ClCompile Include="modelX.cpp">
@@ -533,7 +533,7 @@
     <ClInclude Include="stagemanager.h">
       <Filter>event\h</Filter>
     </ClInclude>
-    <ClInclude Include="runwall.h">
+    <ClInclude Include="wallrun.h">
       <Filter>parkour\h</Filter>
     </ClInclude>
     <ClInclude Include="modelX.h">
