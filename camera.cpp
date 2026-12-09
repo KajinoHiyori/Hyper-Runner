@@ -255,6 +255,8 @@ void CCamera::UpdateResult(void)
 //=============================
 void CCamera::SetSceneCamera(CScene::MODE mode, CScene* pScene)
 {
+	if (m_bCameraType == false) return;
+
 	D3DXVECTOR3 posPlayer = INIT_D3DVEC3;
 	CPlayer* pPlayer = NULL;
 	switch (mode)

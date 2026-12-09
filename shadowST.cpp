@@ -21,13 +21,20 @@
 // マクロ定義
 //=============================
 #define COLOR_SHADOW		(D3DXCOLOR(0.0f, 0.0f, 0.0f, 0.5f))	// 影
+#define HEIGHT	(10.0f)	// 高さの拡大率
+#define SHADOW_WIDTH	((float)SCREEN_WIDTH)	// 影描画の幅
+#define SHADOW_HEIGHT	((float)SCREEN_HEIGHT)	// 影描画の幅
 
 //=============================
 // 静的メンバ変数宣言
 //=============================
 int CShadowST::m_nNumAll = 0;	// 総数
 CPolygon2D* CShadowST::m_pShadow = NULL;	// 画面全体に貼るポリゴン情報
-const char* CShadowST::m_pModelName = "data\\MODEL\\stencilshadow\\stencilshadow.x";	// モデル名
+const char* CShadowST::m_apModelName[CShadowST::TYPE_MAX] =
+{
+	"data\\MODEL\\stencilshadow\\cylinder.x",	// モデル名
+	"data\\MODEL\\stencilshadow\\box.x",	// モデル名
+};
 
 //=============================
 // コンストラクタ
@@ -49,7 +56,7 @@ CShadowST::~CShadowST()
 //=============================
 // ステンシルシャドウ生成処理
 //=============================
-CShadowST* CShadowST::Create(D3DXVECTOR3 pos, float fRadius)
+CShadowST* CShadowST::Create(D3DXVECTOR3 pos, float fRadius, D3DXVECTOR3 scale, TYPE type)
 {
 	CShadowST* pShadowST = NULL;
 
@@ -60,7 +67,7 @@ CShadowST* CShadowST::Create(D3DXVECTOR3 pos, float fRadius)
 		if (pShadowST != NULL)
 		{ // インスタンス生成に成功
 			// ステンシルシャドウの初期化処理
-			pShadowST->Init(pos, fRadius);
+			pShadowST->Init(pos, fRadius, scale, type);
 
 			return pShadowST;
 		}
@@ -70,20 +77,25 @@ CShadowST* CShadowST::Create(D3DXVECTOR3 pos, float fRadius)
 	return NULL;
 }
 
-#define HEIGHT	(10.0f)	// 高さの拡大率
-#define SHADOW_WIDTH	((float)SCREEN_WIDTH)	// 影描画の幅
-#define SHADOW_HEIGHT	((float)SCREEN_HEIGHT)	// 影描画の幅
 //=============================
 // 初期化処理
 //=============================
-HRESULT CShadowST::Init(D3DXVECTOR3 pos, float fRadius)
+HRESULT CShadowST::Init(D3DXVECTOR3 pos, float fRadius, D3DXVECTOR3 scale, TYPE type)
 {
 	// オブジェクトにタイプを指定
-	CObjectX::Init(pos, INIT_D3DVEC3, m_pModelName);
+	m_type = type;
+	CObjectX::Init(pos, INIT_D3DVEC3, m_apModelName[m_type]);
 	CObjectX::SetType(CObject::TYPE_SHADOW);
 	m_fRadius = fRadius;
 	m_fHeight = HEIGHT;
-	CObjectX::SetScale(D3DXVECTOR3(m_fRadius, m_fHeight, m_fRadius));
+	if (m_type == TYPE_CYLINDER)
+	{
+		CObjectX::SetScale(D3DXVECTOR3(m_fRadius, m_fHeight, m_fRadius));
+	}
+	else if (m_type == TYPE_BOX)
+	{
+		CObjectX::SetScale(scale);
+	}
 
 	// ポリゴンの用意
 	if (m_pShadow != NULL) return S_OK;

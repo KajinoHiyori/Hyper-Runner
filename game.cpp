@@ -114,6 +114,7 @@ HRESULT CGame::Init(void)
 
 	// ƒuƒƒbƒN‚ğ¶¬
 	CBlock::LoadSetting(BLOCK_SETTINGPATH);
+	CBlock::Create(D3DXVECTOR3(PLAYER_START.x, 500.0f, PLAYER_START.z), INIT_D3DVEC3, BLOCKIDX_FALL, true);
 
 	// ‰_’òî•ñ‚ğİ’è
 	CMonkyBarEvent::LoadSetting(MONKYBAR_SETTINGPATH);

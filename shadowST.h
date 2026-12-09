@@ -29,25 +29,35 @@ class CPolygon2D;	// ƒ|ƒŠƒSƒ“2DƒNƒ‰ƒX
 class CShadowST : public CObjectX
 {
 public:
+	// ‰e‚Ìí—Ş
+	typedef enum
+	{
+		TYPE_CYLINDER = 0,	// ‰~’Œ
+		TYPE_BOX,			// ” 
+		TYPE_MAX
+	}TYPE;
 	CShadowST(CObject::PRIORITY priority = CObject::PRIORITY_STENCIL);
 	~CShadowST();
-	static CShadowST* Create(D3DXVECTOR3 pos, float fRadius);
+	static CShadowST* Create(D3DXVECTOR3 pos, float fRadius, D3DXVECTOR3 scale, TYPE type);
 	HRESULT Init(void) { return E_FAIL; }
-	HRESULT Init(D3DXVECTOR3 pos, float fRadius);
+	HRESULT Init(D3DXVECTOR3 pos, float fRadius, D3DXVECTOR3 scale, TYPE type);
 	void Uninit(void);
 	void Update(void);
 	void Draw(void);
 	void SetPosition(D3DXVECTOR3 pos) { CObjectX::SetPosition(pos); }
+	void SetScale(void) { CObjectX::SetScale(D3DXVECTOR3(m_fRadius, m_fHeight, m_fRadius)); }
+	void SetScale(D3DXVECTOR3 scale) { CObjectX::SetScale(scale); }
 	static void UninitPolygon(void);
 	static void DrawStencil(void);
 	static int GetNumAll(void) { return m_nNumAll; }
 
 private:
+	TYPE m_type;		// í—Ş
 	float m_fRadius;	// ”¼Œa[Šg‘å—¦]
 	float m_fHeight;	// ‚‚³[Šg‘å—¦]
 	static CPolygon2D* m_pShadow;	// ‰æ–Ê‘S‘Ì‚É“\‚éƒ|ƒŠƒSƒ“î•ñ
 	static int m_nNumAll;	// ‘”
-	static const char* m_pModelName;	// ƒ‚ƒfƒ‹–¼
+	static const char* m_apModelName[TYPE_MAX];	// ƒ‚ƒfƒ‹–¼
 };
 
 #endif

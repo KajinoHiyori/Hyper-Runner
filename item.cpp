@@ -124,7 +124,7 @@ HRESULT CItem::Init(D3DXVECTOR3 pos, TYPE type, const char* pFileName)
 
 	// ステンシルシャドウの生成
 	if (m_pShadow != NULL) return E_FAIL;
-	m_pShadow = CShadowST::Create(SHADOW_POS, 20.0f);
+	m_pShadow = CShadowST::Create(SHADOW_POS, 20.0f, INIT_SCALE, CShadowST::TYPE_CYLINDER);
 
 	return S_OK;
 }

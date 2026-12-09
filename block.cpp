@@ -55,6 +55,7 @@ CBlock::CBlock(CObject::PRIORITY priority) : CObjectX(priority)
 {
 	// 値のクリア
 	m_pShadow = NULL;	// 影
+	m_pShadowST = NULL;	// 影
 	m_move = INIT_D3DVEC3;	// 移動量
 	m_fLength = 0.0f;	// 対角線の長さ
 	m_fAngle = 0.0f;	// 対角線の角度
@@ -118,7 +119,11 @@ HRESULT CBlock::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, int type, bool bGravity)
 	m_fAngle = atan2f(m_fWidth, m_fDepth);				// 対角線の長さ
 	m_bGravity = bGravity;	// 重力
 
-	if (m_bGravity == true) return S_OK;
+	if (m_nType == BLOCKIDX_FALL)
+	{
+		m_pShadowST = CShadowST::Create(pos, 0.0f, INIT_SCALE, CShadowST::TYPE_BOX);
+		return S_OK;
+	}
 	m_pShadow = CShadow::Create(CShadow::TYPE_SQUARE, pos, INIT_D3DVEC3, FIELD_WIDTH, m_fDepth * 0.5f);
 	return S_OK;
 }
@@ -131,6 +136,7 @@ void CBlock::Uninit(void)
 	// オブジェクト破棄
 	CObjectX::Uninit();
 	m_pShadow = NULL;
+	m_pShadowST = NULL;
 	m_nNumAll--;
 }
 
@@ -147,29 +153,29 @@ void CBlock::Update(void)
 	// シーンごとに処理を分割
 	switch (mode)
 	{
-	//case CScene::MODE_TITLE:	// タイトル
-	//
-	//	break;
-	//
-	//case CScene::MODE_TUTORIAL:	// チュートリアル
-	//	// チュートリアル処理
-	//	UpdateTutorial();
-	//	break;
+		//case CScene::MODE_TITLE:	// タイトル
+		//
+		//	break;
+		//
+		//case CScene::MODE_TUTORIAL:	// チュートリアル
+		//	// チュートリアル処理
+		//	UpdateTutorial();
+		//	break;
 
 	case CScene::MODE_GAME:		// ゲーム
 		// ゲーム処理
 		UpdateGame();
 		break;
 
-	//case CScene::MODE_RESULT:	// リザルト
-	//
-	//	break;
-	//
-	//case CScene::MODE_RANKING:	// ランキング
-	//	break;
-	//
-	//case CScene::MODE_CREDIT:	// クレジット
-	//	break;
+		//case CScene::MODE_RESULT:	// リザルト
+		//
+		//	break;
+		//
+		//case CScene::MODE_RANKING:	// ランキング
+		//	break;
+		//
+		//case CScene::MODE_CREDIT:	// クレジット
+		//	break;
 	}
 
 	// スケール管理
@@ -180,8 +186,16 @@ void CBlock::Update(void)
 		Release();
 	}
 
-	if (m_pShadow == NULL) return;
-	m_pShadow->SetPosition(CObjectX::GetPosition());
+	if (m_pShadow != NULL)
+	{ // 影の更新処理
+		m_pShadow->SetPosition(CObjectX::GetPosition());
+		return;
+	}
+	if (m_pShadowST != NULL)
+	{ // 影[ステンシル]の更新処理
+		m_pShadowST->SetPosition(CObjectX::GetPosition());
+	}
+
 }
 
 //=============================

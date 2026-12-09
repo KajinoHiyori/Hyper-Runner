@@ -94,7 +94,6 @@ CPlayer::CPlayer(CObject::PRIORITY priority) : CObject(priority)
 	{
 		m_apMotion[nCntDiv] = NULL;			// モーション情報
 	}
-	m_pShadow = NULL;			// 影情報
 	m_pShadowST = NULL;		// 影情報
 	for (int nCntModel = 0; nCntModel < MODEL_MAX; nCntModel++)
 	{
@@ -115,6 +114,7 @@ CPlayer::CPlayer(CObject::PRIORITY priority) : CObject(priority)
 	m_posOldLeft = INIT_D3DVEC3;	// 左腕の過去位置
 	m_posOldRight = INIT_D3DVEC3;	// 右腕の過去位置
 	m_bStick = false;			// 壁に貼りついているかを判定
+	m_damageState = DAMAGESTATE_NONE;	// ダメージ状態
 }
 
 //=============================
@@ -181,7 +181,7 @@ HRESULT CPlayer::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot)
 
 	// ステンシルシャドウの生成
 	if (m_pShadowST != NULL) return E_FAIL;
-	m_pShadowST = CShadowST::Create(SHADOW_POS, SHADOW_RADIUS);
+	m_pShadowST = CShadowST::Create(SHADOW_POS, SHADOW_RADIUS, INIT_SCALE, CShadowST::TYPE_CYLINDER);
 
 	return S_OK;
 }
@@ -206,7 +206,6 @@ void CPlayer::Uninit(void)
 		
 	}
 	// 影の破棄
-	m_pShadow = NULL;
 	m_pShadowST = NULL;
 }
 
@@ -215,11 +214,14 @@ void CPlayer::Uninit(void)
 //=============================
 void CPlayer::Update(void)
 {
+	if (m_damageState == DAMAGESTATE_FRAGMENT)
+	{ // 破壊中のみの処理
+		UpdateFragment();
+		return;
+	}
+
 	// シーン情報
 	CScene::MODE mode = CManager::GetMode();
-
-	// メッシュフィールド情報
-	CMeshField* pMeshField = NULL;
 
 	// 過去の位置を保存
 	m_posOld = m_pos;
@@ -279,7 +281,7 @@ void CPlayer::Update(void)
 		m_pShadowST->SetPosition(SHADOW_POS);
 	}
 
-	if (CManager::GetInputJoypad()->GetDouble(CInputJoypad::JOYKEY_A) == true)
+	if (CManager::GetInputKeyboard()->GetTrigger(DIK_EQUALS) == true)
 	{
 		CEffect::Create(m_pos, INIT_D3DVEC3, COLOR_MAGENTA, CEffect::TYPE_000, 1);
 	}
@@ -308,7 +310,8 @@ void CPlayer::Update(void)
 	pDebugProc->Print("Player速度 : %f\n", m_fSpeed);
 	pDebugProc->Print("Playerブロック状態 : %d\n", m_bOnBlock);
 	pDebugProc->Print("Playerジャンプ状態 : %d\n", m_bJump);
-	pDebugProc->Print("Player雲梯状態 %d\n", m_moveState);
+	pDebugProc->Print("Player移動状態 %d\n", m_moveState);
+	pDebugProc->Print("Playerダメージ状態 %d\n", m_damageState);
 }
 
 //=============================
@@ -506,6 +509,15 @@ void CPlayer::UpdateWallRun(void)
 }
 
 //=============================
+// 破壊処理
+//=============================
+void CPlayer::UpdateFragment(void)
+{
+	// フィールドとの判定処理
+	CollisionField(false);
+}
+
+//=============================
 // 移動処理
 //=============================
 void CPlayer::Move(void)
@@ -661,6 +673,7 @@ void CPlayer::AirPosXManager(void)
 //=============================
 void CPlayer::LandPosXManager(void)
 {
+#ifndef ENABLE_MOVE
 	if (m_bJump == true) return;
 	switch (m_nLine)
 	{
@@ -676,6 +689,7 @@ void CPlayer::LandPosXManager(void)
 		XChanger(FIELD_POSX);
 		break;
 	}
+#endif
 }
 
 //=============================
@@ -898,9 +912,10 @@ bool CPlayer::CollisionBlock(void)
 				}
 				else if (m_pos.y + HEIGHT >= posBlock.y + vtxMin.y && m_pos.y + FOOT_HEIGHT < posBlock.y + vtxMin.y && m_pos.y >= m_posOld.y)
 				{ // ブロックの下端に頭をぶつける
-					if (nType == BLOCKIDX_BOUND)
+					if (nType == BLOCKIDX_FALL)
 					{
-						m_move.y = -BOUND_HEIGHT;
+						m_damageState = DAMAGESTATE_FRAGMENT;
+						return true;
 					}
 					fHead= posBlock.y + vtxMin.y - HEIGHT;
 				}
@@ -1071,6 +1086,7 @@ void CPlayer::CollisionMonkyBar(CMonkyBarEvent* pEvent, int nKeyOld)
 	SetPosFromArm(pBar, posArm);
 }
 
+#define SHADOWSCALE_PENDULUM	(D3DXVECTOR3(SHADOW_RADIUS, 0.2f, SHADOW_RADIUS))
 //=============================
 // 振り子処理
 //=============================
@@ -1104,12 +1120,20 @@ void CPlayer::CollisionPendulum(void)
 					m_bJump = true;
 					m_moveState = MOVESTATE_READY;
 					m_rotDest.x = 0.0f;
+					if (m_pShadowST != NULL)
+					{
+						m_pShadowST->SetScale();
+					}
 				}
 				else
 				{
 					m_pos = pos;
 					m_moveState = MOVESTATE_PENDULUM;
 					m_bJump = false;
+					if (m_pShadowST != NULL)
+					{
+						m_pShadowST->SetScale(SHADOWSCALE_PENDULUM);
+					}
 				}
 				return;
 			}

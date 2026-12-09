@@ -13,6 +13,7 @@
 #include "objectX.h"
 #include "loadscripts.h"
 #include "shadow.h"
+#include "shadowST.h"
 
 //=============================
 // マクロ定義
@@ -22,6 +23,7 @@
 #define BLOCKIDX_TOLEFT		(4)	// 左移動ブロック
 #define BLOCKIDX_TORIGHT	(5)	// 右移動ブロック
 #define BLOCKIDX_BOUND		(6)	// バウンドブロック
+#define BLOCKIDX_FALL		(7)	//落下ブロック
 
 //=============================
 // 前方宣言
@@ -53,7 +55,7 @@ public:
 	D3DXVECTOR3 GetPosition(void) { return CObjectX::GetPosition(); }
 	D3DXVECTOR3 GetRotation(void) { return CObjectX::GetRotation(); }
 	void SetBound(void);
-	void Release(void) { CObjectX::Release(); if (m_pShadow != NULL) { m_pShadow->Release(); } }
+	void Release(void) { CObjectX::Release(); if (m_pShadow != NULL) { m_pShadow->Release(); } if (m_pShadowST != NULL) { m_pShadowST->Release(); } }
 	void SetDispIdx(int nIdx) { m_nDispIdx = nIdx; }
 	int GetDispIdx(void) { return m_nDispIdx; }
 	bool GetDisp(void) { return m_bDisp; }
@@ -70,6 +72,7 @@ private:
 	void UpdateGame(void);
 	static int m_nNumAll;	// 総数
 	CShadow* m_pShadow;	// 影
+	CShadowST* m_pShadowST;	// 影
 	int m_nType;		// 種類
 	D3DXVECTOR3 m_move;	// 移動量
 	float m_fWidth;		// 横幅

@@ -102,7 +102,7 @@ public:
 		SPEED_FASTESTRUN = 10,	// 最速で走る
 	}SPEED;
 
-	// 雲梯状態を管理
+	// 移動状態を管理
 	typedef enum
 	{
 		MOVESTATE_NONE = 0,			// 通常
@@ -115,6 +115,14 @@ public:
 		MOVESTATE_WALLRUN_RIGHT,	// [走れる壁]右側の毛紅貼りついて走る
 		MOVESTATE_MAX
 	}MOVESTATE;
+
+	// ダメージ状態を管理
+	typedef enum
+	{
+		DAMAGESTATE_NONE = 0,	// 通常状態
+		DAMAGESTATE_FRAGMENT,	// バラバラに崩れる
+		DAMAGESTATE_MAX
+	}DAMAGESTATE;
 
 	CPlayer(CObject::PRIORITY priority = CObject::PRIORITY_CHARACTOR);
 	~CPlayer();
@@ -148,6 +156,7 @@ private:
 	void UpdateResult(void);
 	void UpdateMonkyBar(int nKeyOld);
 	void UpdateWallRun(void);
+	void UpdateFragment(void);
 	void Move(void);
 	void AirPosXManager(void);
 	void LandPosXManager(void);
@@ -192,7 +201,6 @@ private:
 	CModel* m_apModel[MODEL_MAX];	// モデルのポインタ
 	int m_nNumModel;		// モデル総数
 	CMotion* m_apMotion[DIV_MOTION_MAX];		// モーション情報
-	CShadow* m_pShadow;		// 影情報
 	CShadowST* m_pShadowST;		// 影情報
 	char m_aFileName[MODEL_MAX][MAX_STRING];	// ローカルで文字列を格納[コピー]
 	SPEED m_speed;	// 速度管理
@@ -211,6 +219,7 @@ private:
 	MOVESTATE m_moveStateOld;	// 雲梯状態を管理
 	D3DXVECTOR3 m_posOldLeft;	// 左腕の過去位置
 	D3DXVECTOR3 m_posOldRight;	// 右腕の過去位置
+	DAMAGESTATE m_damageState;	// ダメージ状態
 };
 
 #endif
