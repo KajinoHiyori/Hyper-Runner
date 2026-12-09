@@ -301,6 +301,11 @@ void CPlayer::Update(void)
 		CollisionDeadZone(static_cast<CGame*>(CManager::GetScene())->GetDeadZone());
 	}
 
+	if (CManager::GetInputKeyboard()->GetTrigger(DIK_6) == true)
+	{
+		CParticle::Create(m_pos, CParticle::TYPE_FIRE, COLOR_RED, 30, false);
+	}
+
 	// デバック表示=================================================================================
 	CDebugProc* pDebugProc = CManager::GetDebugProc();
 	pDebugProc->Print("Playerの位置 : (%.2f, %.2f, %.2f)\n", m_pos.x, m_pos.y, m_pos.z);

@@ -19,6 +19,7 @@
 // マクロ定義
 //=============================
 #define FIREFLOWER_MAX	(1)		// 1フレーム当たりの最大数[花火型]
+#define FIRE_MAX		(10)	// 1フレーム当たりの最大数
 #define DIGG_MAX		(3)		// 1フレーム当たりの最大数[掘り返し型]
 #define FIREFLOWER_LIFE	(60)	// パーティクルの寿命[花火型]
 #define FIREFLOWER_POS	(10.0f)	// 発生位置の設定[花火型]
@@ -36,6 +37,7 @@
 #define RAND_MODELSCALE	((float)(rand() % 5) * 0.5f)	// 出現サイズのランダム化
 #define SOIL_RANDOM		((float)(rand() % 20) + 5.0f)	// 土エフェクトのサイズ
 #define DIGG_RANDOM		((float)(rand() % 10) * 0.1f + 0.5f)	// 掘り返しのサイズ
+#define FIRE_MOVE		(D3DXVECTOR3((float)(rand() % MOVE_PARTICLE - MOVE_HALF) * 0.5f, (float)(rand() % 15) * 2.0f, (float)(rand() % MOVE_PARTICLE - MOVE_HALF) * 0.5f))	// 火柱の移動量
 
 //=============================
 // 静的メンバ変数宣言
@@ -77,9 +79,11 @@ CParticle* CParticle::Create(D3DXVECTOR3 pos, TYPE type, D3DXCOLOR col, int nLif
 		pParticle = new CParticle;
 		if (pParticle != NULL)
 		{ // インスタンス生成に成功
-			if (type == TYPE_DIGGER || type == TYPE_LEAF)
+			// パーティクルの初期化処理
+			pParticle->Init(pos, type);
+			if (type == TYPE_FIRE)
 			{
-				pParticle->m_nMax = DIGG_MAX;
+				pParticle->m_nMax = FIRE_MAX;
 			}
 			else
 			{
@@ -87,9 +91,6 @@ CParticle* CParticle::Create(D3DXVECTOR3 pos, TYPE type, D3DXCOLOR col, int nLif
 			}
 			pParticle->m_nLife = nLife;	// パーティクルの寿命
 			pParticle->m_col = col;	// 色指定
-
-			// パーティクルの初期化処理
-			pParticle->Init(pos, type);
 			pParticle->m_bGravity = bGravity;
 
 			return pParticle;
@@ -186,11 +187,10 @@ void CParticle::Update(void)
 	// エフェクトの用意
 	int nCntEffect = 0;	// エフェクト数の計算
 
-	for (int nCntParticle = 0; nCntParticle < MAX_EFFECT; nCntParticle++)
+	while (1)
 	{
 		D3DXCOLOR col = COLOR_WHITE;	// 色指定
 		CEffect* pEffect = NULL;		// エフェクト指定
-
 		// 初期化が行われている&&寿命が残っている
 		// 位置、移動量設定
 		pos = m_pos;
@@ -215,45 +215,11 @@ void CParticle::Update(void)
 			CEffect::Create(pos, move, col, CEffect::TYPE_000, EFFECT_LIFE, m_bGravity);
 			break;
 
-		case TYPE_RECOVER:	// 回復
-			col = m_col;
-			CEffect::Create(pos, move, col, CEffect::TYPE_002, EFFECT_LIFE, m_bGravity);
-			break;
-
-		case TYPE_SMOKE:	// 煙
-			// 色に応じた煙
-			CSmoke::Create(m_pos, move*0.75f, m_col, SOIL_RANDOM);
-			break;
-
-		case TYPE_CRASH:	// 衝突
-			col = m_col;
-			pEffect = CEffect::Create(pos, move, col, CEffect::TYPE_002, EFFECT_LIFE, m_bGravity);
-			pEffect->SetSize(CRASH_SIZE);
-			break;
-
-		case TYPE_SOIL:	// 土
-			CSmoke::Create(m_pos, D3DXVECTOR3(move.x, 0.0f, move.z), m_col, SOIL_RANDOM);
-			break;
-
-		case TYPE_DIGGER:	// 掘り返し
-			CSmoke::Create(m_pos, move, COLOR_LIGHTBROWN, DIGG_RANDOM);
-			move.x = sinf((float)((rand() % 628) - 314) / 100.0f) * 10.0f;
-			move.y = (rand() % 10 + 0.5f);
-			move.z = cosf((rand() % 628 - 314) / 100.0f) * 10.0f;
-			scl.x = RAND_MODELSCALE;
-			scl.y = scl.x;
-			scl.z = scl.x; 
-			CParticleX::Create(pos, RANDOM_ROT, move, scl, m_modelType, COLOR_DARKBROWN);
-			break;
-
-		case TYPE_LEAF:	// 葉
-			move.x = sinf((float)((rand() % 628) - 314) / 100.0f) * 10.0f;
-			move.y = (rand() % 10 + 0.5f);
-			move.z = cosf((rand() % 628 - 314) / 100.0f) * 10.0f;
-			scl.x = RAND_MODELSCALE;
-			scl.y = scl.x;
-			scl.z = scl.x;
-			CParticleX::Create(pos, RANDOM_ROT, move, scl, CParticleX::TYPE_001, COLOR_GREEN);
+		case TYPE_FIRE:	// 火柱
+			CEffect::Create(pos, FIRE_MOVE, col, CEffect::TYPE_000, EFFECT_LIFE, m_bGravity);
+			CEffect::Create(pos, FIRE_MOVE, col, CEffect::TYPE_000, EFFECT_LIFE, m_bGravity);
+			CEffect::Create(pos, FIRE_MOVE, col, CEffect::TYPE_000, EFFECT_LIFE, m_bGravity);
+			CEffect::Create(pos, FIRE_MOVE, col, CEffect::TYPE_000, EFFECT_LIFE, m_bGravity);
 			break;
 
 		case TYPE_MODEL:	// モデル

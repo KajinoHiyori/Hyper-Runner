@@ -210,6 +210,8 @@ void CShadowST::UninitPolygon(void)
 //=============================
 void CShadowST::DrawStencil(void)
 {
+	if (m_pShadow == NULL) return;
+	
 	// デバイスの取得
 	LPDIRECT3DDEVICE9 pDevice = CManager::GetRenderer()->GetDevice();
 

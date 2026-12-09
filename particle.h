@@ -36,13 +36,8 @@ public:
 		TYPE_FIREFLOWER = 0,	// 花火型
 		TYPE_RANDCOL,			// 色ランダム[花火型]
 		TYPE_EXPLOSION,			// 爆発
-		TYPE_RECOVER,			// 回復
-		TYPE_SMOKE,				// 煙
-		TYPE_CRASH,				// 衝突
-		TYPE_SOIL,				// 土
-		TYPE_DIGGER,			// 掘り返し
+		TYPE_FIRE,				// 火柱
 		TYPE_MODEL,				// モデル
-		TYPE_LEAF,				// 葉
 		TYPE_MAX
 	}TYPE;
 
