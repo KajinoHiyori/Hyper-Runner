@@ -17,6 +17,9 @@
 //=============================
 // マクロ定義
 //=============================
+#define MONKYBARSET		("MONKYBARSET")		// MONKYBARSET
+#define END_MONKYBARSET	("END_MONKYBARSET")	// END_MONKYBARSET
+#define NUM				("NUM")				// NUM
 
 //=============================
 // コンストラクタ
@@ -33,6 +36,8 @@ CMonkyBarEvent::CMonkyBarEvent(CObject::PRIORITY priority) : CObject(priority)
 	m_fDepth = 0.0f;	// 奥
 	m_fFront = 0.0f;	// 手前
 	m_bCurrent = false;	// 過去にぶら下がっていたか
+	m_nDispIdx = -1;		// 表示管理
+	m_bDisp = false;		// 表示管理
 }
 
 //=============================
@@ -109,7 +114,7 @@ void CMonkyBarEvent::Uninit(void)
 //=============================
 void CMonkyBarEvent::Update(void)
 {
-
+	if (m_bDisp == false) return;
 }
 
 //=============================
@@ -141,6 +146,8 @@ void CMonkyBarEvent::Release(void)
 //=============================
 CMonkyBarEvent* CMonkyBarEvent::CollisionArea(D3DXVECTOR3 pos, CPlayer* pPlayer)
 {
+	if (m_bDisp == false) return NULL;	// 非表示の場合更新なし
+
 	CManager::GetDebugProc()->Print("m_fLeft %f, m_fRight %f, m_fFront %f, m_fDepth %f\n", m_fLeft, m_fRight, m_fFront, m_fDepth);
 
 	if (pos.x <= m_fLeft || pos.x >= m_fRight || pos.z <= m_fFront || pos.z >= m_fDepth)
@@ -210,6 +217,8 @@ CMonkyBarEvent* CMonkyBarEvent::CollisionArea(D3DXVECTOR3 pos, CPlayer* pPlayer)
 //=============================
 CMonkyBar* CMonkyBarEvent::CollisionBar(int nKey, int nKeyOld)
 {
+	if (m_bDisp == false) return NULL;
+
 	if (nKey != nKeyOld)
 	{
 		m_nIdxCollision++;
@@ -223,9 +232,31 @@ CMonkyBar* CMonkyBarEvent::CollisionBar(int nKey, int nKeyOld)
 	return m_apBar[m_nIdxCollision];
 }
 
-#define MONKYBARSET		("MONKYBARSET")		// MONKYBARSET
-#define END_MONKYBARSET	("END_MONKYBARSET")	// END_MONKYBARSET
-#define NUM				("NUM")				// NUM
+//=============================
+// 描画インデックス指定
+//=============================
+void CMonkyBarEvent::SetDispIdx(int nIdx)
+{
+	m_nDispIdx = nIdx;
+
+	for (int nCntBar = 0; nCntBar < m_nNumBar; nCntBar++)
+	{
+		m_apBar[nCntBar]->SetDispIdx(m_nDispIdx);
+	}
+}
+
+//=============================
+// 描画フラグ指定
+//=============================
+void CMonkyBarEvent::SetDisp(bool bDisp)
+{
+	m_bDisp = bDisp;
+	for (int nCntBar = 0; nCntBar < m_nNumBar; nCntBar++)
+	{
+		m_apBar[nCntBar]->SetDisp(m_bDisp);
+	}
+}
+
 //=============================
 // 雲梯配置情報読み取り
 //=============================

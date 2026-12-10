@@ -41,6 +41,11 @@ public:
 	void Release(void);
 	CMonkyBarEvent* CollisionArea(D3DXVECTOR3 pos, CPlayer* pPlayer);
 	CMonkyBar* CollisionBar(int nKey, int nKeyOld);
+	float GetFront(void) { return m_fFront; }
+	void SetDispIdx(int nIdx);
+	int GetDispIdx(void) { return m_nDispIdx; }
+	bool GetDisp(void) { return m_bDisp; }
+	void SetDisp(bool bDisp);
 	static void LoadSetting(const char* pFileName);
 
 private:
@@ -52,6 +57,8 @@ private:
 	float m_fRight;	// 右端
 	float m_fDepth;	// 奥
 	float m_fFront;	// 手前
+	int m_nDispIdx;		// 表示管理
+	bool m_bDisp;		// 表示管理
 	bool m_bCurrent;	// 過去にぶら下がっていたか
 };
 

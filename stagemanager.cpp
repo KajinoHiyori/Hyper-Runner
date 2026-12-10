@@ -21,6 +21,7 @@
 #include "block.h"
 #include "factory.h"
 #include "wallrun.h"
+#include "monkybarevent.h"
 
 //=============================
 // マクロ定義
@@ -126,6 +127,7 @@ void CStageManager::DispSetter(void)
 	CFactory* pFactory = NULL;
 	CShutter* pShutter = NULL;
 	CWallRun* pWallRun = NULL;
+	CMonkyBarEvent* pMonkybarEvent = NULL;
 
 	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
 	{
@@ -160,6 +162,11 @@ void CStageManager::DispSetter(void)
 			case CObject::TYPE_WALLRUN:	// 走れる壁
 				pWallRun = static_cast<CWallRun*>(pObject);
 				pWallRun->SetDispIdx(Judgement(pWallRun->GetPosition().z - pWallRun->GetVtxMax().z));
+				break;
+
+			case CObject::TYPE_MONKYBAREVENT:	// 雲梯管理
+				pMonkybarEvent = static_cast<CMonkyBarEvent*>(pObject);
+				pMonkybarEvent->SetDispIdx(Judgement(pMonkybarEvent->GetFront()));
 				break;
 
 			default:
@@ -211,6 +218,11 @@ void CStageManager::DispManager(void)
 			case CObject::TYPE_WALLRUN:	// 走れる壁
 				// 表示管理
 				DispFlag(static_cast<CWallRun*>(pObject));
+				break;
+
+			case CObject::TYPE_MONKYBAREVENT:	// 雲梯管理
+				// 表示管理
+				DispFlag(static_cast<CMonkyBarEvent*>(pObject));
 				break;
 
 			default:

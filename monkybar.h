@@ -43,6 +43,10 @@ public:
 	static int GetNumAll(void) { return m_nNumAll; }
 	bool Collision(D3DXVECTOR3 pos);
 	void Release(void) { CObjectX::Release(); if (m_pShadow != NULL) { m_pShadow->Release(); } }
+	void SetDispIdx(int nIdx) { m_nDispIdx = nIdx; }
+	int GetDispIdx(void) { return m_nDispIdx; }
+	bool GetDisp(void) { return m_bDisp; }
+	void SetDisp(bool bDisp) { m_bDisp = bDisp; }
 
 private:
 	void UpdateGame(void);
@@ -50,6 +54,8 @@ private:
 	TYPE m_type;					// 種類
 	float m_fSize;					// 値判定サイズ
 	int m_nStateCounter;			// ステートカウンター
+	int m_nDispIdx;		// 表示管理
+	bool m_bDisp;		// 表示管理
 	static int m_nNumAll;			// 雲梯の総数
 	static const char* m_pFileName;	// ファイル名
 };

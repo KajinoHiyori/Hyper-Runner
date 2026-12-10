@@ -61,6 +61,8 @@ CMonkyBar::CMonkyBar(CObject::PRIORITY priority): CObjectX(priority)
 	m_nStateCounter = 0;		// ステート管理カウンター
 	m_fSize = 0.0f;				// サイズ
 	m_pShadow = NULL;			// 影
+	m_nDispIdx = -1;		// 表示管理
+	m_bDisp = false;		// 表示管理
 	m_nNumAll++;
 }
 
@@ -132,6 +134,8 @@ void CMonkyBar::Uninit(void)
 //=============================
 void CMonkyBar::Update(void)
 {
+	if (m_bDisp == false) return;
+	
 	// 過去の情報を保存
 	CField* pField = NULL;
 	CPlayer* pPlayer = NULL;
@@ -163,6 +167,8 @@ void CMonkyBar::Update(void)
 //=============================
 void CMonkyBar::Draw(void)
 {
+	if (m_bDisp == false) return;
+	
 	// Xオブジェクトの描画処理
 	CObjectX::Draw();
 }
@@ -173,6 +179,8 @@ void CMonkyBar::Draw(void)
 //=============================
 bool CMonkyBar::Collision(D3DXVECTOR3 pos)
 {
+	if (m_bDisp == false) return false;
+	
 	D3DXVECTOR3 posBar = CObjectX::GetPosition();
 	D3DXVECTOR3 vtxMin = CObjectX::GetVtxMin();
 	D3DXVECTOR3 vtxMax = CObjectX::GetVtxMax();
