@@ -52,6 +52,7 @@ CShadow::CShadow(CObject::PRIORITY priority) : CObject3D(priority)
 	m_fWidth = 0.0f;		// 大きさ[幅]
 	m_fDepth = 0.0f;		// 大きさ[奥行き]
 	m_nIdxTexture = -1;		// テクスチャインデックス
+	m_bDisp = false;		// 表示管理
 	m_nNumAll++;			// 総数の加算
 }
 
@@ -132,6 +133,7 @@ void CShadow::Update(void)
 //=============================
 void CShadow::Draw(void)
 {
+	if (m_bDisp == false) return;
 	// Object3Dの描画
 	CObject3D::Draw();
 }
@@ -141,6 +143,8 @@ void CShadow::Draw(void)
 //=============================
 void CShadow::SetPosition(D3DXVECTOR3 pos)
 {
+	if (m_bDisp == false) return;
+	
 	CField* pField = NULL;
 	bool bOnField = false;
 

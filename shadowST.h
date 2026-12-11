@@ -47,6 +47,8 @@ public:
 	void SetPosition(D3DXVECTOR3 pos) { CObjectX::SetPosition(pos); }
 	void SetScale(void) { CObjectX::SetScale(D3DXVECTOR3(m_fRadius, m_fHeight, m_fRadius)); }
 	void SetScale(D3DXVECTOR3 scale) { CObjectX::SetScale(scale); }
+	bool GetDisp(void) { return m_bDisp; }
+	void SetDisp(bool bDisp) { m_bDisp = bDisp; }
 	static void UninitPolygon(void);
 	static void DrawStencil(void);
 	static int GetNumAll(void) { return m_nNumAll; }
@@ -55,6 +57,7 @@ private:
 	TYPE m_type;		// í—Ş
 	float m_fRadius;	// ”¼Œa[Šg‘å—¦]
 	float m_fHeight;	// ‚‚³[Šg‘å—¦]
+	bool m_bDisp;		// •\¦ŠÇ—
 	static CPolygon2D* m_pShadow;	// ‰æ–Ê‘S‘Ì‚É“\‚éƒ|ƒŠƒSƒ“î•ñ
 	static int m_nNumAll;	// ‘”
 	static const char* m_apModelName[TYPE_MAX];	// ƒ‚ƒfƒ‹–¼

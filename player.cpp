@@ -278,6 +278,10 @@ void CPlayer::Update(void)
 	// ‰e‚ÌXV
 	if (m_pShadowST != NULL)
 	{
+		if (m_pShadowST->GetDisp() == false)
+		{
+			m_pShadowST->SetDisp(true);
+		}
 		m_pShadowST->SetPosition(SHADOW_POS);
 	}
 

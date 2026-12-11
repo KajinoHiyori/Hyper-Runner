@@ -238,11 +238,6 @@ CMonkyBar* CMonkyBarEvent::CollisionBar(int nKey, int nKeyOld)
 void CMonkyBarEvent::SetDispIdx(int nIdx)
 {
 	m_nDispIdx = nIdx;
-
-	for (int nCntBar = 0; nCntBar < m_nNumBar; nCntBar++)
-	{
-		m_apBar[nCntBar]->SetDispIdx(m_nDispIdx);
-	}
 }
 
 //=============================

@@ -59,7 +59,7 @@ public:
 	void SetDispIdx(int nIdx) { m_nDispIdx = nIdx; }
 	int GetDispIdx(void) { return m_nDispIdx; }
 	bool GetDisp(void) { return m_bDisp; }
-	void SetDisp(bool bDisp) { m_bDisp = bDisp; }
+	void SetDisp(bool bDisp);
 	static int GetNumAll(void) { return m_nNumAll; }
 	static void LoadInfo(void);
 	static void LoadSetting(const char* pFileName);

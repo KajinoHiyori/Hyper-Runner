@@ -43,6 +43,8 @@ public:
 	void Update(void);
 	void Draw(void);
 	void SetPosition(D3DXVECTOR3 pos);
+	bool GetDisp(void) { return m_bDisp; }
+	void SetDisp(bool bDisp) { m_bDisp = bDisp; }
 	static int GetNumAll(void) { return m_nNumAll; }
 
 private:
@@ -51,6 +53,7 @@ private:
 	float m_fWidth;			// 大きさ[幅]
 	float m_fDepth;			// 大きさ[奥行き]
 	int m_nIdxTexture;		// テクスチャインデックス
+	bool m_bDisp;			// 表示管理
 	static const char* m_apFilename[TYPE_MAX];	// 共有テクスチャ
 	static int m_nNumAll;	// 総数
 };

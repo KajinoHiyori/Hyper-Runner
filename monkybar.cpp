@@ -25,6 +25,7 @@
 //=============================
 // マクロ定義
 //=============================
+#define COLLISION	(20.0f)	// 雲梯との判定処理
 #define SIZE				(10.0f)	// モデルの基本サイズ
 #define FIELD_NORMAL		(D3DXVECTOR3(0.0f, 1.0f, 0.0f))	// フィールド情報
 #define NOT_JUMP			(1.35f)	// ジャンプの反転を停止
@@ -61,7 +62,6 @@ CMonkyBar::CMonkyBar(CObject::PRIORITY priority): CObjectX(priority)
 	m_nStateCounter = 0;		// ステート管理カウンター
 	m_fSize = 0.0f;				// サイズ
 	m_pShadow = NULL;			// 影
-	m_nDispIdx = -1;		// 表示管理
 	m_bDisp = false;		// 表示管理
 	m_nNumAll++;
 }
@@ -135,28 +135,6 @@ void CMonkyBar::Uninit(void)
 void CMonkyBar::Update(void)
 {
 	if (m_bDisp == false) return;
-	
-	// 過去の情報を保存
-	CField* pField = NULL;
-	CPlayer* pPlayer = NULL;
-	
-	switch (CManager::GetMode())
-	{
-	case CScene::MODE_TITLE:	// タイトル
-	
-		break;
-	
-
-	case CScene::MODE_GAME:	// ゲーム
-		// ゲーム処理
-		UpdateGame();
-		break;
-
-	case CScene::MODE_RESULT:	// リザルト
-		
-		break;
-	}
-
 	if (m_pShadow == NULL) return;
 	// 影の位置更新
 	m_pShadow->SetPosition(CObjectX::GetPosition());
@@ -173,7 +151,6 @@ void CMonkyBar::Draw(void)
 	CObjectX::Draw();
 }
 
-#define COLLISION	(20.0f)	// 雲梯との判定処理
 //=============================
 // プレイヤーとの判定処理
 //=============================
@@ -199,9 +176,11 @@ bool CMonkyBar::Collision(D3DXVECTOR3 pos)
 }
 
 //=============================
-// ゲーム処理
+// 表示管理処理
 //=============================
-void CMonkyBar::UpdateGame(void)
+void CMonkyBar::SetDisp(bool bDisp)
 {
-
+	m_bDisp = bDisp;
+	if (m_pShadow == NULL) return;
+	m_pShadow->SetDisp(m_bDisp);
 }

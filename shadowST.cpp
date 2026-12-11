@@ -43,6 +43,7 @@ CShadowST::CShadowST(CObject::PRIORITY priority): CObjectX(priority)
 {
 	m_fRadius = 0.0f;	// ”¼Œa[Šg‘å—¦]
 	m_fHeight = 0.0f;	// ‚‚³[Šg‘å—¦]
+	m_bDisp = false;		// •\Ž¦ŠÇ—
 	m_nNumAll++;
 }
 
@@ -129,6 +130,8 @@ void CShadowST::Update(void)
 //=============================
 void CShadowST::Draw(void)
 {
+	if (m_bDisp == false) return;
+
 	// ƒfƒoƒCƒX‚ÌŽæ“¾
 	LPDIRECT3DDEVICE9 pDevice = CManager::GetRenderer()->GetDevice();
 	

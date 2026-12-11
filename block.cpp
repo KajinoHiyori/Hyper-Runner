@@ -31,6 +31,8 @@
 #define EXPLOSION_DAMAGE	(360)	// 爆発によるダメージ
 #define NOT_JUMP			(0.1f)	// ジャンプ停止
 #define RADIUS				(20.0f)	// 余白
+#define BOUNDSIZE_XZ		(0.8f)	// バウンド時の拡縮
+#define BOUNDSIZE_Y			(1.3f)	// バウンド時の拡縮
 #define BLOCKINFO			("BLOCKINFO")		// BLOCKINFO
 #define END_BLOCKINFO		("END_BLOCKINFO")	// END_BLOCKINFO
 #define NUMBLOCK			("NUMBLOCK")		// NUMBLOCK
@@ -412,8 +414,6 @@ bool CBlock::SetCollision(D3DXVECTOR3* pPos, float fRadius)
 	return false;
 }
 
-#define BOUNDSIZE_XZ	(0.9f)	// バウンド時の拡縮
-#define BOUNDSIZE_Y		(1.3f)	// バウンド時の拡縮
 //=============================
 // ブロックのバウンド処理
 //=============================
@@ -421,6 +421,22 @@ void CBlock::SetBound(void)
 {
 	m_bScaing = true;
 	CObjectX::SetScale(D3DXVECTOR3(BOUNDSIZE_XZ, BOUNDSIZE_Y, BOUNDSIZE_XZ));
+}
+
+//=============================
+// 表示管理処理
+//=============================
+void CBlock::SetDisp(bool bDisp)
+{
+	m_bDisp = bDisp;
+	if (m_pShadow != NULL)
+	{
+		m_pShadow->SetDisp(m_bDisp);
+	}
+	if (m_pShadowST != NULL)
+	{
+		m_pShadowST->SetDisp(m_bDisp);
+	}
 }
 
 //=============================
