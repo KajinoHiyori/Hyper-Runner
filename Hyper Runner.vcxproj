@@ -182,10 +182,12 @@
     <ClCompile Include="motion.cpp" />
     <ClCompile Include="number2D.cpp" />
     <ClCompile Include="number3D.cpp" />
+    <ClCompile Include="numbereffect.cpp" />
     <ClCompile Include="object.cpp" />
     <ClCompile Include="object2D.cpp" />
     <ClCompile Include="object2DAnim.cpp" />
     <ClCompile Include="object3D.cpp" />
+    <ClCompile Include="object3DAnim.cpp" />
     <ClCompile Include="objectBillboard.cpp" />
     <ClCompile Include="objectBillboardAnim.cpp" />
     <ClCompile Include="objectField.cpp" />
@@ -250,10 +252,12 @@
     <ClInclude Include="motion.h" />
     <ClInclude Include="number2D.h" />
     <ClInclude Include="number3D.h" />
+    <ClInclude Include="numbereffect.h" />
     <ClInclude Include="object.h" />
     <ClInclude Include="object2D.h" />
     <ClInclude Include="object2DAnim.h" />
     <ClInclude Include="object3D.h" />
+    <ClInclude Include="object3DAnim.h" />
     <ClInclude Include="objectBillboard.h" />
     <ClInclude Include="objectBillboardAnim.h" />
     <ClInclude Include="objectField.h" />

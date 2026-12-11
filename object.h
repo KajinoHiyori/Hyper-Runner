@@ -46,6 +46,7 @@ public:
 		TYPE_TIMER,			// タイマー
 		TYPE_PAUSE,			// ポーズ
 		TYPE_SHADOW,		// 影
+		TYPE_NUMEFFECT,		// 数字エフェクト
 		TYPE_EFFECT,		// エフェクト
 		TYPE_PARTICLE,		// パーティクル
 		TYPE_MAX

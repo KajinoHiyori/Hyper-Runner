@@ -339,6 +339,12 @@
     <ClCompile Include="modelX.cpp">
       <Filter>object\no inheritance\cpp</Filter>
     </ClCompile>
+    <ClCompile Include="numbereffect.cpp">
+      <Filter>visual effect\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="object3DAnim.cpp">
+      <Filter>object\inheritance\cpp</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="color.h">
@@ -538,6 +544,12 @@
     </ClInclude>
     <ClInclude Include="modelX.h">
       <Filter>object\no inheritance\h</Filter>
+    </ClInclude>
+    <ClInclude Include="numbereffect.h">
+      <Filter>visual effect\h</Filter>
+    </ClInclude>
+    <ClInclude Include="object3DAnim.h">
+      <Filter>object\inheritance\h</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

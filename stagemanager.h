@@ -49,8 +49,12 @@ public:
 	PHASE GetPhase(void) { return m_phase; }
 	void DispSetter(void);
 	void DispManager(void);
+	D3DXVECTOR3 GetPosPhaseStart(void);
+	D3DXVECTOR3 GetPosPhaseEnd(void);
 
 private:
+	void UpdatePhase(void);
+	void UpdateNumEffect(void);
 	int Judgement(float fPosZ);
 	template <class T> void DispFlag(T* pObject);
 	PHASE m_phase;	// フェーズ

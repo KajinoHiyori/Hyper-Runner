@@ -19,7 +19,7 @@
 //=============================
 const char* CNumber2D::m_pFilenameType =
 {
-	"data\\TEXTURE\\number.png",
+	"data\\TEXTURE\\number000.png",
 };
 int CNumber2D::m_nNumAll = 0;
 

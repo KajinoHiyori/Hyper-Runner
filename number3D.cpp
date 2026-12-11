@@ -27,7 +27,7 @@
 //=============================
 // 静的メンバ変数宣言
 //=============================
-const char* CNumber3D::m_pFilename = "data\\TEXTURE\\number.png";
+const char* CNumber3D::m_pFilename = "data\\TEXTURE\\number000.png";
 
 //=============================
 // コンストラクタ

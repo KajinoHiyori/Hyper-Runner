@@ -33,6 +33,11 @@
 #define WARNING_Y		(1.0f)		// 注意表示UIの高度
 #define HEIGHT_DEFAULT	(10.0f)		// ブロックの高さ
 #define FIELD_SPACE		(100.0f * 4.0f)	// フィールド同士の間隔
+#define CHANGE_SCALE	(0.5f)	// 収縮速度
+#define STAGESET		("STAGESET")		// STAGESET
+#define END_STAGESET	("END_STAGESET")	// END_STAGESET
+#define LINE			("LINE")			// LINE
+#define DEPTH			("DEPTH")			// DEPTH
 
 //=============================
 // 静的メンバ変数宣言
@@ -330,10 +335,6 @@ void CField::SetState(STATE state)
 	m_nStateCounter = 0;
 }
 
-#define STAGESET		("STAGESET")		// STAGESET
-#define END_STAGESET	("END_STAGESET")	// END_STAGESET
-#define LINE			("LINE")			// LINE
-#define DEPTH			("DEPTH")			// DEPTH
 //=============================
 // ステージ配置処理
 //=============================
@@ -482,7 +483,6 @@ void CField::UpdateBreaking(void)
 	}
 }
 
-#define CHANGE_SCALE	(0.5f)	// 収縮速度
 //=============================
 // 収縮処理
 //=============================

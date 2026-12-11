@@ -141,9 +141,7 @@ void CShutter::Update(void)
 //=============================
 void CShutter::Draw(void)
 {
-
 	return;
-
 	if (m_bDisp == false) return;	// 非表示中は処理を無視
 	
 	// モデルの描画処理
@@ -164,7 +162,6 @@ void CShutter::UpdateState(CPlayer* pPlayer)
 	if (m_state == STATE_CLOSED && m_pos.z - fPosZ <= UP_START)
 	{
 		m_state = STATE_UP;
-		//static_cast<CGame*>(CManager::GetScene())->GetStageManager()->AddPhase();	// フェーズを変える
 	}
 }
 

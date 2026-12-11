@@ -25,7 +25,7 @@
 //=============================
 // マクロ定義
 //=============================
-#define COLLISION	(20.0f)	// 雲梯との判定処理
+#define COLLISION			(20.0f)	// 雲梯との判定処理
 #define SIZE				(10.0f)	// モデルの基本サイズ
 #define FIELD_NORMAL		(D3DXVECTOR3(0.0f, 1.0f, 0.0f))	// フィールド情報
 #define NOT_JUMP			(1.35f)	// ジャンプの反転を停止
@@ -109,7 +109,7 @@ HRESULT CMonkyBar::Init(D3DXVECTOR3 pos)
 	
 	// シャドウの生成
 	if (m_pShadow != NULL) return E_FAIL;
-	m_pShadow = CShadow::Create(CShadow::TYPE_SQUARE, pos, INIT_D3DVEC3, FIELD_WIDTH, CObjectX::GetVtxMax().z * 2.0f);
+	m_pShadow = CShadow::Create(CShadow::TYPE_SQUARE, pos, INIT_D3DVEC3, CObjectX::GetVtxMax().x, CObjectX::GetVtxMax().z * 2.0f);
 
 	return S_OK;
 }

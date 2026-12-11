@@ -16,6 +16,7 @@
 #include "camera.h"
 #include "player.h"
 #include "debugproc.h"
+#include "numbereffect.h"
 // 表示をフェーズごとに管理=============================
 #include "field.h"
 #include "block.h"
@@ -29,6 +30,13 @@
 #define NUM_PHASE	(10)	// フェーズ総数
 #define PHASE_SPACE	(5000.0f)	// フェーズ間の間隔
 #define PHASE_POS(z)	(D3DXVECTOR3(0.0f, -40.0f, -5000.0f + (z) * PHASE_SPACE))	// フェーズ切り替えライン
+#define MAX_NUMEFFECT	(10)	// 1フレームに生成されるエフェクト数
+#define POSX_NUMEFFECT	((float)(rand() % (int)(1000.0f * 2.0f)) - 1000.0f)	// 数字エフェクトX座標
+#define POSY_NUMEFFECT	(-30.0f)	// 数字エフェクトY座標
+#define POSZ_NUMEFFECT	((float)(rand() % (int)(PHASE_SPACE * 2.0f) + GetPosPhaseStart().z))	// 数字エフェクト生成位置Z
+#define POS_NUMEFFECT	(D3DXVECTOR3(POSX_NUMEFFECT, POSY_NUMEFFECT, POSZ_NUMEFFECT))	// 数字エフェクト生成位置
+#define ROT_NUMEFFECT	(D3DXVECTOR3(0.0f, RAND_ROT, 0.0f))	// 数字エフェクト生成位置
+#define SIZE_NUMEFFECT	((float)(rand() % 30) + 10.0f)	// 数字エフェクトサイズ
 
 //=============================
 // コンストラクタ
@@ -98,13 +106,12 @@ void CStageManager::Uninit(void)
 void CStageManager::Update(void)
 {
 	if (CManager::GetMode() != CScene::MODE_GAME) return;
-	CPlayer* pPlayer = static_cast<CGame*>(CManager::GetScene())->GetPlayer();
-	if (pPlayer == NULL) return;
-	float fPosZ = pPlayer->GetPosition().z;
-	if (fPosZ >= PHASE_POS((int)m_phase).z)
-	{
-		m_phase = (PHASE)(m_phase + 1);
-	}
+
+	// フェーズ更新処理
+	UpdatePhase();
+
+	// 数字エフェクト生成
+	UpdateNumEffect();
 
 	CManager::GetDebugProc()->Print("m_phase = %d\n", m_phase);
 }
@@ -231,6 +238,47 @@ void CStageManager::DispManager(void)
 			pObject = pObjectNext;	// NULL判定を行う
 
 		}
+	}
+}
+
+//=============================
+// 現在のフェーズ開始座標を取得
+//=============================
+D3DXVECTOR3 CStageManager::GetPosPhaseStart(void)
+{
+	return PHASE_POS(m_phase-1);
+}
+
+//=============================
+// 描画終了座標を取得
+//=============================
+D3DXVECTOR3 CStageManager::GetPosPhaseEnd(void)
+{
+	return PHASE_POS(m_phase + 1);
+}
+
+//=============================
+// フェーズ更新処理
+//=============================
+void CStageManager::UpdatePhase(void)
+{
+	CPlayer* pPlayer = static_cast<CGame*>(CManager::GetScene())->GetPlayer();
+	if (pPlayer == NULL) return;
+	float fPosZ = pPlayer->GetPosition().z;
+	if (fPosZ >= PHASE_POS((int)m_phase).z)
+	{
+		m_phase = (PHASE)(m_phase + 1);
+	}
+}
+
+//=============================
+// 数字エフェクトを生成
+//=============================
+void CStageManager::UpdateNumEffect(void)
+{
+	for (int nCnt = 0; nCnt < MAX_NUMEFFECT; nCnt++)
+	{
+		CNumberEffect::Create(POS_NUMEFFECT, ROT_NUMEFFECT, INIT_D3DVEC3, COLOR_WHITE, SIZE_NUMEFFECT);
 	}
 }
 

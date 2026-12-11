@@ -28,7 +28,7 @@
 //=============================
 const char* CDeadZone::m_apFilenameType[CDeadZone::TYPE_MAX] =
 {
-	"data\\TEXTURE\\deadzone\\field000.jpg",	// テクスチャ000
+	"data\\TEXTURE\\field\\field_10.jpg",	// テクスチャ000
 	"data\\TEXTURE\\deadzone\\field008.jpg",	// テクスチャ001
 };
 int CDeadZone::m_nNumAll = 0;
@@ -83,6 +83,8 @@ HRESULT CDeadZone::Init(D3DXVECTOR3 pos)
 	CTexture* pTexture = CManager::GetTexture();
 
 	CObjectField::Init(pos, INIT_D3DVEC3, COLOR_BLACK, DEADZONE_WIDTH, DEADZONE_DEPTH);
+	CObjectField::SetTextureIdx(pTexture->Register(m_apFilenameType[0]));
+	CObjectField::SetTextureIdx(pTexture->Register(m_apFilenameType[0]));
 
 	// オブジェクトにタイプを指定
 	CObjectField::SetType(TYPE_DEADZONE);

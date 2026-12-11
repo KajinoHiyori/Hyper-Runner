@@ -211,9 +211,9 @@ void CObjectField::Draw(void)
 
 		for (int nCntTexture = 1; nCntTexture < m_nNumLayer; nCntTexture++)
 		{ // マルチテクスチャの設定を無効化
-			pDevice->SetTextureStageState(1, D3DTSS_COLOROP, D3DTOP_DISABLE);
-			pDevice->SetTextureStageState(1, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
-			pDevice->SetTexture(1, NULL);
+			pDevice->SetTextureStageState(nCntTexture, D3DTSS_COLOROP, D3DTOP_DISABLE);
+			pDevice->SetTextureStageState(nCntTexture, D3DTSS_ALPHAOP, D3DTOP_DISABLE);
+			pDevice->SetTexture(nCntTexture, NULL);
 		}
 	}
 }
