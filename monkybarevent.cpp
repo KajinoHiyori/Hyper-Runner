@@ -13,10 +13,15 @@
 #include "manager.h"
 #include "debugproc.h"
 #include "loadscripts.h"
+#include "camera.h"
 
 //=============================
 // ƒ}ƒNƒ’è‹`
 //=============================
+#define BAR_RADIUS			(50.0f)			// ‰_’ò‚Ì”¼Œa
+#define BAR_LENGTH			(100.0f)		// ‰_’ò‚Ì•
+#define BAR_DEPTH			(74.18f)	// ‰_’ò“¯m‚ÌŠÔŠu
+#define BAR_POS(nCntBar)	(D3DXVECTOR3(m_pos.x, m_pos.y, m_pos.z + nCntBar * BAR_DEPTH))	// ‰_’ò‚Ì¶¬ˆÊ’u
 #define MONKYBARSET		("MONKYBARSET")		// MONKYBARSET
 #define END_MONKYBARSET	("END_MONKYBARSET")	// END_MONKYBARSET
 #define NUM				("NUM")				// NUM
@@ -72,10 +77,6 @@ CMonkyBarEvent* CMonkyBarEvent::Create(D3DXVECTOR3 pos, int nNum)
 	return NULL;
 }
 
-#define BAR_RADIUS			(50.0f)			// ‰_’ò‚Ì”¼Œa
-#define BAR_LENGTH			(100.0f)		// ‰_’ò‚Ì•
-#define BAR_DEPTH			(74.18f)	// ‰_’ò“¯m‚ÌŠÔŠu
-#define BAR_POS(nCntBar)	(D3DXVECTOR3(m_pos.x, m_pos.y, m_pos.z + nCntBar * BAR_DEPTH))	// ‰_’ò‚Ì¶¬ˆÊ’u
 //=============================
 // ‰Šú‰»ˆ—
 //=============================
@@ -115,6 +116,16 @@ void CMonkyBarEvent::Uninit(void)
 void CMonkyBarEvent::Update(void)
 {
 	if (m_bDisp == false) return;
+	if (CManager::GetCamera()->GetPosV().z >= m_apBar[m_nNumBar - 1]->GetPosition().z)
+	{ // ©g‚ğ”jŠü
+		Release();
+
+		for (int nCntBar = 0; nCntBar < m_nNumBar; nCntBar++)
+		{
+			if (m_apBar[nCntBar] == NULL) continue;
+			m_apBar[nCntBar]->Release();
+		}
+	}
 }
 
 //=============================

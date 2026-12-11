@@ -22,6 +22,7 @@
 #define DEADZONE_WIDTH	(1000.0f)		// デッドゾーンのサイズ
 #define DEADZONE_DEPTH	(10000.0f)		// デッドゾーンのサイズ
 #define SCROLL(x)	(0.0005f * x + -0.0001f)	// スクロール速度
+#define SCROLL	(-0.01f)	// スクロール速度
 
 //=============================
 // 静的メンバ変数宣言
@@ -82,10 +83,12 @@ HRESULT CDeadZone::Init(D3DXVECTOR3 pos)
 	// テクスチャの取得
 	CTexture* pTexture = CManager::GetTexture();
 
-	CObjectField::Init(pos, INIT_D3DVEC3, COLOR_BLACK, DEADZONE_WIDTH, DEADZONE_DEPTH);
-	CObjectField::SetTextureIdx(pTexture->Register(m_apFilenameType[0]));
-	CObjectField::SetTextureIdx(pTexture->Register(m_apFilenameType[1]));
-	CObjectField::SetScroll(1, 0.001f);
+	CObjectField::Init(pos, INIT_D3DVEC3, COLOR_WHITE, DEADZONE_WIDTH, DEADZONE_DEPTH);
+	for (int nCnt = 0; nCnt < TYPE_MAX; nCnt++)
+	{
+		CObjectField::SetTextureIdx(pTexture->Register(m_apFilenameType[nCnt]));
+	}
+	CObjectField::SetScroll(TYPE_001, SCROLL);
 
 	// オブジェクトにタイプを指定
 	CObjectField::SetType(TYPE_DEADZONE);

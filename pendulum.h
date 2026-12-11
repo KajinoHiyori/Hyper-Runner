@@ -17,6 +17,7 @@
 // マクロ定義
 //=============================
 #define NUM_LAMPVTX	(4)	// ランプの面頂点数
+#define LENGTH_PENDULUM	(150.0f)	// 振り子の長さ
 
 //=============================
 // 前方宣言
@@ -61,6 +62,10 @@ public:
 	D3DXVECTOR3 GetRotation(void) { return m_rot; }
 	bool Collision(D3DXVECTOR3* pPos, D3DXVECTOR3* pRot, D3DXVECTOR3 posOld, CPlayer* pPlayer);
 	STATE GetState(void) { return m_state; }
+	void SetDispIdx(int nIdx) { m_nDispIdx = nIdx; }
+	int GetDispIdx(void) { return m_nDispIdx; }
+	bool GetDisp(void) { return m_bDisp; }
+	void SetDisp(bool bDisp) { m_bDisp = bDisp; }
 
 private:
 	float GetHeight(D3DXVECTOR3 pos);
@@ -76,6 +81,8 @@ private:
 	STATE m_state;	// 状態
 	float m_fAngle;	// 角度
 	int m_nNumModel;		// モデル総数
+	int m_nDispIdx;		// 表示管理
+	bool m_bDisp;		// 表示管理
 	static const char* m_apFilePath[MODEL_MAX];	// モデル名
 };
 

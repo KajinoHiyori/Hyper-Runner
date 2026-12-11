@@ -24,7 +24,7 @@ class CMeshField;	// メッシュフィールドクラス
 class CNumberEffect : public CObject3DAnim
 {
 public:
-	CNumberEffect(CObject::PRIORITY priority = CObject::PRIORITY_SMOKE);
+	CNumberEffect(CObject::PRIORITY priority = CObject::PRIOTITY_ADDALPHA);
 	~CNumberEffect();
 	static CNumberEffect* Create(D3DXVECTOR3 pos, D3DXVECTOR3 rot, D3DXVECTOR3 move, D3DXCOLOR col, float fSize);
 	HRESULT Init(void) { return E_FAIL; }

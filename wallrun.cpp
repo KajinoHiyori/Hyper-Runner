@@ -157,8 +157,11 @@ void CWallRun::Uninit(void)
 void CWallRun::Update(void)
 {
 	if (m_bDisp == false) return;	// ”ñ•\Ž¦‚Ìê‡XV‚È‚µ
-	D3DXVECTOR3 pos = CObjectX::GetPosition();
-	CManager::GetDebugProc()->Print("wallrunPos %f, %f, %f\n", pos.x, pos.y, pos.z);
+	
+	if (CManager::GetCamera()->GetPosV().z >= CObjectX::GetPosition().z + CObjectX::GetVtxMax().z)
+	{
+		Release();
+	}
 }
 
 //=============================

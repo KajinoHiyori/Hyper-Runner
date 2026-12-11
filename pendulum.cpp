@@ -20,6 +20,7 @@
 #include "effect.h"
 #include "input.h"
 #include "player.h"
+#include "camera.h"
 
 //=============================
 // マクロ定義
@@ -57,6 +58,8 @@ CPendulum::CPendulum(CObject::PRIORITY priority) : CObject(priority)
 	}
 	m_state = STATE_NONE;
 	m_fAngle = 0.0f;	// 角度
+	m_nDispIdx = -1;		// 表示管理
+	m_bDisp = false;		// 表示管理
 }
 
 //=============================
@@ -150,6 +153,7 @@ void CPendulum::Uninit(void)
 //=============================
 void CPendulum::Update(void)
 {
+	if (m_bDisp == false) return;
 	m_rotOld = m_rot;
 
 	if (m_state == STATE_NONE) return;	// 待機中は早期リターン
@@ -161,6 +165,11 @@ void CPendulum::Update(void)
 		m_state = STATE_FRONT;
 	}
 	
+	if (CManager::GetCamera()->GetPosV().z >= m_pos.z + LENGTH_PENDULUM)
+	{ // 自身を破棄
+		Release();
+	}
+
 	CManager::GetDebugProc()->Print("CPendulum m_fAngle %f\n", m_fAngle);
 	CManager::GetDebugProc()->Print("CPendulum m_rot.x %f\n", m_rot.x);
 }
@@ -170,6 +179,7 @@ void CPendulum::Update(void)
 //=============================
 void CPendulum::Draw(void)
 {
+	if (m_bDisp == false) return;
 	// デバイスの取得
 	CRenderer* pRenderer = CManager::GetRenderer();
 	LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
@@ -232,6 +242,8 @@ void CPendulum::Draw(void)
 //=============================
 bool CPendulum::Collision(D3DXVECTOR3* pPos, D3DXVECTOR3* pRot, D3DXVECTOR3 posOld, CPlayer* pPlayer)
 {
+	if (m_bDisp == false) return false;
+
 	CManager::GetDebugProc()->Print("CPendulum state %d\n", m_state);
 
 	D3DXVECTOR3 pos = *pPos;

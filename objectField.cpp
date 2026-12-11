@@ -95,9 +95,9 @@ HRESULT CObjectField::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, D3DXCOLOR col, floa
 	for (int nCntLayer = 0; nCntLayer < NUM_LAYER; nCntLayer++)
 	{
 		m_aTecU[nCntLayer][0] = D3DXVECTOR2(0.0f, 0.0f);
-		m_aTecU[nCntLayer][1] = D3DXVECTOR2(1.0f, 0.0f);
-		m_aTecU[nCntLayer][2] = D3DXVECTOR2(0.0f, 1.0f);
-		m_aTecU[nCntLayer][3] = D3DXVECTOR2(1.0f, 1.0f);
+		m_aTecU[nCntLayer][1] = D3DXVECTOR2(5.0f, 0.0f);
+		m_aTecU[nCntLayer][2] = D3DXVECTOR2(0.0f, 50.0f);
+		m_aTecU[nCntLayer][3] = D3DXVECTOR2(5.0f, 50.0f);
 	}
 
 	// 頂点バッファの生成
@@ -330,7 +330,7 @@ void CObjectField::UpdateTexture(void)
 	{
 		for (int nCntVtx = 0; nCntVtx < NUM_VTXWALL; nCntVtx++)
 		{
-			m_aTecU[nCntLayer][nCntVtx].x += m_aScroll[nCntLayer];
+			m_aTecU[nCntLayer][nCntVtx].y += m_aScroll[nCntLayer];
 		}
 	}
 

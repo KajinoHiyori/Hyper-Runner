@@ -23,18 +23,18 @@
 #include "factory.h"
 #include "wallrun.h"
 #include "monkybarevent.h"
+#include "pendulum.h"
 
 //=============================
 // マクロ定義
 //=============================
-#define NUM_PHASE	(10)	// フェーズ総数
-#define PHASE_SPACE	(5000.0f)	// フェーズ間の間隔
+#define NUM_PHASE		(10)	// フェーズ総数
+#define PHASE_SPACE		(5000.0f)	// フェーズ間の間隔
 #define PHASE_POS(z)	(D3DXVECTOR3(0.0f, -40.0f, -5000.0f + (z) * PHASE_SPACE))	// フェーズ切り替えライン
 #define MAX_NUMEFFECT	(10)	// 1フレームに生成されるエフェクト数
 #define POSX_NUMEFFECT	((float)(rand() % (int)(1000.0f * 2.0f)) - 1000.0f)	// 数字エフェクトX座標
-#define POSY_NUMEFFECT	(-30.0f)	// 数字エフェクトY座標
-#define POSZ_NUMEFFECT	((float)(rand() % (int)(PHASE_SPACE * 2.0f) + GetPosPhaseStart().z))	// 数字エフェクト生成位置Z
-#define POS_NUMEFFECT	(D3DXVECTOR3(POSX_NUMEFFECT, POSY_NUMEFFECT, POSZ_NUMEFFECT))	// 数字エフェクト生成位置
+#define POSY_NUMEFFECT	(-39.0f)	// 数字エフェクトY座標
+#define POSZ_NUMEFFECT	(1200)	// 数字エフェクト生成位置Z
 #define ROT_NUMEFFECT	(D3DXVECTOR3(0.0f, RAND_ROT, 0.0f))	// 数字エフェクト生成位置
 #define SIZE_NUMEFFECT	((float)(rand() % 30) + 10.0f)	// 数字エフェクトサイズ
 
@@ -135,6 +135,7 @@ void CStageManager::DispSetter(void)
 	CShutter* pShutter = NULL;
 	CWallRun* pWallRun = NULL;
 	CMonkyBarEvent* pMonkybarEvent = NULL;
+	CPendulum* pPendulum = NULL;
 
 	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
 	{
@@ -174,6 +175,11 @@ void CStageManager::DispSetter(void)
 			case CObject::TYPE_MONKYBAREVENT:	// 雲梯管理
 				pMonkybarEvent = static_cast<CMonkyBarEvent*>(pObject);
 				pMonkybarEvent->SetDispIdx(Judgement(pMonkybarEvent->GetFront()));
+				break;
+
+			case CObject::TYPE_PENDULUM:	// 振り子
+				pPendulum = static_cast<CPendulum*>(pObject);
+				pPendulum->SetDispIdx(Judgement(pPendulum->GetPosition().z - LENGTH_PENDULUM));
 				break;
 
 			default:
@@ -232,6 +238,11 @@ void CStageManager::DispManager(void)
 				DispFlag(static_cast<CMonkyBarEvent*>(pObject));
 				break;
 
+			case CObject::TYPE_PENDULUM:	// 振り子
+				// 表示管理
+				DispFlag(static_cast<CPendulum*>(pObject));
+				break;
+
 			default:
 				break;
 			}
@@ -276,9 +287,15 @@ void CStageManager::UpdatePhase(void)
 //=============================
 void CStageManager::UpdateNumEffect(void)
 {
+	D3DXVECTOR3 cameraPos = CManager::GetCamera()->GetPosV();
+
 	for (int nCnt = 0; nCnt < MAX_NUMEFFECT; nCnt++)
 	{
-		CNumberEffect::Create(POS_NUMEFFECT, ROT_NUMEFFECT, INIT_D3DVEC3, COLOR_WHITE, SIZE_NUMEFFECT);
+		D3DXVECTOR3 pos = INIT_D3DVEC3;
+		pos.x = POSX_NUMEFFECT;
+		pos.y = POSY_NUMEFFECT;
+		pos.z = (rand() % POSZ_NUMEFFECT) + cameraPos.z;
+		CNumberEffect::Create(pos, ROT_NUMEFFECT, INIT_D3DVEC3, COLOR_WHITE, SIZE_NUMEFFECT);
 	}
 }
 
