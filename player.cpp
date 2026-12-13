@@ -64,7 +64,7 @@
 #define MOVE_WALLRUN		(10.0f)	// 走る壁に移動
 #define GRAVITY_WALLRUN		(0.0f)	// 壁走り時の重量変更値
 #define LAND_POSXCHANGE		(0.5f)	// 接地時のX方向管理
-
+#define WALL_RADIUS			(30.0f)	// 壁走り時の判定
 #define ENABLE_CHANGEFRAME	// フレーム切り替え
 //#undef	ENABLE_CHANGEFRAME	// ENABLE_CHANGEFRAMEの無効化
 #define ENABLE_KNOCKBACK	// 跳ね返り
@@ -1283,7 +1283,7 @@ void CPlayer::CollisionSideWallRun(void)
 			}
 
 			// 側面との判定
-			if (pWallRun->CollisionSide(&pos, m_posOld, &move, RADIUS, m_moveState) == true)
+			if (pWallRun->CollisionSide(&pos, m_posOld, &move, WALL_RADIUS, m_moveState) == true)
 			{ // 接触
 				m_bStick = true;
 				m_pos.x = pos.x;
@@ -1292,6 +1292,11 @@ void CPlayer::CollisionSideWallRun(void)
 				m_pos += m_move;
 				m_move.x += (0.0f - m_move.x) * CORRECTION_MOVE;
 				m_move.y += (0.0f - m_move.y) * CORRECTION_MOVE;
+				if (m_apMotion[DIV_MOTION_UNDER]->GetBlendType() != MOTIONUNDER_WALLRUN_RIGHT && m_moveState == MOVESTATE_WALLRUN_RIGHT)
+				{ // モーション設定
+					m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_WALLRUN_RIGHT, true, BLEND_FRAME);
+					m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_WALLRUN_RIGHT, true, BLEND_FRAME);
+				}
 				return;
 			}
 			else
@@ -1312,6 +1317,8 @@ void CPlayer::CollisionSideWallRun(void)
 			else if (m_moveStateOld == MOVESTATE_WALLRUN_RIGHT)
 			{
 				m_move.x = -MOVE_WALLRUN;
+				m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_JUMP, true, BLEND_FRAME);
+				m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, BLEND_FRAME);
 			}
 			m_bStick = false;
 			m_bJump = true;
