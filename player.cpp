@@ -321,6 +321,10 @@ void CPlayer::Update(void)
 	pDebugProc->Print("Playerジャンプ状態 : %d\n", m_bJump);
 	pDebugProc->Print("Player移動状態 %d\n", m_moveState);
 	pDebugProc->Print("Playerダメージ状態 %d\n", m_damageState);
+	pDebugProc->Print("Playerモーション[上] %d\n", m_apMotion[DIV_MOTION_UPPER]->GetType());
+	pDebugProc->Print("Playerブレンドモーション[上] %d\n", m_apMotion[DIV_MOTION_UPPER]->GetBlendType());
+	pDebugProc->Print("Playerモーション[下] %d\n", m_apMotion[DIV_MOTION_UNDER]->GetType());
+	pDebugProc->Print("Playerブレンドモーション[下] %d\n", m_apMotion[DIV_MOTION_UNDER]->GetBlendType());
 }
 
 //=============================
@@ -1160,8 +1164,6 @@ bool CPlayer::MoveWallRun(bool* pSide)
 	// 入力情報取得
 	CInputKeyboard* pKeyboard = CManager::GetInputKeyboard();
 	CInputJoypad* pJoypad = CManager::GetInputJoypad();
-	D3DXVECTOR3 pos = m_pos;
-	D3DXVECTOR3 move = m_move;
 
 	if ((pKeyboard->GetDouble(DIK_D) == true || pKeyboard->GetDouble(DIK_RIGHTARROW) == true || pJoypad->GetDouble(CInputJoypad::JOYKEY_RIGHT) == true))
 	{ // 右側に壁走り入力に成功
@@ -1297,6 +1299,11 @@ void CPlayer::CollisionSideWallRun(void)
 					m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_WALLRUN_RIGHT, true, BLEND_FRAME);
 					m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_WALLRUN_RIGHT, true, BLEND_FRAME);
 				}
+				if (m_apMotion[DIV_MOTION_UNDER]->GetBlendType() != MOTIONUNDER_WALLRUN_LEFT && m_moveState == MOVESTATE_WALLRUN_LEFT)
+				{ // モーション設定
+					m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_WALLRUN_LEFT, true, BLEND_FRAME);
+					m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_WALLRUN_LEFT, true, BLEND_FRAME);
+				}
 				return;
 			}
 			else
@@ -1317,9 +1324,10 @@ void CPlayer::CollisionSideWallRun(void)
 			else if (m_moveStateOld == MOVESTATE_WALLRUN_RIGHT)
 			{
 				m_move.x = -MOVE_WALLRUN;
-				m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_JUMP, true, BLEND_FRAME);
-				m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, BLEND_FRAME);
 			}
+			// モーション更新
+			m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_JUMP, true, BLEND_FRAME);
+			m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, BLEND_FRAME);
 			m_bStick = false;
 			m_bJump = true;
 		}
@@ -1335,6 +1343,10 @@ void CPlayer::CollisionSideWallRun(void)
 //=============================
 void CPlayer::ChangeWallRun(bool bSide)
 {
+	// 壁面と同じ方向に移動する場合は早期リターン
+	if ((m_moveState == MOVESTATE_WALLRUN_LEFT && bSide == true)
+		|| (m_moveState == MOVESTATE_WALLRUN_RIGHT && bSide == false)) return;
+
 	bool bLoop = false;
 	D3DXVECTOR3 pos = m_pos;
 	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
@@ -1370,6 +1382,9 @@ void CPlayer::ChangeWallRun(bool bSide)
 					m_bStick = false;
 					m_moveState = MOVESTATE_WALLRUN_RIGHT;
 				}
+				// モーション更新
+				m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, BLEND_FRAME);
+				m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_JUMP, true, BLEND_FRAME);
 				bLoop = true;
 				break;
 			}
