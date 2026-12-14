@@ -109,7 +109,7 @@ HRESULT CMonkyBar::Init(D3DXVECTOR3 pos)
 	
 	// ÉVÉÉÉhÉEÇÃê∂ê¨
 	if (m_pShadow != NULL) return E_FAIL;
-	m_pShadow = CShadow::Create(CShadow::TYPE_SQUARE, pos, INIT_D3DVEC3, CObjectX::GetVtxMax().x, CObjectX::GetVtxMax().z * 2.0f);
+	m_pShadow = CShadow::Create(CShadow::TYPE_SQUARE, pos, INIT_D3DVEC3, FIELD_WIDTH, CObjectX::GetVtxMax().z * 2.0f);
 
 	return S_OK;
 }

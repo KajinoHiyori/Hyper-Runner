@@ -130,7 +130,16 @@ HRESULT CBlock::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, int type, bool bGravity)
 		m_pShadowST->SetScale(SHADOWST_SCALE);
 		return S_OK;
 	}
-	m_pShadow = CShadow::Create(CShadow::TYPE_SQUARE, pos, INIT_D3DVEC3, m_fWidth * 0.5f, m_fDepth * 0.5f);
+	float fShadowWidth = 0.0f;
+	if (m_fWidth >= FIELD_WIDTH)
+	{
+		fShadowWidth = FIELD_WIDTH;
+	}
+	else
+	{
+		fShadowWidth = m_fWidth;
+	}
+	m_pShadow = CShadow::Create(CShadow::TYPE_SQUARE, pos, INIT_D3DVEC3, fShadowWidth, m_fDepth * 0.5f);
 	return S_OK;
 }
 
@@ -613,6 +622,7 @@ void CBlock::UpdateGame(void)
 //=============================
 void CBlock::UpdateFall(CPlayer* pPlayer)
 {
+	if (pPlayer == NULL || m_bGravity == true) return;
 	float fLength = CObjectX::GetPosition().z - pPlayer->GetPosition().z;
 	if (fLength <= FALL_START)
 	{

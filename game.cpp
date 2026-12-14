@@ -62,6 +62,7 @@ CStageManager* CGame::m_pStageManager = NULL;	// ステージ管理へのポインタ
 #define ITEM_SETTINGPATH		("data\\SCRIPTS\\item_game.txt")		// ゲーム内でのアイテム設置情報
 #define MESHSKIN_PATH			("data\\SCRIPTS\\meshskin_flat.txt")	// メッシュスキンの設置情報
 #define STAGE_PATH				("data\\SCRIPTS\\field_game.txt")		// ステージ情報
+#define PENDULUM_PATH			("data\\SCRIPTS\\pendulum_game.txt")	// 振り子情報
 
 //=============================
 // コンストラクタ
@@ -119,7 +120,7 @@ HRESULT CGame::Init(void)
 	CMonkyBarEvent::LoadSetting(MONKYBAR_SETTINGPATH);
 
 	// 振り子を生成
-	CPendulum::Create(D3DXVECTOR3(PLAYER_START.x, 1200.0f, 500.0f));
+	CPendulum::LoadSetting(PENDULUM_PATH);
 
 	// 工場を生成
 	CFactory::Setter(FACTORY_START, SET_FACTORY);

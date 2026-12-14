@@ -30,6 +30,8 @@
 #define SWING_ANDLE	(0.5f)	// 振り子の振れ幅
 #define SWING_ADD	(0.025f)	// 振り子の加算値
 #define SWING_ROT	(0.5f)	// 振り子の開始位置
+#define PENDULUMSET		("PENDULUMSET")	// PENDULUMSET
+#define END_PENDULUMSET	("END_PENDULUMSET")	// END_PENDULUMSET
 
 //=============================
 // 静的メンバ変数宣言
@@ -461,4 +463,75 @@ D3DXVECTOR3 CPendulum::GetModelPos(MODEL model, D3DXVECTOR3 offset)
 	}
 
 	return INIT_D3DVEC3;
+}
+
+//=============================
+// 振り子配置情報読み取り
+//=============================
+HRESULT CPendulum::LoadSetting(const char* pFileName)
+{
+	// スクリプト読み込み処理インスタンス生成
+	CLoadScripts* pLoadScripts = NULL;
+	pLoadScripts = new CLoadScripts;
+
+	bool bLoadEnd = false;		// 読み込み終了フラグ
+	char aString[MAX_STRING];		// ローカルで文字列を格納
+	char aStringCopy[MAX_STRING];	// ローカルで文字列を格納[コピー]
+	char aFileName[MAX_STRING];	// ローカルで文字列を格納[コピー]
+	memset(&aFileName[0], 0, sizeof aFileName);
+	D3DXVECTOR3 pos;	// 位置
+	D3DXVECTOR3 rot;	// 向き
+	int nType = 0;	// 種類
+	bool bGravity = true;	// 重力
+
+	// ファイルを開く
+	FILE* pFile = fopen(pFileName, "r");
+
+	if (pFile == NULL)
+	{ // 読み込みに失敗
+		return E_FAIL;
+	}
+
+	do
+	{ // 文字列のクリア
+		memset(&aString[0], 0, sizeof aString);
+		memset(&aStringCopy[0], 0, sizeof aStringCopy);
+
+		// 読み込んだ行の文字列判定
+		fgets(&aString[0], MAX_STRING, pFile);	// 1行読み込む
+		pLoadScripts->Judgment(&aString[0], &aStringCopy[0]);	// 有効文字抜き取り
+
+		if (strstr(&aStringCopy[0], PENDULUMSET) != NULL)
+		{ // PENDULUMSETを読み込んだ
+			while (1)
+			{
+				// 文字列のクリア
+				memset(&aString[0], 0, sizeof aString);
+				memset(&aStringCopy[0], 0, sizeof aStringCopy);
+
+				// 読み込んだ行の文字列判定
+				fgets(&aString[0], MAX_STRING, pFile);	// 1行読み込む
+				pLoadScripts->Judgment(&aString[0], &aStringCopy[0]);	// 有効文字抜き取り
+
+				if (strstr(&aStringCopy[0], POS) != NULL)
+				{ // POSを読み込んだ
+					pos = pLoadScripts->LoadVector3(&aStringCopy[0]);
+					CPendulum::Create(pos);
+				}
+				if (strstr(&aStringCopy[0], END_PENDULUMSET) != NULL)
+				{ // END_PENDULUMSETを読み込んだ
+					bLoadEnd = true;
+					break;
+				}
+			}
+		}
+	} while (bLoadEnd == false);
+
+	// ファイルを閉じる
+	fclose(pFile);
+
+	// スクリプト破棄
+	SAFE_DELETE_SINGULAR(pLoadScripts);
+
+	return S_OK;
 }

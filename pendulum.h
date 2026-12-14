@@ -66,12 +66,12 @@ public:
 	int GetDispIdx(void) { return m_nDispIdx; }
 	bool GetDisp(void) { return m_bDisp; }
 	void SetDisp(bool bDisp) { m_bDisp = bDisp; }
+	static HRESULT LoadSetting(const char* pFileName);
 
 private:
 	float GetHeight(D3DXVECTOR3 pos);
 	D3DXVECTOR3 GetModelPos(MODEL model);
 	D3DXVECTOR3 GetModelPos(MODEL model, D3DXVECTOR3 offset);
-	static HRESULT LoadSetting(const char* pFileName);
 	D3DXVECTOR3	m_pos;			// ˆÊ’u
 	D3DXVECTOR3	m_rot;			// Œü‚«
 	D3DXVECTOR3	m_rotOld;		// Œü‚«

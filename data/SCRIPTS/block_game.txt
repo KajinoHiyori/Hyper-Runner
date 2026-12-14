@@ -212,8 +212,22 @@ BLOCKSET
 #============================
 	TYPE = 7
 	GRAVITY = 0
-	POS = 400.0 2800.0 -4500.0
+	POS = 400.0 2800.0 -4400.0
 	ROT = 0.0 0.0 0.0
 
+	TYPE = 7
+	GRAVITY = 0
+	POS = -400.0 2800.0 -4000.0
+	ROT = 0.0 0.0 0.0
 
+	TYPE = 6
+	GRAVITY = 1
+	POS = 0.0 170.0 -3600.0
+	ROT = 0.0 0.0 0.0
+	
+	TYPE = 6
+	GRAVITY = 0
+	POS = 0.0 90.0 -3400.0
+	ROT = 0.0 0.0 0.0
+	
 END_BLOCKSET
