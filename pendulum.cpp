@@ -238,7 +238,7 @@ void CPendulum::Draw(void)
 	}
 }
 
-#define LAMP_RADIUS		(80.0f)	// ƒ‰ƒ“ƒv‚Ì”»’è”ÍˆÍ
+#define LAMP_RADIUS		(60.0f)	// ƒ‰ƒ“ƒv‚Ì”»’è”ÍˆÍ
 //=============================
 // “–‚½‚è”»’èˆ—
 //=============================
@@ -252,8 +252,7 @@ bool CPendulum::Collision(D3DXVECTOR3* pPos, D3DXVECTOR3* pRot, D3DXVECTOR3 posO
 	D3DXVECTOR3 rot = *pRot;
 	D3DXVECTOR3 posLamp = GetModelPos(MODEL_LAMP);
 	float fLength = sqrtf((posLamp.x - pos.x) * (posLamp.x - pos.x) + (posLamp.z - pos.z) * (posLamp.z - pos.z));
-	bool bLand = false;
-	float fHeight = GetHeight(pos, &bLand);
+	float fHeight = GetHeight(pos);
 	float fRotX = m_fAngle + HALF_D3DXPI;
 	fRotX = AngleNormalize(fRotX);
 	CPlayer::MOVESTATE moveState = pPlayer->GetMoveState();
@@ -268,8 +267,7 @@ bool CPendulum::Collision(D3DXVECTOR3* pPos, D3DXVECTOR3* pRot, D3DXVECTOR3 posO
 		*pRot = rot;
 		return true;
 	}
-
-	if (fLength <= LAMP_RADIUS && posLamp.y <= pos.y && moveState == CPlayer::MOVESTATE_READY)
+	if (fLength <= LAMP_RADIUS && pos.y < posOld.y)
 	{
 		pPlayer->SetMoveState(CPlayer::MOVESTATE_PENDULUM);
 		if (posOld.y >= pos.y && fHeight >= pos.y)

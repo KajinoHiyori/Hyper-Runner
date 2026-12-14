@@ -113,7 +113,6 @@ public:
 		MOVESTATE_READY,			// 他アクションへの判定アリ
 		MOVESTATE_MONKY_LEFT,		// [雲梯]左手を基準にぶら下がる
 		MOVESTATE_MONKY_RIGHT,		// [雲梯]右手を基準にぶら下がる
-		MOVESTATE_FALLCORD,			// [振り子]紐を下っている
 		MOVESTATE_PENDULUM,			// [振り子]乗っている
 		MOVESTATE_WALLRUN_LEFT,		// [走れる壁]左側の毛紅貼りついて走る
 		MOVESTATE_WALLRUN_RIGHT,	// [走れる壁]右側の毛紅貼りついて走る

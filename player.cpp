@@ -446,7 +446,7 @@ void CPlayer::UpdateTutorial(void)
 //=============================
 void CPlayer::UpdateGame(void)
 {
-	if (m_moveState == MOVESTATE_FALLCORD || m_moveState == MOVESTATE_WALLRUN_LEFT || m_moveState == MOVESTATE_WALLRUN_RIGHT) return;
+	if (m_moveState == MOVESTATE_PENDULUM || m_moveState == MOVESTATE_WALLRUN_LEFT || m_moveState == MOVESTATE_WALLRUN_RIGHT) return;
 
 	if (m_moveState == MOVESTATE_NONE || m_moveState == MOVESTATE_READY)
 	{ // ‰_’ò‚É‚Ô‚ç‰º‚ª‚Á‚Ä‚¢‚È‚¢ê‡‚Ìˆ—
@@ -923,7 +923,7 @@ bool CPlayer::CollisionBlock(void)
 						break;
 					}
 				}
-				else if (nType == BLOCKIDX_FALL && m_pos.y + HEIGHT >= posBlock.y + vtxMin.y && m_pos.y + FOOT_HEIGHT < posBlock.y + vtxMin.y/* && m_pos.y >= m_posOld.y*/)
+				else if (nType == BLOCKIDX_FALL && m_pos.y + HEIGHT >= posBlock.y + vtxMin.y && m_pos.y + FOOT_HEIGHT < posBlock.y + vtxMin.y && m_pos.y >= m_posOld.y)
 				{
 					m_damageState = DAMAGESTATE_FRAGMENT;
 					return true;

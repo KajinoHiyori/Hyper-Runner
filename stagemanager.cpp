@@ -31,7 +31,7 @@
 #define NUM_PHASE		(10)	// フェーズ総数
 #define PHASE_SPACE		(5000.0f)	// フェーズ間の間隔
 #define PHASE_POS(z)	(D3DXVECTOR3(0.0f, -40.0f, -5000.0f + (z) * PHASE_SPACE))	// フェーズ切り替えライン
-#define MAX_NUMEFFECT	(10)	// 1フレームに生成されるエフェクト数
+#define MAX_NUMEFFECT	(5)	// 1フレームに生成されるエフェクト数
 #define POSX_NUMEFFECT	((float)(rand() % (int)(1000.0f * 2.0f)) - 1000.0f)	// 数字エフェクトX座標
 #define POSY_NUMEFFECT	(-39.0f)	// 数字エフェクトY座標
 #define POSZ_NUMEFFECT	(1200)	// 数字エフェクト生成位置Z
