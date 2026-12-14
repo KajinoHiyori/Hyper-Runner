@@ -141,7 +141,6 @@ void CShutter::Update(void)
 //=============================
 void CShutter::Draw(void)
 {
-	return;
 	if (m_bDisp == false) return;	// ”ñ•\¦’†‚Íˆ—‚ğ–³‹
 	
 	// ƒ‚ƒfƒ‹‚Ì•`‰æˆ—

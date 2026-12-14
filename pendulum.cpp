@@ -238,7 +238,7 @@ void CPendulum::Draw(void)
 	}
 }
 
-#define LAMP_RADIUS		(40.0f)	// ランプの判定範囲
+#define LAMP_RADIUS		(80.0f)	// ランプの判定範囲
 //=============================
 // 当たり判定処理
 //=============================
@@ -252,7 +252,8 @@ bool CPendulum::Collision(D3DXVECTOR3* pPos, D3DXVECTOR3* pRot, D3DXVECTOR3 posO
 	D3DXVECTOR3 rot = *pRot;
 	D3DXVECTOR3 posLamp = GetModelPos(MODEL_LAMP);
 	float fLength = sqrtf((posLamp.x - pos.x) * (posLamp.x - pos.x) + (posLamp.z - pos.z) * (posLamp.z - pos.z));
-	float fHeight = GetHeight(pos);
+	bool bLand = false;
+	float fHeight = GetHeight(pos, &bLand);
 	float fRotX = m_fAngle + HALF_D3DXPI;
 	fRotX = AngleNormalize(fRotX);
 	CPlayer::MOVESTATE moveState = pPlayer->GetMoveState();
@@ -267,9 +268,10 @@ bool CPendulum::Collision(D3DXVECTOR3* pPos, D3DXVECTOR3* pRot, D3DXVECTOR3 posO
 		*pRot = rot;
 		return true;
 	}
-	if (fLength <= LAMP_RADIUS)
+
+	if (fLength <= LAMP_RADIUS && posLamp.y <= pos.y && moveState == CPlayer::MOVESTATE_READY)
 	{
-		pPlayer->SetMoveState(CPlayer::MOVESTATE_FALLCORD);
+		pPlayer->SetMoveState(CPlayer::MOVESTATE_PENDULUM);
 		if (posOld.y >= pos.y && fHeight >= pos.y)
 		{
 			pos.y = fHeight;
@@ -288,7 +290,7 @@ bool CPendulum::Collision(D3DXVECTOR3* pPos, D3DXVECTOR3* pRot, D3DXVECTOR3 posO
 //=============================
 // ランプの面の判定処理
 //=============================
-float CPendulum::GetHeight(D3DXVECTOR3 pos)
+float CPendulum::GetHeight(D3DXVECTOR3 pos, bool* pLand)
 {
 	// デバッグ情報
 	CDebugProc* pDebugProc = CManager::GetDebugProc();
@@ -343,6 +345,10 @@ float CPendulum::GetHeight(D3DXVECTOR3 pos)
 		{ // 法線yが0.0fでない場合[0割り対策]
 			fHeight = ((-(pos.x - vtxPos[0 + 2].x) * nor.x - (pos.z - vtxPos[0 + 2].z) * nor.z) / nor.y) + vtxPos[0 + 2].y;
 			pDebugProc->Print("Pendulum2 %f\n", fHeight);
+			if (pLand != NULL)
+			{
+				*pLand = true;
+			}
 			return fHeight;
 		}
 	}
@@ -366,10 +372,17 @@ float CPendulum::GetHeight(D3DXVECTOR3 pos)
 		{ // 法線yが0.0fでない場合[0割り対策]
 			fHeight = ((-(pos.x - vtxPos[0 + 1].x) * nor.x - (pos.z - vtxPos[0 + 1].z) * nor.z) / nor.y) + vtxPos[0 + 1].y;
 			pDebugProc->Print("Pendulum1 %f\n", fHeight);
+			if (pLand != NULL)
+			{
+				*pLand = true;
+			}
 			return fHeight;
 		}
 	}
-
+	if (pLand != NULL)
+	{
+		*pLand = false;
+	}
 	return fHeight;
 }
 

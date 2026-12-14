@@ -747,7 +747,7 @@ void CPlayer::ChangeLine(int nChangeDir)
 //=============================
 void CPlayer::CollisionField(bool bBlock)
 {
-	if (bBlock == true) return;	// ブロックの上にいる場合早期リターン
+	if (bBlock == true || m_moveState == MOVESTATE_PENDULUM) return;	// ブロックの上||振り子上にいる場合早期リターン
 
 	CField* pField = NULL;
 	bool bOnField = false;
@@ -923,13 +923,13 @@ bool CPlayer::CollisionBlock(void)
 						break;
 					}
 				}
+				else if (nType == BLOCKIDX_FALL && m_pos.y + HEIGHT >= posBlock.y + vtxMin.y && m_pos.y + FOOT_HEIGHT < posBlock.y + vtxMin.y/* && m_pos.y >= m_posOld.y*/)
+				{
+					m_damageState = DAMAGESTATE_FRAGMENT;
+					return true;
+				}
 				else if (m_pos.y + HEIGHT >= posBlock.y + vtxMin.y && m_pos.y + FOOT_HEIGHT < posBlock.y + vtxMin.y && m_pos.y >= m_posOld.y)
 				{ // ブロックの下端に頭をぶつける
-					if (nType == BLOCKIDX_FALL)
-					{
-						m_damageState = DAMAGESTATE_FRAGMENT;
-						return true;
-					}
 					fHead= posBlock.y + vtxMin.y - HEIGHT;
 				}
 				else if (m_pos.y + HEIGHT <= posBlock.y + vtxMin.y || bHeight == false && m_pos.y >= posBlock.y + vtxMax.y)

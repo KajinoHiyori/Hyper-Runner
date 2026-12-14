@@ -203,6 +203,11 @@ BLOCKSET
 	GRAVITY = 0
 	POS = 400.0 170.0 -6400.0
 	ROT = 0.0 0.0 0.0
+	
+	TYPE = 6
+	GRAVITY = 1
+	POS = 0.0 170.0 -5200.0
+	ROT = 0.0 0.0 0.0
 
 #===============================================
 #PHASE 1
@@ -217,7 +222,17 @@ BLOCKSET
 
 	TYPE = 7
 	GRAVITY = 0
-	POS = -400.0 2800.0 -4000.0
+	POS = -400.0 2800.0 -4200.0
+	ROT = 0.0 0.0 0.0
+
+	TYPE = 2
+	GRAVITY = 1
+	POS = -400.0 170.0 -3400.0
+	ROT = 0.0 0.0 0.0
+
+	TYPE = 2
+	GRAVITY = 1
+	POS = 400.0 170.0 -3400.0
 	ROT = 0.0 0.0 0.0
 
 	TYPE = 6
@@ -226,8 +241,18 @@ BLOCKSET
 	ROT = 0.0 0.0 0.0
 	
 	TYPE = 6
+	GRAVITY = 1
+	POS = 0.0 170.0 -3400.0
+	ROT = 0.0 0.0 0.0
+	
+	TYPE = 6
 	GRAVITY = 0
-	POS = 0.0 90.0 -3400.0
+	POS = 0.0 90.0 -3200.0
+	ROT = 0.0 0.0 0.0
+
+	TYPE = 6
+	GRAVITY = 0
+	POS = 0.0 90.0 -3000.0
 	ROT = 0.0 0.0 0.0
 	
 END_BLOCKSET

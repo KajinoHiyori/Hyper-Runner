@@ -69,7 +69,7 @@ public:
 	static HRESULT LoadSetting(const char* pFileName);
 
 private:
-	float GetHeight(D3DXVECTOR3 pos);
+	float GetHeight(D3DXVECTOR3 pos, bool* pLand = NULL);
 	D3DXVECTOR3 GetModelPos(MODEL model);
 	D3DXVECTOR3 GetModelPos(MODEL model, D3DXVECTOR3 offset);
 	D3DXVECTOR3	m_pos;			// ˆÊ’u
