@@ -31,7 +31,7 @@
 class CField;	// フィールドクラス
 class CDeadZone;	// デッドゾーンクラス
 class CShadow;	// 影
-
+class CPlayer;	// プレイヤー
 //=============================
 // ブロッククラス
 //=============================
@@ -70,6 +70,7 @@ private:
 	void CollisionDeadZone(CDeadZone* pDeadZone);
 	void UpdateScale(void);
 	void UpdateGame(void);
+	void UpdateFall(CPlayer* pPlayer);
 	static int m_nNumAll;	// 総数
 	CShadow* m_pShadow;	// 影
 	CShadowST* m_pShadowST;	// 影

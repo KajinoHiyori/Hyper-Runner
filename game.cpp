@@ -61,7 +61,7 @@ CStageManager* CGame::m_pStageManager = NULL;	// ステージ管理へのポインタ
 #define MONKYBAR_SETTINGPATH	("data\\SCRIPTS\\monkybar_game.txt")	// ゲーム内での雲梯設置情報
 #define ITEM_SETTINGPATH		("data\\SCRIPTS\\item_game.txt")		// ゲーム内でのアイテム設置情報
 #define MESHSKIN_PATH			("data\\SCRIPTS\\meshskin_flat.txt")	// メッシュスキンの設置情報
-#define STAGE_PATH				("data\\SCRIPTS\\stage_game.txt")		// ステージ情報
+#define STAGE_PATH				("data\\SCRIPTS\\field_game.txt")		// ステージ情報
 
 //=============================
 // コンストラクタ
@@ -114,8 +114,6 @@ HRESULT CGame::Init(void)
 
 	// ブロックを生成
 	CBlock::LoadSetting(BLOCK_SETTINGPATH);
-	CBlock::Create(D3DXVECTOR3(PLAYER_START.x, 500.0f, PLAYER_START.z), INIT_D3DVEC3, BLOCKIDX_FALL, true);
-	CBlock::Create(D3DXVECTOR3(-400.0f, 500.0f, 500.0f), INIT_D3DVEC3, BLOCKIDX_FALL, true);
 
 	// 雲梯情報を設定
 	CMonkyBarEvent::LoadSetting(MONKYBAR_SETTINGPATH);
@@ -127,10 +125,6 @@ HRESULT CGame::Init(void)
 	CFactory::Setter(FACTORY_START, SET_FACTORY);
 
 	// 走れる壁を生成
-	CWallRun::Create(D3DXVECTOR3(-400.0f, 0.0f, 3000.0f), CWallRun::TYPE_LEFT);
-	CWallRun::Create(D3DXVECTOR3(-400.0f, 0.0f, 3000.0f), CWallRun::TYPE_RIGHT);
-	CWallRun::Create(D3DXVECTOR3(0.0f, 0.0f, -1500.0f), CWallRun::TYPE_RIGHT);
-	CWallRun::Create(D3DXVECTOR3(0.0f, 0.0f, -1500.0f), CWallRun::TYPE_LEFT);
 
 	// フェーズごとの表示管理
 	m_pStageManager->DispSetter();

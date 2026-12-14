@@ -23,6 +23,7 @@
 #include "game.h"
 #include "ranking.h"
 #include "effect.h"
+#include "player.h"
 
 //=============================
 // マクロ定義
@@ -33,6 +34,8 @@
 #define RADIUS				(20.0f)	// 余白
 #define BOUNDSIZE_XZ		(0.8f)	// バウンド時の拡縮
 #define BOUNDSIZE_Y			(1.3f)	// バウンド時の拡縮
+#define GRAVITY_MUL			(2.0f)	// 重力強化
+#define SHADOWST_SCALE		(D3DXVECTOR3(1.0f, 20.0f, 1.0f))	// 影のサイズ
 #define BLOCKINFO			("BLOCKINFO")		// BLOCKINFO
 #define END_BLOCKINFO		("END_BLOCKINFO")	// END_BLOCKINFO
 #define NUMBLOCK			("NUMBLOCK")		// NUMBLOCK
@@ -124,6 +127,7 @@ HRESULT CBlock::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, int type, bool bGravity)
 	if (m_nType == BLOCKIDX_FALL)
 	{
 		m_pShadowST = CShadowST::Create(pos, 0.0f, INIT_SCALE, CShadowST::TYPE_BOX);
+		m_pShadowST->SetScale(SHADOWST_SCALE);
 		return S_OK;
 	}
 	m_pShadow = CShadow::Create(CShadow::TYPE_SQUARE, pos, INIT_D3DVEC3, m_fWidth * 0.5f, m_fDepth * 0.5f);
@@ -196,6 +200,11 @@ void CBlock::Update(void)
 	if (m_pShadowST != NULL)
 	{ // 影[ステンシル]の更新処理
 		m_pShadowST->SetPosition(CObjectX::GetPosition());
+	}
+
+	if (m_nType == BLOCKIDX_FALL)
+	{
+		CManager::GetDebugProc()->Print("blockMove %f\n", m_move.y);
 	}
 
 }
@@ -574,7 +583,7 @@ void CBlock::UpdateGame(void)
 	// 重力
 	if (m_bGravity == true)
 	{
-		m_move.y -= GRAVITY;
+		m_move.y -= GRAVITY * GRAVITY_MUL;
 	}
 
 	// 位置更新
@@ -593,6 +602,22 @@ void CBlock::UpdateGame(void)
 
 	// 地面との当たり判定処理
 	CollisionField();
+
+	if (m_nType != BLOCKIDX_FALL) return;
+	UpdateFall(pGame->GetPlayer());
+}
+
+#define FALL_START	(1000.0f)	// 落下開始位置
+//=============================
+// 落下処理
+//=============================
+void CBlock::UpdateFall(CPlayer* pPlayer)
+{
+	float fLength = CObjectX::GetPosition().z - pPlayer->GetPosition().z;
+	if (fLength <= FALL_START)
+	{
+		m_bGravity = true;
+	}
 }
 
 //=============================
