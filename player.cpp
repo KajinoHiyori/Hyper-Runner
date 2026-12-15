@@ -273,14 +273,16 @@ void CPlayer::Update(void)
 	// 地面との判定
 	CollisionField(bOn);
 
-	// 雲梯管理
-	UpdateMonkyBar(nKeyOld);
-
-	// 振り子処理
-	CollisionPendulum();
-
 	// 走れる壁処理
 	UpdateWallRun();
+
+	if (m_moveState != MOVESTATE_WALLRUN_LEFT && m_moveState != MOVESTATE_WALLRUN_RIGHT)
+	{ // 雲梯管理
+		UpdateMonkyBar(nKeyOld);
+	}
+	
+	// 振り子処理
+	CollisionPendulum();
 
 	// X方向の管理処理[地上制御]
 	LandPosXManager();

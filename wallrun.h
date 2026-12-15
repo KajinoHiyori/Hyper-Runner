@@ -49,9 +49,9 @@ public:
 
 	CWallRun(CObject::PRIORITY priority = CObject::PRIORITY_EVENTS);
 	~CWallRun();
-	static CWallRun* Create(D3DXVECTOR3 pos, TYPE type);
+	static CWallRun* Create(D3DXVECTOR3 pos, TYPE type, LINE line);
 	HRESULT Init(void) { return E_FAIL; }
-	HRESULT Init(D3DXVECTOR3 pos, TYPE type);
+	HRESULT Init(D3DXVECTOR3 pos, TYPE type, LINE line);
 	void Uninit(void);
 	void Update(void);
 	void Draw(void);
@@ -68,6 +68,7 @@ public:
 	int GetDispIdx(void) { return m_nDispIdx; }
 	bool GetDisp(void) { return m_bDisp; }
 	void SetDisp(bool bDisp) { m_bDisp = bDisp; }
+	static void LoadSetting(const char* pFileName);
 	static int GetNumAll(void) { return m_nNumAll; }
 
 private:

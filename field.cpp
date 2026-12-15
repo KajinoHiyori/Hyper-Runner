@@ -212,11 +212,6 @@ void CField::Update(void)
 		break;
 	}
 
-	for (int nCnt = 0; nCnt < 3; nCnt++)
-	{
-		m_apIdxDisp[nCnt]->SetNum(CNumber3D::SetTecU(3, m_nDispIdx, nCnt));
-	}
-
 	// �񂲂Ƃɍ폜
 	DeleteLine();
 }

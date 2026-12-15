@@ -38,13 +38,12 @@
 #define STARCOLOR_CHANGE	(0.05f)	// 色変更
 #define DEFCOLOR			(2)			// デフォルト色の設定
 #define SHADOW_POS			(D3DXVECTOR3(CObjectX::GetPosition().x, CObjectX::GetPosition().y + 5.0f, CObjectX::GetPosition().z))	// 影の位置
-#define RUN_WALKSET				("RUN_WALKSET")		// RUN_WALKSET
-#define END_RUN_WALKSET			("END_RUN_WALKSET")	// END_RUN_WALKSET
-#define RUN_WALKINFO			("RUN_WALKINFO")		// RUN_WALKINFO
-#define END_RUN_WALKINFO		("END_RUN_WALKINFO")	// END_RUN_WALKINFO
-#define NUMRUN_WALK				("NUMRUN_WALK")			// NUMRUN_WALK
-// ファイルパス
-#define RUN_WALKINFO_PATH		("data\\SCRIPTS\\wallrun_info.txt")	// 雲梯情報
+#define POSX_NORMALIZE		(100.0f)	// 位置の正規化
+#define LINE_SPACE			(400.0f)	// 設置ラインの幅
+#define WALLRUNSET		("WALLRUNSET")	// WALLRUNSET
+#define END_WALLRUNSET	("END_WALLRUNSET")	// END_WALLRUNSET
+#define TYPE_SCRIPTS	("TYPE")	// TYPE
+#define LINE_SCRIPTS	("LINE")	// LINE
 
 //=============================
 // 静的メンバ変数宣言
@@ -78,7 +77,7 @@ CWallRun::~CWallRun()
 //=============================
 // 雲梯生成処理
 //=============================
-CWallRun* CWallRun::Create(D3DXVECTOR3 pos, TYPE type)
+CWallRun* CWallRun::Create(D3DXVECTOR3 pos, TYPE type, LINE line)
 {
 	CWallRun* pWallRun = NULL;
 
@@ -89,7 +88,7 @@ CWallRun* CWallRun::Create(D3DXVECTOR3 pos, TYPE type)
 		if (pWallRun != NULL)
 		{ // インスタンス生成に成功
 			// 雲梯の初期化処理
-			pWallRun->Init(pos, type);
+			pWallRun->Init(pos, type, line);
 
 			return pWallRun;
 		}
@@ -99,41 +98,40 @@ CWallRun* CWallRun::Create(D3DXVECTOR3 pos, TYPE type)
 	return NULL;
 }
 
-#define POSX_NORMALIZE	(100.0f)	// 位置の正規化
-#define LINE_SPACE		(400.0f)	// 設置ラインの幅
 //=============================
 // 初期化処理
 //=============================
-HRESULT CWallRun::Init(D3DXVECTOR3 pos, TYPE type)
+HRESULT CWallRun::Init(D3DXVECTOR3 pos, TYPE type, LINE line)
 {
 	// オブジェクトにタイプを指定
 	m_type = type;
+	m_nLine = line;
+	switch (m_nLine)
+	{
+	case LINE_LEFT:
+		pos.x = -LINE_SPACE;
+		break;
 
-	if (pos.x == -LINE_SPACE)
-	{
-		m_nLine = LINE_LEFT;
-	}
-	else if (pos.x == 0.0f)
-	{
-		m_nLine = LINE_CENTER;
-	}
-	else
-	{
-		m_nLine = LINE_RIGHT;
+	case LINE_CENTER:
+		pos.x = 0.0f;
+		break;
+
+	case LINE_RIGHT:
+		pos.x = LINE_SPACE;
+		break;
 	}
 
 	D3DXVECTOR3 rot = INIT_D3DVEC3;
-	D3DXVECTOR3 pos1 = pos;
 	if (m_type == TYPE_LEFT)
 	{
-		pos1.x -= POSX_NORMALIZE;
+		pos.x -= POSX_NORMALIZE;
 	}
 	else if (m_type == TYPE_RIGHT)
 	{
-		pos1.x += POSX_NORMALIZE;
+		pos.x += POSX_NORMALIZE;
 		rot.y = D3DX_PI;
 	}
-	CObjectX::Init(pos1, rot, m_pFileName);
+	CObjectX::Init(pos, rot, m_pFileName);
 	CObjectX::SetType(CObject::TYPE_WALLRUN);
 
 	return S_OK;
@@ -303,6 +301,81 @@ bool CWallRun::CollisionSide(D3DXVECTOR3* pPos, D3DXVECTOR3 posOld, D3DXVECTOR3*
 		}
 		break;
 	}
-
 	return false;
+}
+
+//=============================
+// ブロック配置情報読み取り
+//=============================
+void CWallRun::LoadSetting(const char* pFileName)
+{
+	// スクリプト読み込み処理インスタンス生成
+	CLoadScripts* pLoadScripts = NULL;
+	pLoadScripts = new CLoadScripts;
+
+	bool bLoadEnd = false;		// 読み込み終了フラグ
+	char aString[MAX_STRING];		// ローカルで文字列を格納
+	char aStringCopy[MAX_STRING];	// ローカルで文字列を格納[コピー]
+	char aFileName[MAX_STRING];	// ローカルで文字列を格納[コピー]
+	memset(&aFileName[0], 0, sizeof aFileName);
+	D3DXVECTOR3 pos;	// 位置
+	int nType = 0;	// 種類
+	int nLine = true;	// ライン
+
+	// ファイルを開く
+	FILE* pFile = fopen(pFileName, "r");
+
+	if (pFile == NULL)
+	{ // 読み込みに失敗
+		return;
+	}
+
+	do
+	{ // 文字列のクリア
+		memset(&aString[0], 0, sizeof aString);
+		memset(&aStringCopy[0], 0, sizeof aStringCopy);
+
+		// 読み込んだ行の文字列判定
+		fgets(&aString[0], MAX_STRING, pFile);	// 1行読み込む
+		pLoadScripts->Judgment(&aString[0], &aStringCopy[0]);	// 有効文字抜き取り
+
+		if (strstr(&aStringCopy[0], WALLRUNSET) != NULL)
+		{ // WALLRUNSETを読み込んだ
+			while (1)
+			{
+				// 文字列のクリア
+				memset(&aString[0], 0, sizeof aString);
+				memset(&aStringCopy[0], 0, sizeof aStringCopy);
+
+				// 読み込んだ行の文字列判定
+				fgets(&aString[0], MAX_STRING, pFile);	// 1行読み込む
+				pLoadScripts->Judgment(&aString[0], &aStringCopy[0]);	// 有効文字抜き取り
+
+				if (strstr(&aStringCopy[0], TYPE_SCRIPTS) != NULL)
+				{ // TYPEを読み込んだ
+					nType = pLoadScripts->LoadInt(&aStringCopy[0]);
+				}
+				if (strstr(&aStringCopy[0], LINE_SCRIPTS) != NULL)
+				{ // LINEを読み込んだ
+					nLine = pLoadScripts->LoadInt(&aStringCopy[0]);
+				}
+				if (strstr(&aStringCopy[0], POS) != NULL)
+				{ // POSを読み込んだ
+					pos = pLoadScripts->LoadVector3(&aStringCopy[0]);
+					CWallRun::Create(pos, (CWallRun::TYPE)nType, (LINE)nLine);
+				}
+				if (strstr(&aStringCopy[0], END_WALLRUNSET) != NULL)
+				{ // END_WALLRUNSETを読み込んだ
+					bLoadEnd = true;
+					break;
+				}
+			}
+		}
+	} while (bLoadEnd == false);
+
+	// ファイルを閉じる
+	fclose(pFile);
+
+	// スクリプト破棄
+	SAFE_DELETE_SINGULAR(pLoadScripts);
 }

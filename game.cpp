@@ -58,6 +58,7 @@ CStageManager* CGame::m_pStageManager = NULL;	// ステージ管理へのポインタ
 #define GOAL_LINE		(4750.0f)	// ゴールの位置
 // ファイルパス
 #define BLOCK_SETTINGPATH		("data\\SCRIPTS\\block_game.txt")		// ゲーム内でのブロック設置情報
+#define WALLRUN_SETTINGPATH		("data\\SCRIPTS\\wallrun_game.txt")	// 走れる壁配置情報
 #define MONKYBAR_SETTINGPATH	("data\\SCRIPTS\\monkybar_game.txt")	// ゲーム内での雲梯設置情報
 #define ITEM_SETTINGPATH		("data\\SCRIPTS\\item_game.txt")		// ゲーム内でのアイテム設置情報
 #define MESHSKIN_PATH			("data\\SCRIPTS\\meshskin_flat.txt")	// メッシュスキンの設置情報
@@ -115,6 +116,9 @@ HRESULT CGame::Init(void)
 
 	// ブロックを生成
 	CBlock::LoadSetting(BLOCK_SETTINGPATH);
+
+	// 走れる壁生成
+	CWallRun::LoadSetting(WALLRUN_SETTINGPATH);
 
 	// 雲梯情報を設定
 	CMonkyBarEvent::LoadSetting(MONKYBAR_SETTINGPATH);
