@@ -24,6 +24,7 @@
 #define BLOCKIDX_TORIGHT	(5)	// 右移動ブロック
 #define BLOCKIDX_BOUND		(6)	// バウンドブロック
 #define BLOCKIDX_FALL		(7)	//落下ブロック
+#define BLOCKIDX_SLOW		(8)	// 鈍化ブロック
 
 //=============================
 // 前方宣言

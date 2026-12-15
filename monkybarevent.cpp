@@ -116,12 +116,22 @@ void CMonkyBarEvent::Uninit(void)
 void CMonkyBarEvent::Update(void)
 {
 	if (m_bDisp == false) return;
+
+	for (int nCntBar = 0; nCntBar < m_nNumBar; nCntBar++)
+	{
+		if (m_apBar[nCntBar] == NULL) continue;
+		if (nCntBar < m_nIdxCollision - 1)
+		{
+			m_apBar[nCntBar]->SetDisp(false);
+		}
+	}
+
 	if (CManager::GetCamera()->GetPosV().z >= m_apBar[m_nNumBar - 1]->GetPosition().z)
 	{ // ©g‚ğ”jŠü
 		Release();
 
 		for (int nCntBar = 0; nCntBar < m_nNumBar; nCntBar++)
-		{
+		{ // ‰_’ò‚ğ”jŠü
 			if (m_apBar[nCntBar] == NULL) continue;
 			m_apBar[nCntBar]->Release();
 		}

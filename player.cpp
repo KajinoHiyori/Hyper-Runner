@@ -66,6 +66,7 @@
 #define WALL_RADIUS			(30.0f)	// 壁走り時の判定
 #define ARM01_LENGTH		(-20.0f)	// 下腕の長さ
 #define TO_BARPOSY			(10.0f)	// 腕の位置をくっつける
+#define CHANGE_GEAR			(2)		// ギア変更値
 #define SHADOW_POS			(D3DXVECTOR3(m_pos.x, m_pos.y + 1.0f, m_pos.z))	// 影の位置
 #define SHADOWSCALE_PENDULUM	(D3DXVECTOR3(SHADOW_RADIUS, 0.2f, SHADOW_RADIUS))	// 振り子時の影サイズ
 
@@ -295,11 +296,6 @@ void CPlayer::Update(void)
 			m_pShadowST->SetDisp(true);
 		}
 		m_pShadowST->SetPosition(SHADOW_POS);
-	}
-
-	if (CManager::GetInputKeyboard()->GetTrigger(DIK_EQUALS) == true)
-	{
-		CEffect::Create(m_pos, INIT_D3DVEC3, COLOR_MAGENTA, CEffect::TYPE_000, 1);
 	}
 
 	if (CManager::GetInputKeyboard()->GetDouble(DIK_W) == true)
@@ -819,6 +815,15 @@ void CPlayer::CollisionField(bool bBlock)
 	m_pos.y = pField->GetHeight(m_pos);
 	m_moveState = MOVESTATE_NONE;
 
+	// 速度補正
+	if (m_speed != SPEED_FASTRUN)
+	{
+		for (int nGear = 0; nGear < CHANGE_GEAR; nGear++)
+		{
+			ChangeSpeed(true);
+		}
+	}
+
 	// 角度補正
 	float fRotDiffKey = AngleNormalize(m_rotDest.x - m_rot.x);	// 差分を計算
 	m_rot.x += (fRotDiffKey)*CORRECTION_ROT;
@@ -921,7 +926,32 @@ bool CPlayer::CollisionBlock(void)
 						pBlock->SetBound();
 						break;
 
+					case BLOCKIDX_SLOW:	// 鈍化
+						if (m_bOnBlock == false)
+						{ // ギアを変える
+							for (int nGear = 0; nGear < CHANGE_GEAR; nGear++)
+							{
+								ChangeSpeed(false);
+							}
+						}
+						m_bJump = false;
+						m_bOnBlock = true; 
+						bHeightAll = true;
+						m_moveState = MOVESTATE_NONE;
+						m_pos.y = fHeight;
+						// 設置時のモーション管理
+						SetBlockMotion();
+						return true;
+						break;
+
 					default:	// 通常
+						if (m_speed != SPEED_FASTRUN)
+						{
+							for (int nGear = 0; nGear < CHANGE_GEAR; nGear++)
+							{
+								ChangeSpeed(true);
+							}
+						}
 						m_bJump = false;
 						m_bOnBlock = true;
 						m_moveState = MOVESTATE_NONE;
@@ -1243,7 +1273,12 @@ bool CPlayer::CrushWallRun(void)
 			}
 			// 走れる壁の場合
 			CWallRun* pWallRun = static_cast<CWallRun*>(pObject);
-			
+			if (pWallRun->GetDisp() == false || pWallRun->GetLine() != m_nLine)
+			{ // 非表示 || 同じライン上にない
+				pObject = pObjectNext;	// NULL判定を行う
+				continue;
+			}
+
 			if (pWallRun->Collision(&pos, m_posOld, &m_move, RADIUS) == true)
 			{
 				m_pos.x = pos.x;
@@ -1283,8 +1318,8 @@ void CPlayer::CollisionSideWallRun(void)
 			}
 			// 走れる壁の場合
 			CWallRun* pWallRun = static_cast<CWallRun*>(pObject);
-			if (pWallRun->GetDisp() == false)
-			{
+			if (pWallRun->GetDisp() == false || pWallRun->GetLine() != m_nLine)
+			{ // 非表示 || 同じライン上にない
 				pObject = pObjectNext;	// NULL判定を行う
 				continue;
 			}
@@ -1371,6 +1406,13 @@ void CPlayer::ChangeWallRun(bool bSide)
 			}
 			// 走れる壁の場合
 			CWallRun* pWallRun = static_cast<CWallRun*>(pObject);
+			if (pWallRun->GetDisp() == false)
+			{ // 非表示 || 同じライン上にない
+				pObject = pObjectNext;	// NULL判定を行う
+				continue;
+			}
+
+
 			if (pWallRun->Collision(pos, bSide, RADIUS) == true)
 			{ // 移動方向に壁がある
 				if (bSide == true)
@@ -1387,6 +1429,11 @@ void CPlayer::ChangeWallRun(bool bSide)
 					m_bStick = false;
 					m_moveState = MOVESTATE_WALLRUN_RIGHT;
 				}
+				if (pWallRun->GetLine() != m_nLine)
+				{ // 同じラインに無い場合のみステートをreadyに戻す
+					m_moveState = MOVESTATE_READY;
+				}
+
 				// モーション更新
 				m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, BLEND_FRAME);
 				m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_JUMP, true, BLEND_FRAME);
@@ -1498,6 +1545,7 @@ void CPlayer::SpeedDown(void)
 void CPlayer::SpeedManager(void)
 {
 	m_fSpeed = (float)m_speed;
+	m_move.z = m_fSpeed;
 }
 
 //=============================
