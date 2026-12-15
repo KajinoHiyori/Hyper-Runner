@@ -331,6 +331,96 @@ void CField::SetState(STATE state)
 }
 
 //=============================
+// 端に地面があるかを確認
+//=============================
+bool CField::GetEnableSide(bool bDir)
+{
+	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
+	{
+		CObject* pObject = GetTop(nCntPriority);	// 先頭アドレスを取得
+
+		while (pObject != NULL)
+		{ // 次のオブジェクトがある限りループ
+			CObject* pObjectNext = pObject->GetNext();	// 次のオブジェクトへのポインタを設定
+			CField* pField = NULL;
+			bool bOneCollision = false;
+
+			// オブジェクトとの当たり判定
+			if (pObject->GetType() != CObject::TYPE_FIELD)
+			{
+				pObject = pObjectNext;	// NULL判定を行う
+				continue;
+			}
+			// フィールドの場合
+			pField = static_cast<CField*>(pObject);
+			if (pField == this)
+			{ // 自身の場合
+				pObject = pObjectNext;	// NULL判定を行う
+				continue;
+			}
+
+			D3DXVECTOR3 pos = pField->GetPosition();
+			// 当たり判定処理を実行
+			if (pos.z == m_pos.z)
+			{ // 奥行きが同じ
+				if (bDir == false && pos.x > m_pos.x)
+				{ // 右に移動
+					return true;
+				}
+				if (bDir == true && pos.x < m_pos.x)
+				{ // 左に移動
+					return true;
+				}
+			}
+			pObject = pObjectNext;	// NULL判定を行う
+		}
+	}
+	return false;
+}
+
+//=============================
+// 端に地面があるかを確認
+//=============================
+CField* CField::GetOnField(D3DXVECTOR3 pos, float fRadius)
+{
+	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
+	{
+		CObject* pObject = GetTop(nCntPriority);	// 先頭アドレスを取得
+
+		while (pObject != NULL)
+		{ // 次のオブジェクトがある限りループ
+			CObject* pObjectNext = pObject->GetNext();	// 次のオブジェクトへのポインタを設定
+			bool bOneCollision = false;
+
+			// オブジェクトとの当たり判定
+			if (pObject->GetType() != CObject::TYPE_FIELD)
+			{
+				pObject = pObjectNext;	// NULL判定を行う
+				continue;
+			}
+			// アイテムの場合
+			CField* pField = static_cast<CField*>(pObject);
+
+			// ゲーム画面での管理
+			if (pField->GetDisp() == false)
+			{
+				pObject = pObjectNext;	// NULL判定を行う
+				continue;
+			}
+
+			// 当たり判定処理を実行
+			if (pField->OnField(pos, 0.0f) == true)
+			{
+				return pField;
+			}
+			pObject = pObjectNext;	// NULL判定を行う
+		}
+	}
+	
+	return NULL;
+}
+
+//=============================
 // ステージ配置処理
 //=============================
 bool CField::SetStage(const char* pFilePath)

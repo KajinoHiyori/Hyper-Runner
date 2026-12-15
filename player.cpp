@@ -43,8 +43,8 @@
 #define BLEND_FRAME			(10)	// ブレンドモーションのフレーム数
 #define SHADOW_RADIUS		(2.0f)	// 影の拡大率
 #define SPEED				(3.0f)	// 移動速度
-#define JUMP				(30.0f)	// ジャンプ
-#define CHANGE_X			(50.0f)	// X方向切り替え
+#define JUMP				(35.0f)	// ジャンプ
+#define CHANGE_X			(40.0f)	// X方向切り替え
 #define RADIUS				(15.0f)		// 半径
 #define HEIGHT				(117.0f)	// 身長
 #define FOOT_HEIGHT			(12.0f)		// 足の高さ
@@ -298,15 +298,6 @@ void CPlayer::Update(void)
 		m_pShadowST->SetPosition(SHADOW_POS);
 	}
 
-	if (CManager::GetInputKeyboard()->GetDouble(DIK_W) == true)
-	{
-		ChangeSpeed(true);
-	}
-	else if (CManager::GetInputKeyboard()->GetTrigger(DIK_S) == true)
-	{
-		ChangeSpeed(false);
-	}
-
 	// デッドゾーンとの判定
 	if (CManager::GetMode() == CScene::MODE_GAME)
 	{
@@ -542,6 +533,7 @@ void CPlayer::Move(void)
 	CInputJoypad* pJoypad = CManager::GetInputJoypad();
 	int nChangeDir = 0;	// 移動方向設定
 	bool bMove = false;
+	bool bDir = false;	// 移動方向[true : 左 / false : 右]
 #ifndef ENABLE_MOVE
 	if ((pKeyboard->GetTrigger(DIK_D) == true
 		|| pKeyboard->GetTrigger(DIK_RIGHTARROW) == true
@@ -558,6 +550,7 @@ void CPlayer::Move(void)
 			nChangeDir = 1;
 		}
 		bMove = true;
+		bDir = false;
 	}
 	else if ((pKeyboard->GetTrigger(DIK_A) == true
 		|| pKeyboard->GetTrigger(DIK_LEFTARROW) == true
@@ -574,13 +567,20 @@ void CPlayer::Move(void)
 			nChangeDir = -1;
 		}
 		bMove = true;
+		bDir = true;
 	}
 
 	// 列切り替え処理
 	if (bMove == true)
 	{
-		if (CollisionWallRunArea(nChangeDir) == true)
+		CField* pField = CField::GetOnField(m_pos, RADIUS);
+		if (pField->GetEnableSide(bDir) == false)
 		{
+			nChangeDir = 0;
+		}
+
+		if (CollisionWallRunArea(nChangeDir) == true)
+		{ // 走れる壁がある場合処理を無効化
 			nChangeDir = 0;
 		}
 
@@ -907,6 +907,10 @@ bool CPlayer::CollisionBlock(void)
 				if (bHeight == true && pBlock->CollisionHeight(D3DXVECTOR3(m_pos.x, m_pos.y + FOOT_HEIGHT, m_pos.z), D3DXVECTOR3(m_posOld.x, m_posOld.y + FOOT_HEIGHT, m_posOld.z), HEIGHT, MARGINE, false) == false)
 				{ // ブロックに乗り上げる
 					fHeight = posBlock.y + vtxMax.y;
+					// 角度補正
+					float fRotDiffKey = AngleNormalize(m_rotDest.x - m_rot.x);	// 差分を計算
+					m_rot.x += (fRotDiffKey)*CORRECTION_ROT;
+					m_rot.x = AngleNormalize(m_rot.x);
 					// 種類に応じて処理を変化
 					switch (nType)
 					{

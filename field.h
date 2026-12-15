@@ -87,6 +87,7 @@ public:
 	int GetIndex(void) { return m_nIdx; }
 	bool OnField(D3DXVECTOR3 pos, float fRadius);
 	void SetState(STATE state);
+	bool GetEnableSide(bool bDir);
 	STATE GetState(void) { return m_state; }
 	void SetDispIdx(int nIdx) { m_nDispIdx = nIdx; }
 	int GetDispIdx(void) { return m_nDispIdx; }
@@ -94,6 +95,7 @@ public:
 	void SetDisp(bool bDisp) { m_bDisp = bDisp; }
 	static bool SetStage(const char* pFilePath);
 	static int GetNumAll(void) { return m_nNumAll; }
+	static CField* GetOnField(D3DXVECTOR3 pos, float fRadius);
 
 private:
 	void UpdateWarning(void);
