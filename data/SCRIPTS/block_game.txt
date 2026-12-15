@@ -252,6 +252,11 @@ BLOCKSET
 
 	TYPE = 6
 	GRAVITY = 0
+	POS = 0.0 170.0 -2800.0
+	ROT = 0.0 0.0 0.0
+	
+	TYPE = 6
+	GRAVITY = 0
 	POS = 0.0 90.0 -3000.0
 	ROT = 0.0 0.0 0.0
 	

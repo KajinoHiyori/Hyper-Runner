@@ -49,7 +49,6 @@
 #define HEIGHT				(117.0f)	// 身長
 #define FOOT_HEIGHT			(12.0f)		// 足の高さ
 #define MARGINE				(0.1f)		// 余白
-#define SHADOW_POS			(D3DXVECTOR3(m_pos.x, m_pos.y + 1.0f, m_pos.z))	// 影の位置
 #define SLOWWALK_FRAME		(40)	// 遅く歩く際のフレーム数
 #define FASTWALK_FRAME		(30)	// 早く歩く際のフレーム数
 #define SLOWRUN_FRAME		(20)	// 遅く走る際のフレーム数
@@ -65,6 +64,11 @@
 #define GRAVITY_WALLRUN		(0.0f)	// 壁走り時の重量変更値
 #define LAND_POSXCHANGE		(0.5f)	// 接地時のX方向管理
 #define WALL_RADIUS			(30.0f)	// 壁走り時の判定
+#define ARM01_LENGTH		(-20.0f)	// 下腕の長さ
+#define TO_BARPOSY			(10.0f)	// 腕の位置をくっつける
+#define SHADOW_POS			(D3DXVECTOR3(m_pos.x, m_pos.y + 1.0f, m_pos.z))	// 影の位置
+#define SHADOWSCALE_PENDULUM	(D3DXVECTOR3(SHADOW_RADIUS, 0.2f, SHADOW_RADIUS))	// 振り子時の影サイズ
+
 #define ENABLE_CHANGEFRAME	// フレーム切り替え
 //#undef	ENABLE_CHANGEFRAME	// ENABLE_CHANGEFRAMEの無効化
 #define ENABLE_KNOCKBACK	// 跳ね返り
@@ -263,6 +267,12 @@ void CPlayer::Update(void)
 		break;
 	}
 
+	// ブロックとの判定
+	bool bOn = CollisionBlock();
+
+	// 地面との判定
+	CollisionField(bOn);
+
 	// 雲梯管理
 	UpdateMonkyBar(nKeyOld);
 
@@ -456,12 +466,6 @@ void CPlayer::UpdateGame(void)
 
 	// X方向の移動処理[空中]
 	AirPosXManager();
-
-	// ブロックとの判定
-	bool bOn = CollisionBlock();
-
-	// 地面との判定
-	CollisionField(bOn);
 
 	// ゴール判定
 	//CollisionGoal(static_cast<CGame*>(CManager::GetScene())->GetGoal());
@@ -923,12 +927,12 @@ bool CPlayer::CollisionBlock(void)
 						break;
 					}
 				}
-				else if (nType == BLOCKIDX_FALL && m_pos.y + HEIGHT >= posBlock.y + vtxMin.y && m_pos.y + FOOT_HEIGHT < posBlock.y + vtxMin.y && m_pos.y >= m_posOld.y)
+				else if (nType == BLOCKIDX_FALL && m_pos.y + HEIGHT >= posBlock.y)
 				{
 					m_damageState = DAMAGESTATE_FRAGMENT;
 					return true;
 				}
-				else if (m_pos.y + HEIGHT >= posBlock.y + vtxMin.y && m_pos.y + FOOT_HEIGHT < posBlock.y + vtxMin.y && m_pos.y >= m_posOld.y)
+				else if (m_pos.y + HEIGHT >= posBlock.y && m_pos.y + FOOT_HEIGHT < posBlock.y + vtxMin.y && m_pos.y >= m_posOld.y)
 				{ // ブロックの下端に頭をぶつける
 					fHead= posBlock.y + vtxMin.y - HEIGHT;
 				}
@@ -1099,7 +1103,6 @@ void CPlayer::CollisionMonkyBar(CMonkyBarEvent* pEvent, int nKeyOld)
 	SetPosFromArm(pBar, posArm);
 }
 
-#define SHADOWSCALE_PENDULUM	(D3DXVECTOR3(SHADOW_RADIUS, 0.2f, SHADOW_RADIUS))
 //=============================
 // 振り子処理
 //=============================
@@ -1606,7 +1609,6 @@ D3DXVECTOR3 CPlayer::GetModelPos(MODEL model)
 	return INIT_D3DVEC3;
 }
 
-#define TO_BARPOSY	(10.0f)	// 腕の位置をくっつける
 //=============================
 // 腕の座標からモデルの座標を算出
 //=============================
@@ -1622,7 +1624,6 @@ void CPlayer::SetPosFromArm(CMonkyBar* pBar, D3DXVECTOR3 posArm)
 	m_pos.z = posBar.z - fDiffZ;
 }
 
-#define ARM01_LENGTH	(-20.0f)	// 下腕の長さ
 //=============================
 // 下腕の先端座標取得
 //=============================

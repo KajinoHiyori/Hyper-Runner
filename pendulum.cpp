@@ -156,7 +156,20 @@ void CPendulum::Uninit(void)
 void CPendulum::Update(void)
 {
 	if (m_bDisp == false) return;
+
 	m_rotOld = m_rot;
+	D3DXVECTOR3 posLump = GetModelPos(MODEL_LAMP);
+	D3DXVECTOR3 vtxPos[NUM_LAMPVTX];	// 各頂点座標を格納
+	for (int nCntVtx = 0; nCntVtx < NUM_LAMPVTX; nCntVtx++)
+	{ // 初期化
+		vtxPos[nCntVtx] = INIT_D3DVEC3;
+	}
+
+	for (int nCnt = 0; nCnt < NUM_LAMPVTX; nCnt++)
+	{ // 各頂点の情報を設定
+		vtxPos[nCnt] = GetModelPos(MODEL_LAMP, m_aLumpVtxOffset[nCnt]);
+		CEffect::Create(vtxPos[nCnt], INIT_D3DVEC3, COLOR_RED, CEffect::TYPE_000, 2);
+	}
 
 	if (m_state == STATE_NONE) return;	// 待機中は早期リターン
 	m_fAngle += SWING_ADD;
@@ -166,7 +179,7 @@ void CPendulum::Update(void)
 	{
 		m_state = STATE_FRONT;
 	}
-	
+
 	if (CManager::GetCamera()->GetPosV().z >= m_pos.z + LENGTH_PENDULUM)
 	{ // 自身を破棄
 		Release();
@@ -245,14 +258,14 @@ void CPendulum::Draw(void)
 bool CPendulum::Collision(D3DXVECTOR3* pPos, D3DXVECTOR3* pRot, D3DXVECTOR3 posOld, CPlayer* pPlayer)
 {
 	if (m_bDisp == false) return false;
-
-	CManager::GetDebugProc()->Print("CPendulum state %d\n", m_state);
-
 	D3DXVECTOR3 pos = *pPos;
 	D3DXVECTOR3 rot = *pRot;
 	D3DXVECTOR3 posLamp = GetModelPos(MODEL_LAMP);
 	float fLength = sqrtf((posLamp.x - pos.x) * (posLamp.x - pos.x) + (posLamp.z - pos.z) * (posLamp.z - pos.z));
-	float fHeight = GetHeight(pos);
+	bool bLand = false;
+	bool bLandOld = false;
+	float fHeight = GetHeight(pos, &bLand);
+	float fHeightOld = GetHeight(posOld, &bLandOld);
 	float fRotX = m_fAngle + HALF_D3DXPI;
 	fRotX = AngleNormalize(fRotX);
 	CPlayer::MOVESTATE moveState = pPlayer->GetMoveState();
@@ -267,7 +280,7 @@ bool CPendulum::Collision(D3DXVECTOR3* pPos, D3DXVECTOR3* pRot, D3DXVECTOR3 posO
 		*pRot = rot;
 		return true;
 	}
-	if (fLength <= LAMP_RADIUS && pos.y < posOld.y)
+	if (fLength <= LAMP_RADIUS && pos.y < posOld.y && bLand == true && fHeightOld >= fHeight && bLandOld == false)
 	{
 		pPlayer->SetMoveState(CPlayer::MOVESTATE_PENDULUM);
 		if (posOld.y >= pos.y && fHeight >= pos.y)
@@ -343,7 +356,7 @@ float CPendulum::GetHeight(D3DXVECTOR3 pos, bool* pLand)
 		{ // 法線yが0.0fでない場合[0割り対策]
 			fHeight = ((-(pos.x - vtxPos[0 + 2].x) * nor.x - (pos.z - vtxPos[0 + 2].z) * nor.z) / nor.y) + vtxPos[0 + 2].y;
 			pDebugProc->Print("Pendulum2 %f\n", fHeight);
-			if (pLand != NULL)
+			if (pLand != NULL && pos.y <= fHeight)
 			{
 				*pLand = true;
 			}
@@ -370,7 +383,7 @@ float CPendulum::GetHeight(D3DXVECTOR3 pos, bool* pLand)
 		{ // 法線yが0.0fでない場合[0割り対策]
 			fHeight = ((-(pos.x - vtxPos[0 + 1].x) * nor.x - (pos.z - vtxPos[0 + 1].z) * nor.z) / nor.y) + vtxPos[0 + 1].y;
 			pDebugProc->Print("Pendulum1 %f\n", fHeight);
-			if (pLand != NULL)
+			if (pLand != NULL && pos.y <= fHeight)
 			{
 				*pLand = true;
 			}
