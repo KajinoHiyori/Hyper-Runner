@@ -276,7 +276,7 @@ float CField::GetHeight(D3DXVECTOR3 pos)
 //=============================
 // 行動範囲処理
 //=============================
-bool CField::OnField(D3DXVECTOR3 pos, float fRadius)
+bool CField::OnCollision(D3DXVECTOR3 pos, float fRadius)
 {
 	D3DXVECTOR3 posLocal = pos;
 	// オブジェクト情報の獲得
@@ -409,7 +409,7 @@ CField* CField::GetOnField(D3DXVECTOR3 pos, float fRadius)
 			}
 
 			// 当たり判定処理を実行
-			if (pField->OnField(pos, 0.0f) == true)
+			if (pField->OnCollision(pos, 0.0f) == true)
 			{
 				return pField;
 			}

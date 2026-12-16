@@ -131,8 +131,8 @@ HRESULT CGame::Init(void)
 	CFactory::Setter(FACTORY_START, SET_FACTORY);
 
 	// コンベアを生成
-	CConveyor::Create(D3DXVECTOR3(0.0f, 50.0f, 200.0f));
-	CConveyor::Create(D3DXVECTOR3(0.0f, 50.0f, 400.0f));
+	CConveyor::Create(D3DXVECTOR3(0.0f, 50.0f, 200.0f), true);
+	CConveyor::Create(D3DXVECTOR3(0.0f, 50.0f, 400.0f), false);
 
 	// フェーズごとの表示管理
 	m_pStageManager->DispSetter();

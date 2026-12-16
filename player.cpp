@@ -43,7 +43,7 @@
 #define NUM_DIVMOTION		(7)		// 分割時のモデル数
 #define BLEND_FRAME			(10)	// ブレンドモーションのフレーム数
 #define SHADOW_RADIUS		(2.0f)	// 影の拡大率
-#define SPEED				(3.0f)	// 移動速度
+#define SPEED_MOVE			(3.0f)	// 移動速度
 #define JUMP				(35.0f)	// ジャンプ
 #define CHANGE_X			(40.0f)	// X方向切り替え
 #define RADIUS				(15.0f)		// 半径
@@ -67,7 +67,6 @@
 #define WALL_RADIUS			(30.0f)	// 壁走り時の判定
 #define ARM01_LENGTH		(-20.0f)	// 下腕の長さ
 #define TO_BARPOSY			(10.0f)	// 腕の位置をくっつける
-#define CHANGE_GEAR			(2)		// ギア変更値
 #define SHADOW_POS			(D3DXVECTOR3(m_pos.x, m_pos.y + 1.0f, m_pos.z))	// 影の位置
 #define SHADOWSCALE_PENDULUM	(D3DXVECTOR3(SHADOW_RADIUS, 0.2f, SHADOW_RADIUS))	// 振り子時の影サイズ
 
@@ -163,7 +162,7 @@ HRESULT CPlayer::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot)
 	// 初期化
 	m_pos = pos;
 	m_posOld = pos;
-	m_fSpeed = SPEED;
+	m_fSpeed = SPEED_MOVE;
 	m_move = D3DXVECTOR3(0.0f, 0.0f, m_fSpeed);
 	m_rot = rot;
 	m_rotDest = rot;
@@ -276,7 +275,7 @@ void CPlayer::Update(void)
 	CollisionField(bOn);
 
 	// コンベアとの判定
-	CollisionConveyor();
+	CollisionConveyor(bOn);
 
 	// 走れる壁処理
 	UpdateWallRun();
@@ -364,26 +363,6 @@ void CPlayer::Draw(void)
 		m_apModel[nCntModel]->Draw();
 		
 	}
-}
-
-//=============================
-// 速度設定処理
-// bChangeUP == true : 加速
-// bChangeUP == false : 減速
-//=============================
-void CPlayer::ChangeSpeed(bool bChangeUP)
-{
-	if (bChangeUP == true)
-	{ // 加速処理
-		SpeedUp();
-	}
-	else
-	{ // 減速処理
-		SpeedDown();
-	}
-
-	// 基本速度管理
-	SpeedManager();
 }
 
 //=============================
@@ -788,7 +767,7 @@ void CPlayer::CollisionField(bool bBlock)
 			}
 
 			// 当たり判定処理を実行
-			if (pField->OnField(m_pos, RADIUS) == false || pField->GetIndex() == -1)
+			if (pField->OnCollision(m_pos, RADIUS) == false || pField->GetIndex() == -1)
 			{
 				pObject = pObjectNext;	// NULL判定を行う
 				pField = NULL;
@@ -820,13 +799,7 @@ void CPlayer::CollisionField(bool bBlock)
 	m_moveState = MOVESTATE_NONE;
 
 	// 速度補正
-	if (m_speed != SPEED_FASTRUN)
-	{
-		for (int nGear = 0; nGear < CHANGE_GEAR; nGear++)
-		{
-			ChangeSpeed(true);
-		}
-	}
+	SetSpeed(SPEED_FASTRUN);
 
 	// 角度補正
 	float fRotDiffKey = AngleNormalize(m_rotDest.x - m_rot.x);	// 差分を計算
@@ -936,13 +909,8 @@ bool CPlayer::CollisionBlock(void)
 						break;
 
 					case BLOCKIDX_SLOW:	// 鈍化
-						if (m_bOnBlock == false)
-						{ // ギアを変える
-							for (int nGear = 0; nGear < CHANGE_GEAR; nGear++)
-							{
-								ChangeSpeed(false);
-							}
-						}
+						// 速度補正
+						SetSpeed(SPEED_SLOWWALK);
 						m_bJump = false;
 						m_bOnBlock = true; 
 						bHeightAll = true;
@@ -954,13 +922,8 @@ bool CPlayer::CollisionBlock(void)
 						break;
 
 					default:	// 通常
-						if (m_speed != SPEED_FASTRUN)
-						{
-							for (int nGear = 0; nGear < CHANGE_GEAR; nGear++)
-							{
-								ChangeSpeed(true);
-							}
-						}
+						// 速度補正
+						SetSpeed(SPEED_FASTRUN);
 						m_bJump = false;
 						m_bOnBlock = true;
 						m_moveState = MOVESTATE_NONE;
@@ -1071,17 +1034,12 @@ bool CPlayer::CollisionBlock(void)
 //=============================
 // コンベア処理
 //=============================
-bool CPlayer::CollisionConveyor(void)
+bool CPlayer::CollisionConveyor(bool bBlock)
 {
-	bool bColl = false;
-	bool bCollAll = false;
-	bool bHeight = false;
-	bool bHeightAll = false;
-	float fHeight = 0.0f;
-	bool bHead = false;
-	float fHead = 0.0f;
-	bool bLeft = false;
-	bool bRight = false;
+	if (bBlock == true || m_moveState == MOVESTATE_PENDULUM) return false;	// ブロックの上||振り子上にいる場合早期リターン
+
+	CConveyor* pConveyor = NULL;
+	bool bOnField = false;
 
 	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
 	{
@@ -1098,100 +1056,69 @@ bool CPlayer::CollisionConveyor(void)
 				pObject = pObjectNext;	// NULL判定を行う
 				continue;
 			}
-			// ブロックの場合
-			CConveyor* pConveyor = static_cast<CConveyor*>(pObject);
+			// コンベアの場合
+			pConveyor = static_cast<CConveyor*>(pObject);
+
+			// ゲーム画面での管理
 			if (pConveyor->GetDisp() == false)
 			{
 				pObject = pObjectNext;	// NULL判定を行う
+				pConveyor = NULL;
 				continue;
 			}
 
-			D3DXVECTOR3 posBlock = pConveyor->GetPosition();
-			D3DXVECTOR3 vtxMax = pConveyor->GetVtxMax();
-			D3DXVECTOR3 vtxMin = pConveyor->GetVtxMin();
-			bool bDir = pConveyor->GetDirection();
 			// 当たり判定処理を実行
-			D3DXVECTOR3 pos = m_pos;
-
-			if (pConveyor->Collision(&pos, m_posOld, m_fRadius, MARGINE))
+			if (pConveyor->OnCollision(m_pos, RADIUS) == false)
 			{
-				bHeight = pConveyor->CollisionHeight(m_pos, m_posOld, HEIGHT, MARGINE, false);
-				bCollAll = true;
-				if (bHeight == true)
-				{ // ブロックに乗り上げる
-					fHeight = posBlock.y + vtxMax.y;
-					// 角度補正
-					float fRotDiffKey = AngleNormalize(m_rotDest.x - m_rot.x);	// 差分を計算
-					m_rot.x += (fRotDiffKey)*CORRECTION_ROT;
-					m_rot.x = AngleNormalize(m_rot.x);
-					m_bJump = false;
-					m_bOnBlock = true;
-					bHeightAll = true;
-					m_moveState = MOVESTATE_NONE;
-					m_pos.y = fHeight;
-					// 設置時のモーション管理
-					SetBlockMotion();
-					return true;
-					
-				}
+				pObject = pObjectNext;	// NULL判定を行う
+				pConveyor = NULL;
+				continue;
 			}
-
+			else
+			{
+				bOnField = true;
+				break;
+			}
 			pObject = pObjectNext;	// NULL判定を行う
 		}
+
+		if (bOnField == true)break;
 	}
 
-	if (bCollAll == false) return false;
+	if (pConveyor == NULL) return false;
 
-	// 座標を更新
-	if (bHeightAll == true)
-	{ // ブロック状にいる
-		m_pos.y = fHeight;
-		// 設置時のモーション管理
-		SetBlockMotion();
-		m_bOnBlock = true;
-		return true;
-	}
-	else if (bHead == true)
-	{ // ブロックに頭をぶつける
-		m_pos.y = fHead;
-		return false;
-	}
+	float fHeight = pConveyor->GetHeight(m_pos);
+	if (m_pos.y > fHeight)return false;
+#ifdef ENABLE_KNOCKBACK
+	if (m_bKockbackOld == false && m_bKockback == true)return false;
+#endif
 
-	// ライン切り替え
-	int nChangeDir = 0;	// 移動方向
-	if (bLeft == true)
-	{
-		if (m_nLine == LINE_LEFT)
-		{
-			nChangeDir = 0;
-		}
-		else
-		{
-			m_nLineOld = m_nLine;
-			m_nLine--;
-			nChangeDir = -1;
-		}
-		// 列切り替え処理
-		ChangeLine(nChangeDir);
-	}
-	else if (bRight == true)
-	{
-		if (m_nLine == LINE_RIGHT)
-		{
-			nChangeDir = 0;
-		}
-		else
-		{
-			m_nLineOld = m_nLine;
-			m_nLine++;
-			nChangeDir = 1;
-		}
+	// 設置処理
+	m_move.y = 0.0f;
+	m_bJump = false;
+	m_pos.y = fHeight;
+	m_moveState = MOVESTATE_NONE;
 
-		// 列切り替え処理
-		ChangeLine(nChangeDir);
+	// 角度補正
+	float fRotDiffKey = AngleNormalize(m_rotDest.x - m_rot.x);	// 差分を計算
+	m_rot.x += (fRotDiffKey)*CORRECTION_ROT;
+	m_rot.x = AngleNormalize(m_rot.x);
+
+	// 移動方向に合わせて速度変更
+	bool bDir = pConveyor->GetDirection();
+	if (bDir == true)
+	{ // 加速
+		SetSpeed(SPEED_FASTESTRUN);
+	}
+	else if (bDir == false)
+	{ // 減速
+		SetSpeed(SPEED_SLOWWALK);
 	}
 
-	return false;
+	// 接地時のモーション管理
+	SetMoveMotion();
+
+	return true;
 }
 
 //=============================
@@ -1606,82 +1533,55 @@ void CPlayer::SetJumpMotion(void)
 //=============================
 // 加速管理
 //=============================
-void CPlayer::SpeedUp(void)
+void CPlayer::SetSpeed(SPEED speed)
 {
-	if (m_speed == SPEED_FASTESTRUN) return;	// これ以上加速しない
+	if (m_speed == speed) return;
 
-	switch (m_speed)
-	{
-	case SPEED_SLOWWALK:	// 遅く歩く
-		m_speed = SPEED_FASTWALK;
+	if (speed > m_speed)
+	{ // 加速処理
+		switch (speed)
+		{
+		case SPEED_FASTRUN:	// 早く走る
+			m_speed = SPEED_FASTRUN;
 #ifdef ENABLE_CHANGEFRAME
-		m_apMotion[DIV_MOTION_UNDER]->SetFrame(MOTIONUNDER_WALK, FASTWALK_FRAME);
-#endif // ENABLE_CHANGEFRAME
-
-		break;
-
-	case SPEED_FASTWALK:	// 早く歩く
-		m_speed = SPEED_SLOWRUN;
-#ifdef ENABLE_CHANGEFRAME
-		m_apMotion[DIV_MOTION_UNDER]->ChangeFrame(MOTIONUNDER_RUN, SLOWRUN_FRAME);
-		#endif
-		m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_RUN, SLOWWALK_FRAME);
-		break;
-
-	case SPEED_SLOWRUN:	// 遅く走る
-		m_speed = SPEED_FASTRUN;
-#ifdef ENABLE_CHANGEFRAME
-		m_apMotion[DIV_MOTION_UNDER]->SetFrame(MOTIONUNDER_RUN, FASTRUN_FRAME);
+			m_apMotion[DIV_MOTION_UNDER]->SetFrame(MOTIONUNDER_RUN, FASTRUN_FRAME);
 #endif
-		break;
+			// 歩きモーションから変更
+			//m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_RUN, SLOWWALK_FRAME);
+			break;
 
-	case SPEED_FASTRUN:	// 早く走る
-		m_speed = SPEED_FASTESTRUN;
+		case SPEED_FASTESTRUN:	// 最速で走る
+			m_speed = SPEED_FASTESTRUN;
 #ifdef ENABLE_CHANGEFRAME
-		m_apMotion[DIV_MOTION_UNDER]->SetFrame(MOTIONUNDER_RUN, FASTEST_RUN);
+			m_apMotion[DIV_MOTION_UNDER]->SetFrame(MOTIONUNDER_RUN, FASTEST_RUN);
 #endif
-		break;
+			break;
+		}
 	}
-}
-
-//=============================
-// 減速管理
-//=============================
-void CPlayer::SpeedDown(void)
-{
-	if (m_speed == SPEED_SLOWWALK) return;	// これ以上減速しない
-
-	switch (m_speed)
-	{
-	case SPEED_FASTWALK:	// 早く歩く
-		m_speed = SPEED_SLOWWALK;
+	else if (speed < m_speed)
+	{ // 減速処理
+		switch (speed)
+		{
+		case SPEED_SLOWWALK:	// 遅く歩く
+			m_speed = SPEED_SLOWWALK;
 #ifdef ENABLE_CHANGEFRAME
-		m_apMotion[DIV_MOTION_UNDER]->SetFrame(MOTIONUNDER_WALK, SLOWWALK_FRAME);
-		#endif
-		break;
-
-	case SPEED_SLOWRUN:	// 遅く走る
-		m_speed = SPEED_FASTWALK;
-#ifdef ENABLE_CHANGEFRAME
-		m_apMotion[DIV_MOTION_UNDER]->ChangeFrame(MOTIONUNDER_WALK, FASTWALK_FRAME);
+			m_apMotion[DIV_MOTION_UNDER]->SetFrame(MOTIONUNDER_RUN, FASTEST_RUN);
 #endif
-		m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_WALK, SLOWWALK_FRAME);
-		break;
+			// 走りモーションから変更
+			//m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_WALK, SLOWWALK_FRAME);
+			break;
 
-	case SPEED_FASTRUN:	// 早く走る
-		m_speed = SPEED_SLOWRUN;
+		case SPEED_FASTRUN:	// 早く走る
+			m_speed = SPEED_FASTRUN;
 #ifdef ENABLE_CHANGEFRAME
-		m_apMotion[DIV_MOTION_UNDER]->SetFrame(MOTIONUNDER_RUN, SLOWRUN_FRAME);
+			m_apMotion[DIV_MOTION_UNDER]->SetFrame(MOTIONUNDER_RUN, SLOWRUN_FRAME);
 #endif
-		break;
-
-	case SPEED_FASTESTRUN:	// 最速で走る
-		m_speed = SPEED_FASTRUN;
-#ifdef ENABLE_CHANGEFRAME
-		m_apMotion[DIV_MOTION_UNDER]->SetFrame(MOTIONUNDER_RUN, FASTRUN_FRAME);
-#endif
-		break;
+			break;
+		}
 	}
+
+	// 基本速度変更
+	SpeedManager();
 }
 
 //=============================
@@ -1716,10 +1616,10 @@ void CPlayer::MonkyStateManager(int nKeyOld)
 //=============================
 void CPlayer::SetMoveMotion(void)
 {
-	if (m_pos.y < m_posOld.y)
+	if (m_apMotion[DIV_MOTION_UNDER]->GetBlendType() != MOTIONUNDER_RUN)
 	{ // 移動モーションに戻す
 		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, BLEND_FRAME);
-		if (m_speed >= SPEED_SLOWRUN)
+		if (m_speed >= SPEED_FASTRUN)
 		{
 			m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_RUN, true, BLEND_FRAME);
 		}
@@ -1749,7 +1649,7 @@ void CPlayer::SetBlockMotion(void)
 	if (m_bOnBlock == true && m_bOnBlockOld == false)
 	{ // 移動モーションに戻す
 		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, BLEND_FRAME);
-		if (m_speed >= SPEED_SLOWRUN)
+		if (m_speed >= SPEED_FASTRUN)
 		{
 			m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_RUN, true, BLEND_FRAME);
 		}

@@ -167,7 +167,7 @@ void CShadow::SetPosition(D3DXVECTOR3 pos)
 			pField = static_cast<CField*>(pObject);
 
 			// ìñÇΩÇËîªíËèàóùÇé¿çs
-			if (pField->OnField(pos, CObject3D::GetDepth()) == false)
+			if (pField->OnCollision(pos, CObject3D::GetDepth()) == false)
 			{
 				pObject = pObjectNext;	// NULLîªíËÇçsÇ§
 				pField = NULL;

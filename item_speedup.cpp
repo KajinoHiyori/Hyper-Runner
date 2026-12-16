@@ -112,7 +112,8 @@ void CSpeedUP::Draw(void)
 //=============================
 void CSpeedUP::Release (CPlayer* pPlayer)
 {
-	pPlayer->ChangeSpeed(true);
+	// 速度変更
+	pPlayer->SetSpeed(CPlayer::SPEED_FASTESTRUN);
 
 	// アイテムを破棄
 	CItem::Release();

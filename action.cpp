@@ -394,7 +394,7 @@ void CAction::CollisionField(void)
 			}
 
 			// “–‚½‚è”»’èˆ—‚ğÀs
-			if (pField->OnField(pos, RADIUS) == false)
+			if (pField->OnCollision(pos, RADIUS) == false)
 			{
 				pObject = pObjectNext;	// NULL”»’è‚ğs‚¤
 				pField = NULL;

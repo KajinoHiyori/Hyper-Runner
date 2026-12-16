@@ -85,7 +85,7 @@ public:
 	float GetWidth(void) { return m_fWidth; }
 	float GetDepth(void) { return m_fDepth; }
 	int GetIndex(void) { return m_nIdx; }
-	bool OnField(D3DXVECTOR3 pos, float fRadius);
+	bool OnCollision(D3DXVECTOR3 pos, float fRadius);
 	void SetState(STATE state);
 	bool GetEnableSide(bool bDir);
 	STATE GetState(void) { return m_state; }

@@ -496,7 +496,7 @@ void CBlock::CollisionField(void)
 			}
 
 			// “–‚½‚è”»’èˆ—‚ğÀs
-			if (pField->OnField(pos, RADIUS) == false || pField->GetIndex() == -1)
+			if (pField->OnCollision(pos, RADIUS) == false || pField->GetIndex() == -1)
 			{
 				pObject = pObjectNext;	// NULL”»’è‚ğs‚¤
 				pField = NULL;

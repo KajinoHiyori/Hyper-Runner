@@ -101,8 +101,6 @@ public:
 	typedef enum
 	{
 		SPEED_SLOWWALK = 1,		// íxÇ≠ï‡Ç≠
-		SPEED_FASTWALK,			// ëÅÇ≠ï‡Ç≠
-		SPEED_SLOWRUN = 4,		// íxÇ≠ëñÇÈ
 		SPEED_FASTRUN = 7,		// ëÅÇ≠ëñÇÈ
 		SPEED_FASTESTRUN = 10,	// ç≈ë¨Ç≈ëñÇÈ
 	}SPEED;
@@ -150,8 +148,8 @@ public:
 	bool GetJump(void) { return m_bJump; }
 	void SetMoveState(MOVESTATE state) { m_moveState = state; }
 	MOVESTATE GetMoveState(void) { return m_moveState; }
-	void ChangeSpeed(bool bChangeUP);
 	D3DXMATRIX GetRightarmMtx(void);
+	void SetSpeed(SPEED speed);
 
 private:
 	void UpdateTitle(void);
@@ -169,7 +167,7 @@ private:
 	void CollisionField(bool bBlock);
 	void CollisionDeadZone(CDeadZone* pDeadZone);
 	bool CollisionBlock(void);
-	bool CollisionConveyor(void);
+	bool CollisionConveyor(bool bBlock);
 	CMonkyBarEvent* CollisionArea(void);
 	void CollisionMonkyBar(CMonkyBarEvent* pEvent, int nKeyOld);
 	void CollisionPendulum(void);
@@ -180,8 +178,6 @@ private:
 	void ChangeWallRun(bool bSide);
 	void CollisionGoal(CGoal* pGoal);
 	void SetJumpMotion(void);
-	void SpeedUp(void);
-	void SpeedDown(void);
 	void SpeedManager(void);
 	void MonkyStateManager(int nKeyOld);
 	void SetMoveMotion(void);

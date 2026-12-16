@@ -112,7 +112,8 @@ void CSpeedDown::Draw(void)
 //=============================
 void CSpeedDown::Release (CPlayer* pPlayer)
 {
-	pPlayer->ChangeSpeed(false);
+	// 速度変更
+	pPlayer->SetSpeed(CPlayer::SPEED_SLOWWALK);
 
 	// アイテムを破棄
 	CItem::Release();
