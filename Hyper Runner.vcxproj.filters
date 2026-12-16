@@ -336,6 +336,9 @@
     <ClCompile Include="wallrun.cpp">
       <Filter>moveAction\cpp</Filter>
     </ClCompile>
+    <ClCompile Include="conveyor.cpp">
+      <Filter>moveAction\cpp</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="color.h">
@@ -540,6 +543,9 @@
       <Filter>object\inheritance\h</Filter>
     </ClInclude>
     <ClInclude Include="wallrun.h">
+      <Filter>moveAction\h</Filter>
+    </ClInclude>
+    <ClInclude Include="conveyor.h">
       <Filter>moveAction\h</Filter>
     </ClInclude>
   </ItemGroup>

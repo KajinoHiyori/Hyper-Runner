@@ -24,6 +24,7 @@
 #include "wallrun.h"
 #include "monkybarevent.h"
 #include "pendulum.h"
+#include "conveyor.h"
 
 //=============================
 // マクロ定義
@@ -136,6 +137,7 @@ void CStageManager::DispSetter(void)
 	CWallRun* pWallRun = NULL;
 	CMonkyBarEvent* pMonkybarEvent = NULL;
 	CPendulum* pPendulum = NULL;
+	CConveyor* pConveyor = NULL;
 
 	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
 	{
@@ -180,6 +182,11 @@ void CStageManager::DispSetter(void)
 			case CObject::TYPE_PENDULUM:	// 振り子
 				pPendulum = static_cast<CPendulum*>(pObject);
 				pPendulum->SetDispIdx(Judgement(pPendulum->GetPosition().z - LENGTH_PENDULUM));
+				break;
+
+			case CObject::TYPE_CONVEYOR:	// コンベア
+				pConveyor = static_cast<CConveyor*>(pObject);
+				pConveyor->SetDispIdx(Judgement(pConveyor->GetPosition().z - pConveyor->GetDepth()));
 				break;
 
 			default:
@@ -241,6 +248,11 @@ void CStageManager::DispManager(void)
 			case CObject::TYPE_PENDULUM:	// 振り子
 				// 表示管理
 				DispFlag(static_cast<CPendulum*>(pObject));
+				break;
+
+			case CObject::TYPE_CONVEYOR:	// コンベア
+				// 表示管理
+				DispFlag(static_cast<CConveyor*>(pObject));
 				break;
 
 			default:

@@ -1,11 +1,11 @@
 //==========================================
 // 
-// シャッター処理[shutter.h]
+// コンベア処理[conveyor.h]
 // Author : Kajino Hiyori
 // 
 //==========================================
-#ifndef _SHUTTER_H_
-#define _SHUTTER_H_
+#ifndef _CONVEYOR_H_
+#define _CONVEYOR_H_
 
 //=============================
 // インクルードファイル
@@ -18,6 +18,7 @@
 //=============================
 // マクロ定義
 //=============================
+#define NUM_ROLLER	(10)	// 1ブロック当たりの必要本数
 
 //=============================
 // 前方宣言
@@ -25,37 +26,27 @@
 class CPlayer;	// プレイヤークラス
 
 //=============================
-// シャッタークラス
+// コンベアクラス
 //=============================
-class CShutter : public CObject
+class CConveyor : public CObject
 {
 public:
-	// モデルの種類
-	typedef enum
-	{
-		TYPE_FRAME = 0,	// 外枠
-		TYPE_SHUTTER,	// シャッター
-		TYPE_MAX
-	}TYPE;
-
-	// シャッター状態
-	typedef enum
-	{
-		STATE_CLOSED = 0,	// 閉まっている
-		STATE_UP,			// シャッターが上がる
-		STATE_OPEND,		// 開いている
-	}STATE;
-
-	CShutter();
-	~CShutter();
-	static CShutter* Create(D3DXVECTOR3 pos);
+	CConveyor();
+	~CConveyor();
+	static CConveyor* Create(D3DXVECTOR3 pos);
 	HRESULT Init(void) { return E_FAIL; }
 	HRESULT Init(D3DXVECTOR3 pos);
 	void Uninit(void);
 	void Update(void);
 	void Draw(void);
+	bool Collision(D3DXVECTOR3* pPos, D3DXVECTOR3 posOld, float fRadius, float fMargin);
+	bool CollisionHeight(D3DXVECTOR3 pos, D3DXVECTOR3 posOld, float fHeight, float fMargin, bool bCollision);
+	D3DXVECTOR3 GetVtxMax(void);
+	D3DXVECTOR3 GetVtxMin(void);
+	float GetDepth(void) { return m_fDepth; }
 	void SetPosition(D3DXVECTOR3 pos) { m_pos = pos; }
 	D3DXVECTOR3 GetPosition(void) { return m_pos; }
+	bool GetDirection(void) { return m_bDir; }
 	void SetDispIdx(int nIdx) { m_nDispIdx = nIdx; }
 	int GetDispIdx(void) { return m_nDispIdx; }
 	bool GetDisp(void) { return m_bDisp; }
@@ -63,15 +54,17 @@ public:
 	static int GetNumAll(void) { return m_nNumAll; }
 
 private:
-	void UpdateState(CPlayer* pPlayer);
-	void StateManager(void);
-	CModelX* m_apModelX[TYPE_MAX];	// モデル情報
+	CModelX* m_apRoller[NUM_ROLLER];	// モデル情報
 	D3DXVECTOR3 m_pos;	// 位置
-	STATE m_state;		// シャッター状態
+	D3DXVECTOR3 m_rot;	// 角度
+	float m_fWidth;		// 横幅
+	float m_fDepth;		// 奥行き
+	float m_fLength;	// 対角線の長さ
+	float m_fAngle;		// 対角線の角度
+	bool m_bDir;		// 回転方向[true : 加速 / false : 減速]
 	int m_nDispIdx;		// 表示管理
 	bool m_bDisp;		// 表示管理
-	static int m_nNumAll;	// シャッターの総数
-	static const char* m_apFilePath[TYPE_MAX];	// シャッターのモデルパス
+	static int m_nNumAll;	// コンベアの総数
 };
 
 #endif

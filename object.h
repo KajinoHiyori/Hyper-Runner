@@ -37,6 +37,7 @@ public:
 		TYPE_ACTION,		// アクション
 		TYPE_FIELD,			// 地面
 		TYPE_BLOCK,			// ブロック
+		TYPE_CONVEYOR,		// コンベア
 		TYPE_FACTORY,		// 工場
 		TYPE_SHUTTER,		// シャッター
 		TYPE_WALL,			// 壁

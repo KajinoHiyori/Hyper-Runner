@@ -169,6 +169,7 @@ private:
 	void CollisionField(bool bBlock);
 	void CollisionDeadZone(CDeadZone* pDeadZone);
 	bool CollisionBlock(void);
+	bool CollisionConveyor(void);
 	CMonkyBarEvent* CollisionArea(void);
 	void CollisionMonkyBar(CMonkyBarEvent* pEvent, int nKeyOld);
 	void CollisionPendulum(void);
@@ -177,8 +178,8 @@ private:
 	bool CrushWallRun(void);
 	void CollisionSideWallRun(void);
 	void ChangeWallRun(bool bSide);
-
 	void CollisionGoal(CGoal* pGoal);
+	void SetJumpMotion(void);
 	void SpeedUp(void);
 	void SpeedDown(void);
 	void SpeedManager(void);

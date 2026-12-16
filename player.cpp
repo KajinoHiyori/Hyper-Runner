@@ -29,6 +29,7 @@
 #include "field.h"
 #include "deadzone.h"
 #include "block.h"
+#include "conveyor.h"
 #include "monkybar.h"
 #include "monkybarevent.h"
 #include "pendulum.h"
@@ -270,9 +271,12 @@ void CPlayer::Update(void)
 
 	// ブロックとの判定
 	bool bOn = CollisionBlock();
-
+	
 	// 地面との判定
 	CollisionField(bOn);
+
+	// コンベアとの判定
+	CollisionConveyor();
 
 	// 走れる壁処理
 	UpdateWallRun();
@@ -740,9 +744,8 @@ void CPlayer::ChangeLine(int nChangeDir)
 	m_bJump = true;
 	m_moveState = MOVESTATE_READY;
 
-	// 下半身でジャンプモーションを設定
-	m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_JUMP, true, BLEND_FRAME);
-	m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_JUMP, true, BLEND_FRAME);
+	// ジャンプモーションを設定
+	SetJumpMotion();
 }
 
 //=============================
@@ -918,8 +921,8 @@ bool CPlayer::CollisionBlock(void)
 					case BLOCKIDX_BOUND:	// バウンドブロック
 						m_move.y = BOUND_HEIGHT;
 						pBlock->SetBound();
-						m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_JUMP, true, BLEND_FRAME);
-						m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_JUMP, true, BLEND_FRAME);
+						// ジャンプモーションを設定
+						SetJumpMotion();
 						break;
 
 					case BLOCKIDX_TOLEFT:	// 左に移動
@@ -1060,9 +1063,134 @@ bool CPlayer::CollisionBlock(void)
 	if (m_bOnBlockOld == true && m_bOnBlock == false)
 	{
 		m_moveState = MOVESTATE_READY;
-		//m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_FALLX, true, BLEND_FRAME);
 		m_bJump = true;
 	}
+	return false;
+}
+
+//=============================
+// コンベア処理
+//=============================
+bool CPlayer::CollisionConveyor(void)
+{
+	bool bColl = false;
+	bool bCollAll = false;
+	bool bHeight = false;
+	bool bHeightAll = false;
+	float fHeight = 0.0f;
+	bool bHead = false;
+	float fHead = 0.0f;
+	bool bLeft = false;
+	bool bRight = false;
+
+	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
+	{
+		CObject* pObject = GetTop(nCntPriority);	// 先頭アドレスを取得
+
+		while (pObject != NULL)
+		{ // 次のオブジェクトがある限りループ
+			CObject* pObjectNext = pObject->GetNext();	// 次のオブジェクトへのポインタを設定
+			bool bOneCollision = false;
+
+			// オブジェクトとの当たり判定
+			if (pObject->GetType() != CObject::TYPE_CONVEYOR)
+			{
+				pObject = pObjectNext;	// NULL判定を行う
+				continue;
+			}
+			// ブロックの場合
+			CConveyor* pConveyor = static_cast<CConveyor*>(pObject);
+			if (pConveyor->GetDisp() == false)
+			{
+				pObject = pObjectNext;	// NULL判定を行う
+				continue;
+			}
+
+			D3DXVECTOR3 posBlock = pConveyor->GetPosition();
+			D3DXVECTOR3 vtxMax = pConveyor->GetVtxMax();
+			D3DXVECTOR3 vtxMin = pConveyor->GetVtxMin();
+			bool bDir = pConveyor->GetDirection();
+			// 当たり判定処理を実行
+			D3DXVECTOR3 pos = m_pos;
+
+			if (pConveyor->Collision(&pos, m_posOld, m_fRadius, MARGINE))
+			{
+				bHeight = pConveyor->CollisionHeight(m_pos, m_posOld, HEIGHT, MARGINE, false);
+				bCollAll = true;
+				if (bHeight == true)
+				{ // ブロックに乗り上げる
+					fHeight = posBlock.y + vtxMax.y;
+					// 角度補正
+					float fRotDiffKey = AngleNormalize(m_rotDest.x - m_rot.x);	// 差分を計算
+					m_rot.x += (fRotDiffKey)*CORRECTION_ROT;
+					m_rot.x = AngleNormalize(m_rot.x);
+					m_bJump = false;
+					m_bOnBlock = true;
+					bHeightAll = true;
+					m_moveState = MOVESTATE_NONE;
+					m_pos.y = fHeight;
+					// 設置時のモーション管理
+					SetBlockMotion();
+					return true;
+					
+				}
+			}
+
+			pObject = pObjectNext;	// NULL判定を行う
+		}
+	}
+
+	if (bCollAll == false) return false;
+
+	// 座標を更新
+	if (bHeightAll == true)
+	{ // ブロック状にいる
+		m_pos.y = fHeight;
+		// 設置時のモーション管理
+		SetBlockMotion();
+		m_bOnBlock = true;
+		return true;
+	}
+	else if (bHead == true)
+	{ // ブロックに頭をぶつける
+		m_pos.y = fHead;
+		return false;
+	}
+
+	// ライン切り替え
+	int nChangeDir = 0;	// 移動方向
+	if (bLeft == true)
+	{
+		if (m_nLine == LINE_LEFT)
+		{
+			nChangeDir = 0;
+		}
+		else
+		{
+			m_nLineOld = m_nLine;
+			m_nLine--;
+			nChangeDir = -1;
+		}
+		// 列切り替え処理
+		ChangeLine(nChangeDir);
+	}
+	else if (bRight == true)
+	{
+		if (m_nLine == LINE_RIGHT)
+		{
+			nChangeDir = 0;
+		}
+		else
+		{
+			m_nLineOld = m_nLine;
+			m_nLine++;
+			nChangeDir = 1;
+		}
+
+		// 列切り替え処理
+		ChangeLine(nChangeDir);
+	}
+
 	return false;
 }
 
@@ -1179,6 +1307,8 @@ void CPlayer::CollisionPendulum(void)
 					{
 						m_pShadowST->SetScale();
 					}
+					// ジャンプモーションを設定
+					SetJumpMotion();
 				}
 				else
 				{
@@ -1372,9 +1502,8 @@ void CPlayer::CollisionSideWallRun(void)
 			{
 				m_move.x = -MOVE_WALLRUN;
 			}
-			// モーション更新
-			m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_JUMP, true, BLEND_FRAME);
-			m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_JUMP, true, BLEND_FRAME);
+			// ジャンプモーションを設定
+			SetJumpMotion();
 
 			m_bStick = false;
 			m_bJump = true;
@@ -1443,8 +1572,7 @@ void CPlayer::ChangeWallRun(bool bSide)
 				}
 
 				// モーション更新
-				m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_JUMP, true, BLEND_FRAME);
-				m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_JUMP, true, BLEND_FRAME);
+				SetJumpMotion();
 				bLoop = true;
 				break;
 			}
@@ -1464,6 +1592,15 @@ void CPlayer::CollisionGoal(CGoal* pGoal)
 	{
 		pFade->SetFade(CFade::TYPE_ALPHA, SCREEN_CENTER, COLOR_WHITE, CScene::MODE_RESULT);
 	}
+}
+
+//=============================
+// ジャンプモーション設定処理
+//=============================
+void CPlayer::SetJumpMotion(void)
+{
+	m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_JUMP, true, BLEND_FRAME);
+	m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_JUMP, true, BLEND_FRAME);
 }
 
 //=============================

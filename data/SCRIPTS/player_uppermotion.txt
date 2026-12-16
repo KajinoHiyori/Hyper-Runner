@@ -654,7 +654,7 @@ MOTIONSET
 	NUM_KEY = 7		# ÉLÅ[êî
 
 	KEYSET			# --- << KEY : 0 / 7 >> ---
-		FRAME = 10
+		FRAME = 5
 		KEY	# ----- [ 7 ] -----
 			POS = 0.00 0.00 0.00
 			ROT = 0.00 0.00 0.00
@@ -692,7 +692,7 @@ MOTIONSET
 	END_KEYSET
 
 	KEYSET			# --- << KEY : 1 / 7 >> ---
-		FRAME = 10
+		FRAME = 5
 		KEY	# ----- [ 7 ] -----
 			POS = 0.00 0.00 0.00
 			ROT = -0.09 0.00 0.00
@@ -730,7 +730,7 @@ MOTIONSET
 	END_KEYSET
 
 	KEYSET			# --- << KEY : 2 / 7 >> ---
-		FRAME = 10
+		FRAME = 5
 		KEY	# ----- [ 7 ] -----
 			POS = 0.00 0.00 0.00
 			ROT = -0.09 0.00 0.00
@@ -768,7 +768,7 @@ MOTIONSET
 	END_KEYSET
 
 	KEYSET			# --- << KEY : 3 / 7 >> ---
-		FRAME = 10
+		FRAME = 5
 		KEY	# ----- [ 7 ] -----
 			POS = 0.00 0.00 0.00
 			ROT = -0.09 0.00 0.00
@@ -806,7 +806,7 @@ MOTIONSET
 	END_KEYSET
 
 	KEYSET			# --- << KEY : 4 / 7 >> ---
-		FRAME = 10
+		FRAME = 5
 		KEY	# ----- [ 7 ] -----
 			POS = 0.00 0.00 0.00
 			ROT = -0.09 0.00 0.00
@@ -844,7 +844,7 @@ MOTIONSET
 	END_KEYSET
 
 	KEYSET			# --- << KEY : 5 / 7 >> ---
-		FRAME = 10
+		FRAME = 5
 		KEY	# ----- [ 7 ] -----
 			POS = 0.00 0.00 0.00
 			ROT = -0.09 0.00 0.00
@@ -882,7 +882,7 @@ MOTIONSET
 	END_KEYSET
 
 	KEYSET			# --- << KEY : 6 / 7 >> ---
-		FRAME = 10
+		FRAME = 5
 		KEY	# ----- [ 7 ] -----
 			POS = 0.00 0.00 0.00
 			ROT = -0.09 0.00 0.00

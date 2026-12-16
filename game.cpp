@@ -33,6 +33,7 @@
 #include "factory.h"
 #include "shutter.h"
 #include "wallrun.h"
+#include "conveyor.h"
 
 //=============================
 // 静的メンバ変数宣言
@@ -129,7 +130,9 @@ HRESULT CGame::Init(void)
 	// 工場を生成
 	CFactory::Setter(FACTORY_START, SET_FACTORY);
 
-	// 走れる壁を生成
+	// コンベアを生成
+	CConveyor::Create(D3DXVECTOR3(0.0f, 50.0f, 200.0f));
+	CConveyor::Create(D3DXVECTOR3(0.0f, 50.0f, 400.0f));
 
 	// フェーズごとの表示管理
 	m_pStageManager->DispSetter();
