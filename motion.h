@@ -85,6 +85,7 @@ private:
 	int m_nKey;			// 現在のキー数
 	int m_nCounter;		// モーションカウンター
 	bool	m_bFinish;		// モーションの終了フラグ
+	bool	m_bUpdate;		// 更新管理
 	// 通常時のブレンド=====================================
 	bool	m_bBlend;		// ブレンド状態の管理
 	int		m_nTypeBlend;	// ブレンドモーションの種類

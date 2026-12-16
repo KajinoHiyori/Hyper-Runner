@@ -742,6 +742,7 @@ void CPlayer::ChangeLine(int nChangeDir)
 
 	// 下半身でジャンプモーションを設定
 	m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_JUMP, true, BLEND_FRAME);
+	m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_JUMP, true, BLEND_FRAME);
 }
 
 //=============================
@@ -918,6 +919,7 @@ bool CPlayer::CollisionBlock(void)
 						m_move.y = BOUND_HEIGHT;
 						pBlock->SetBound();
 						m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_JUMP, true, BLEND_FRAME);
+						m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_JUMP, true, BLEND_FRAME);
 						break;
 
 					case BLOCKIDX_TOLEFT:	// 左に移動
@@ -1058,7 +1060,7 @@ bool CPlayer::CollisionBlock(void)
 	if (m_bOnBlockOld == true && m_bOnBlock == false)
 	{
 		m_moveState = MOVESTATE_READY;
-		m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_FALLX, true, BLEND_FRAME);
+		//m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_FALLX, true, BLEND_FRAME);
 		m_bJump = true;
 	}
 	return false;
@@ -1110,6 +1112,7 @@ void CPlayer::CollisionMonkyBar(CMonkyBarEvent* pEvent, int nKeyOld)
 
 	if (m_apMotion[DIV_MOTION_UPPER]->GetType() != MOTIONUPPER_MONKYBAR && m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_MONKYBAR)
 	{ // モーション切り替え
+		m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_FALLX, false, BLEND_FRAME);
 		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_MONKYBAR, false, BLEND_FRAME);
 		m_moveState = MOVESTATE_MONKY_LEFT;
 	}
@@ -1371,7 +1374,8 @@ void CPlayer::CollisionSideWallRun(void)
 			}
 			// モーション更新
 			m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_JUMP, true, BLEND_FRAME);
-			m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, BLEND_FRAME);
+			m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_JUMP, true, BLEND_FRAME);
+
 			m_bStick = false;
 			m_bJump = true;
 		}
@@ -1439,7 +1443,7 @@ void CPlayer::ChangeWallRun(bool bSide)
 				}
 
 				// モーション更新
-				m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, BLEND_FRAME);
+				m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_JUMP, true, BLEND_FRAME);
 				m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_JUMP, true, BLEND_FRAME);
 				bLoop = true;
 				break;
@@ -1577,6 +1581,7 @@ void CPlayer::SetMoveMotion(void)
 {
 	if (m_pos.y < m_posOld.y)
 	{ // 移動モーションに戻す
+		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, BLEND_FRAME);
 		if (m_speed >= SPEED_SLOWRUN)
 		{
 			m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_RUN, true, BLEND_FRAME);
@@ -1606,6 +1611,7 @@ void CPlayer::SetBlockMotion(void)
 {
 	if (m_bOnBlock == true && m_bOnBlockOld == false)
 	{ // 移動モーションに戻す
+		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, BLEND_FRAME);
 		if (m_speed >= SPEED_SLOWRUN)
 		{
 			m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_RUN, true, BLEND_FRAME);

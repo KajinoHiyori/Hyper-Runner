@@ -27,6 +27,7 @@ CMotion::CMotion()
 	m_nKey = 0;			// 現在のキー数
 	m_nCounter = 0;		// モーションカウンター
 	m_bFinish = false;	// モーションの終了フラグ
+	m_bUpdate = true;		// 更新管理
 	m_bBlend = false;	// ブレンド状態の管理
 	m_nTypeBlend = 0;			// ブレンドモーションの種類
 	m_bLoopBlend = false;		// ブレンドモーションのループを管理
@@ -79,6 +80,7 @@ void CMotion::SetModel(CModel** ppModel, int nNumModel)
 //=============================
 void CMotion::Set(int nType, bool bBlendMotion, int nFrameBlend)
 {
+	m_bUpdate = true;		// 更新管理
 	m_bFinish = false;
 	m_bBlend = bBlendMotion;	// ブレンドの有無を管理
 	if (m_bBlend == true)
@@ -136,6 +138,7 @@ void CMotion::Set(int nType, int nFrameBlend)
 	m_nCounterMotionMove = m_aInfo[m_nTypeMove].aKeyInfo[m_nKeyMove].nFrame;	// 移動モーションのカウンター
 	m_nFrameMove = nFrameBlend;			// 移動フレーム数(何フレームかけてブレンドをするか)
 	m_nCounterMove = m_nCounter;			// 移動カウンター(ブレンドフレームが何フレーム処理されているか)
+	m_bUpdate = true;		// 更新管理
 }
 
 //=============================
@@ -143,6 +146,8 @@ void CMotion::Set(int nType, int nFrameBlend)
 //=============================
 void CMotion::Update(void)
 {
+	if (m_bUpdate == false) return;
+	
 	if (m_bMoveChanger == true)
 	{ // 移動時の更新処理
 		MoveUpdate();
@@ -286,6 +291,7 @@ void CMotion::NormalUpdate(void)
 			if (m_bLoop == false && m_nKey + 1 >= m_nNumKey)
 			{
 				m_bFinish = true;
+				m_bUpdate = false;
 			}
 			m_nKey = m_nKey % m_nNumKey;
 		}
