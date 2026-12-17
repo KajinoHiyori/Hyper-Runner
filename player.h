@@ -74,6 +74,7 @@ public:
 		MOTIONUNDER_FALLX,			// X方向管理落下
 		MOTIONUNDER_WALLRUN_RIGHT,	// 壁走り
 		MOTIONUNDER_WALLRUN_LEFT,	// 壁走り
+		MOTIONUNDER_PENDULUM,		// 振り子
 		MOTIONUNDER_MAX
 	}MOTIONUNDER;
 
@@ -82,9 +83,12 @@ public:
 	{
 		MOTIONUPPER_NUTORAL = 0,	// 待機
 		MOTIONUPPER_MONKYBAR,		// 雲梯
-		MOTIONUPPER_WALLRUN_RIGHT,		// 壁走り
-		MOTIONUPPER_WALLRUN_LEFT,		// 壁走り
-		MOTIONUPPER_JUMP,				// ジャンプモーション
+		MOTIONUPPER_WALLRUN_RIGHT,	// 壁走り
+		MOTIONUPPER_WALLRUN_LEFT,	// 壁走り
+		MOTIONUPPER_JUMP,			// ジャンプモーション
+		MOTIONUPPER_PENDULUM,		// 振り子
+		MOTIONUPPER_FASTCONVEYOR,	// 加速コンベア
+		MOTIONUPPER_SLOWCONVEYOR,	// 減速コンベア
 		MOTIONUPPER_MAX
 	}MOTIONUPPER;
 
@@ -177,12 +181,13 @@ private:
 	void CollisionSideWallRun(void);
 	void ChangeWallRun(bool bSide);
 	void CollisionGoal(CGoal* pGoal);
-	void SetJumpMotion(void);
 	void SpeedManager(void);
 	void MonkyStateManager(int nKeyOld);
 	void SetMoveMotion(void);
 	void SetLandMotion(void);
 	void SetBlockMotion(void);
+	void SetJumpMotion(void);
+	void SetPendulumMotion(void);
 	void SetPosFromArm(CMonkyBar* pBar, D3DXVECTOR3 posArm);
 	D3DXVECTOR3 GetModelPos(MODEL model);
 	D3DXVECTOR3 GetArmPos(MODEL model);

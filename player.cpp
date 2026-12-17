@@ -325,8 +325,10 @@ void CPlayer::Update(void)
 	pDebugProc->Print("Playerダメージ状態 %d\n", m_damageState);
 	pDebugProc->Print("Playerモーション[上] %d\n", m_apMotion[DIV_MOTION_UPPER]->GetType());
 	pDebugProc->Print("Playerブレンドモーション[上] %d\n", m_apMotion[DIV_MOTION_UPPER]->GetBlendType());
+	pDebugProc->Print("Playerキーモーション[上] %d\n", m_apMotion[DIV_MOTION_UPPER]->GetKey());
 	pDebugProc->Print("Playerモーション[下] %d\n", m_apMotion[DIV_MOTION_UNDER]->GetType());
 	pDebugProc->Print("Playerブレンドモーション[下] %d\n", m_apMotion[DIV_MOTION_UNDER]->GetBlendType());
+	pDebugProc->Print("Playerキーモーション[下] %d\n", m_apMotion[DIV_MOTION_UNDER]->GetKey());
 }
 
 //=============================
@@ -1241,6 +1243,10 @@ void CPlayer::CollisionPendulum(void)
 				}
 				else
 				{
+					if (m_moveState != MOVESTATE_PENDULUM)
+					{ // 振り子モーション設定
+						SetPendulumMotion();
+					}
 					m_pos = pos;
 					m_moveState = MOVESTATE_PENDULUM;
 					m_bJump = false;
@@ -1524,15 +1530,6 @@ void CPlayer::CollisionGoal(CGoal* pGoal)
 }
 
 //=============================
-// ジャンプモーション設定処理
-//=============================
-void CPlayer::SetJumpMotion(void)
-{
-	m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_JUMP, true, BLEND_FRAME);
-	m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_JUMP, true, BLEND_FRAME);
-}
-
-//=============================
 // 加速管理
 //=============================
 void CPlayer::SetSpeed(SPEED speed)
@@ -1548,14 +1545,20 @@ void CPlayer::SetSpeed(SPEED speed)
 #ifdef ENABLE_CHANGEFRAME
 			m_apMotion[DIV_MOTION_UNDER]->SetFrame(MOTIONUNDER_RUN, FASTRUN_FRAME);
 #endif
-			// 歩きモーションから変更
-			//m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_RUN, SLOWWALK_FRAME);
+			if (m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_NUTORAL)
+			{
+				m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, FASTEST_RUN);
+			}
 			break;
 
 		case SPEED_FASTESTRUN:	// 最速で走る
 			m_speed = SPEED_FASTESTRUN;
 #ifdef ENABLE_CHANGEFRAME
 			m_apMotion[DIV_MOTION_UNDER]->SetFrame(MOTIONUNDER_RUN, FASTEST_RUN);
+			if (m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_FASTCONVEYOR)
+			{
+				m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_FASTCONVEYOR, true, FASTEST_RUN);
+			}
 #endif
 			break;
 		}
@@ -1569,8 +1572,10 @@ void CPlayer::SetSpeed(SPEED speed)
 #ifdef ENABLE_CHANGEFRAME
 			m_apMotion[DIV_MOTION_UNDER]->SetFrame(MOTIONUNDER_RUN, FASTEST_RUN);
 #endif
-			// 走りモーションから変更
-			//m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_WALK, SLOWWALK_FRAME);
+			if (m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_SLOWCONVEYOR)
+			{
+				m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_SLOWCONVEYOR, true, FASTEST_RUN);
+			}
 			break;
 
 		case SPEED_FASTRUN:	// 早く走る
@@ -1578,6 +1583,10 @@ void CPlayer::SetSpeed(SPEED speed)
 #ifdef ENABLE_CHANGEFRAME
 			m_apMotion[DIV_MOTION_UNDER]->SetFrame(MOTIONUNDER_RUN, FASTRUN_FRAME);
 #endif
+			if (m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_NUTORAL)
+			{
+				m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, FASTEST_RUN);
+			}
 			break;
 		}
 	}
@@ -1620,8 +1629,11 @@ void CPlayer::SetMoveMotion(void)
 {
 	if (m_apMotion[DIV_MOTION_UNDER]->GetBlendType() != MOTIONUNDER_RUN)
 	{ // 移動モーションに戻す
-		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, BLEND_FRAME);
 		m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_RUN, true, BLEND_FRAME);
+	}
+	if (m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_FASTCONVEYOR && m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_SLOWCONVEYOR && m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_NUTORAL)
+	{
+		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, BLEND_FRAME);
 	}
 }
 
@@ -1643,7 +1655,10 @@ void CPlayer::SetBlockMotion(void)
 {
 	if (m_bOnBlock == true && m_bOnBlockOld == false)
 	{ // 移動モーションに戻す
-		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, BLEND_FRAME);
+		if (m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_FASTCONVEYOR && m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_SLOWCONVEYOR)
+		{
+			m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, BLEND_FRAME);
+		}
 		if (m_speed >= SPEED_FASTRUN)
 		{
 			m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_RUN, true, BLEND_FRAME);
@@ -1653,6 +1668,27 @@ void CPlayer::SetBlockMotion(void)
 			m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_WALK, true, BLEND_FRAME);
 		}
 	}
+}
+
+//=============================
+// ジャンプモーション設定処理
+//=============================
+void CPlayer::SetJumpMotion(void)
+{
+	m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_JUMP, true, BLEND_FRAME);
+	if (m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_FASTCONVEYOR && m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_SLOWCONVEYOR)
+	{
+		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_JUMP, true, BLEND_FRAME);
+	}
+}
+
+//=============================
+// 振り子モーション設定処理
+//=============================
+void CPlayer::SetPendulumMotion(void)
+{
+	m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_PENDULUM, true, BLEND_FRAME);
+	m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_PENDULUM, true, BLEND_FRAME);
 }
 
 //=============================

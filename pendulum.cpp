@@ -282,7 +282,6 @@ bool CPendulum::Collision(D3DXVECTOR3* pPos, D3DXVECTOR3* pRot, D3DXVECTOR3 posO
 	}
 	if (fLength <= LAMP_RADIUS && pos.y < posOld.y && bLand == true && fHeightOld >= fHeight && bLandOld == false)
 	{
-		pPlayer->SetMoveState(CPlayer::MOVESTATE_PENDULUM);
 		if (posOld.y >= pos.y && fHeight >= pos.y)
 		{
 			pos.y = fHeight;
