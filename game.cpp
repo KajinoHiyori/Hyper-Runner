@@ -65,6 +65,7 @@ CStageManager* CGame::m_pStageManager = NULL;	// ステージ管理へのポインタ
 #define MESHSKIN_PATH			("data\\SCRIPTS\\meshskin_flat.txt")	// メッシュスキンの設置情報
 #define STAGE_PATH				("data\\SCRIPTS\\field_game.txt")		// ステージ情報
 #define PENDULUM_PATH			("data\\SCRIPTS\\pendulum_game.txt")	// 振り子情報
+#define CONBEYOR_PATH			("data\\SCRIPTS\\conveyor_game.txt")	// コンベア情報
 
 //=============================
 // コンストラクタ
@@ -131,8 +132,7 @@ HRESULT CGame::Init(void)
 	CFactory::Setter(FACTORY_START, SET_FACTORY);
 
 	// コンベアを生成
-	CConveyor::Create(D3DXVECTOR3(0.0f, 50.0f, 200.0f), true);
-	CConveyor::Create(D3DXVECTOR3(0.0f, 50.0f, 400.0f), false);
+	CConveyor::SetStage(CONBEYOR_PATH);
 
 	// フェーズごとの表示管理
 	m_pStageManager->DispSetter();

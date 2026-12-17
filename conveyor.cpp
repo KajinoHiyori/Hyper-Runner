@@ -32,13 +32,21 @@
 #define VTX_MAX			(D3DXVECTOR3(LENGTH_ROLLER, RADIUS_ROLLER, LENGTH_ROLLER))	// 最大サイズ
 #define VTX_MIN			(D3DXVECTOR3(-LENGTH_ROLLER, -RADIUS_ROLLER, -LENGTH_ROLLER))	// 最小サイズ
 #define ROLLER_SPACE	(20.0f)	// ローラー配置間隔
-#define MODEL_NAME			("data\\MODEL\\conveyor\\conveyor.x")	// モデル名
 #define ROLLER_POS(nCnt)	(D3DXVECTOR3(m_pos.x, m_pos.y, (nCnt - 5) * ROLLER_SPACE + ROLLER_SPACE * 0.5f + m_pos.z))	// モデル配置情報
+#define CONVEYORSET		("CONVEYORSET")		// CONVEYORSET
+#define END_CONVEYORSET	("END_CONVEYORSET")	// END_CONVEYORSET
+#define DIR				("DIR")				// DIR
 
 //=============================
 // 静的メンバ変数宣言
 //=============================
 int CConveyor::m_nNumAll = 0;
+const char* CConveyor::m_apFilePath[TYPE_MAX] =
+{
+	"data\\MODEL\\conveyor\\conveyor.x",	// 通常
+	"data\\MODEL\\conveyor\\conveyor_fast.x",	// 加速
+	"data\\MODEL\\conveyor\\conveyor_slow.x",	// 減速
+};
 
 //=============================
 // コンストラクタ
@@ -103,18 +111,27 @@ HRESULT CConveyor::Init(D3DXVECTOR3 pos, bool bDir)
 	m_fWidth = VTX_MAX.x - VTX_MIN.x;	// 横幅
 	m_fHeight = VTX_MAX.y;	// 高さ
 	m_fDepth = VTX_MAX.z - VTX_MIN.z;	// 奥行き
+	int nIdx = 0;
+	if (m_bDir == true)
+	{ // 加速用モデルの用意
+		nIdx = TYPE_FAST;
+	}
+	else if (m_bDir == false)
+	{
+		nIdx = TYPE_SLOW;;
+	}
 
 	// モデルの用意
 	for (int nCntRoller = 0; nCntRoller < NUM_ROLLER; nCntRoller++)
 	{
-		m_apRoller[nCntRoller] = CModelX::Create(ROLLER_POS(nCntRoller), INIT_D3DVEC3, MODEL_NAME);
+		m_apRoller[nCntRoller] = CModelX::Create(ROLLER_POS(nCntRoller), INIT_D3DVEC3, m_apFilePath[nIdx]);
 	}
 
 	// オブジェクトにタイプを指定
 	CObject::SetType(CObject::TYPE_CONVEYOR);
 
 	// 影生成
-	m_pShadow = CShadow::Create(CShadow::TYPE_SQUARE, m_pos, INIT_D3DVEC3, FIELD_WIDTH, m_fDepth);
+	m_pShadow = CShadow::Create(CShadow::TYPE_SQUARE, m_pos, INIT_D3DVEC3, FIELD_WIDTH, m_fDepth*0.5f);
 
 	return S_OK;
 }
@@ -200,11 +217,6 @@ bool CConveyor::OnCollision(D3DXVECTOR3 pos, float fRadius)
 	posRightFront.y = 0.0f;
 	posRightFront.z = m_pos.z - cosf(-m_rot.y + fAngle) * (fLength + fRadius);
 
-	CEffect::Create(posLeftBack, INIT_D3DVEC3, COLOR_CYAN, CEffect::TYPE_002, 2);
-	CEffect::Create(posRightBack, INIT_D3DVEC3, COLOR_CYAN, CEffect::TYPE_002, 2);
-	CEffect::Create(posLeftFront, INIT_D3DVEC3, COLOR_CYAN, CEffect::TYPE_002, 2);
-	CEffect::Create(posRightFront, INIT_D3DVEC3, COLOR_CYAN, CEffect::TYPE_002, 2);
-
 	D3DXVECTOR3 vecLineLBRB = posRightBack - posLeftBack;	// 左奥→右奥
 	D3DXVec3Normalize(&vecLineLBRB, &vecLineLBRB);
 	D3DXVECTOR3 vecLineRBRF = posRightFront - posRightBack;	// 右奥→右手前
@@ -246,6 +258,7 @@ D3DXVECTOR3 CConveyor::GetVtxMin(void)
 //=============================
 float CConveyor::GetHeight(D3DXVECTOR3 pos)
 {
+	CEffect::Create(D3DXVECTOR3(m_pos.x, m_fHeight + m_pos.y, m_pos.z), INIT_D3DVEC3, COLOR_CYAN, CEffect::TYPE_002, 2);
 	return m_fHeight + m_pos.y;
 }
 
@@ -268,4 +281,89 @@ void CConveyor::RollerRotation(void)
 		rot.x = AngleNormalize(rot.x);
 		m_apRoller[nCnt]->SetRotation(rot);
 	}
+}
+
+//=============================
+// ステージ配置
+//=============================
+bool CConveyor::SetStage(const char* pFilePath)
+{
+	FILE* pFile = fopen(pFilePath, "r");
+
+	if (pFile == NULL)
+	{ // 読み込みに失敗
+		return false;
+	}
+
+	// 外部ファイル読み取り処理を生成
+	CLoadScripts* pLoadScripts = new CLoadScripts();
+
+	bool bLoadEnd = false;		// 読み込み終了フラグ
+	char aString[MAX_STRING];		// ローカルで文字列を格納
+	char aStringCopy[MAX_STRING];	// ローカルで文字列を格納[コピー]
+	D3DXVECTOR3 pos = INIT_D3DVEC3;	// 位置
+	bool bDir = false;				// コンベア方向
+
+	do
+	{ // 文字列のクリア
+		memset(&aString[0], 0, sizeof aString);
+		memset(&aStringCopy[0], 0, sizeof aStringCopy);
+
+		// 読み込んだ行の文字列判定
+		fgets(&aString[0], MAX_STRING, pFile);	// 1行読み込む
+		pLoadScripts->Judgment(&aString[0], &aStringCopy[0]);	// 有効文字抜き取り
+
+		if (strstr(&aStringCopy[0], CONVEYORSET) != NULL)
+		{ // CONVEYORSETを読み込んだ
+			while (1)
+			{
+				// 文字列のクリア
+				memset(&aString[0], 0, sizeof aString);
+				memset(&aStringCopy[0], 0, sizeof aStringCopy);
+
+				// 読み込んだ行の文字列判定
+				fgets(&aString[0], MAX_STRING, pFile);	// 1行読み込む
+				pLoadScripts->Judgment(&aString[0], &aStringCopy[0]);	// 有効文字抜き取り
+
+				if (strstr(&aStringCopy[0], POS) != NULL)
+				{ // POSを読み込んだ
+					pos = pLoadScripts->LoadVector3(&aStringCopy[0]);
+				}
+				if (strstr(&aStringCopy[0], DIR) != NULL)
+				{ // DIRを読み込んだ
+					int nLine = pLoadScripts->LoadInt(&aStringCopy[0]);
+					switch (nLine)
+					{
+					case 0:	// 減速
+						bDir = false;
+						break;
+
+					case 1:	// 加速
+						bDir = true;
+						break;
+
+					default:	// 例外は中央に集約
+						bDir = true;
+						break;
+					}
+
+					// コンベア生成
+					CConveyor::Create(pos, bDir);
+				}
+				if (strstr(&aStringCopy[0], END_CONVEYORSET) != NULL)
+				{ // END_CONVEYORSETを読み込んだ
+					bLoadEnd = true;
+					break;
+				}
+			}
+		}
+	} while (bLoadEnd == false);
+
+	// ファイルを閉じる
+	fclose(pFile);
+
+	// 外部ファイル読み取り処理を破棄
+	SAFE_DELETE_SINGULAR(pLoadScripts);
+
+	return true;
 }

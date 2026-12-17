@@ -19,8 +19,7 @@
 //=============================
 // マクロ定義
 //=============================
-#define NUM_ROLLER	(10)	// 1ブロック当たりの必要本数
-
+#define NUM_ROLLER		(10)	// 1ブロック当たりの必要本数
 //=============================
 // 前方宣言
 //=============================
@@ -32,6 +31,15 @@ class CPlayer;	// プレイヤークラス
 class CConveyor : public CObject
 {
 public:
+	// モデルの種類
+	typedef enum
+	{
+		TYPE_NORMAL = 0,	// 通常
+		TYPE_FAST,			// 加速
+		TYPE_SLOW,			// 減速
+		TYPE_MAX
+	}TYPE;
+
 	CConveyor();
 	~CConveyor();
 	static CConveyor* Create(D3DXVECTOR3 pos, bool bDir);
@@ -54,6 +62,7 @@ public:
 	bool GetDisp(void) { return m_bDisp; }
 	void SetDisp(bool bDisp) { m_bDisp = bDisp; if (m_pShadow != NULL) { m_pShadow->SetDisp(m_bDisp); } }
 	void Release(void) { CObject::Release(); if (m_pShadow != NULL) { m_pShadow->Release(); } }
+	static bool SetStage(const char* pFilePath);
 	static int GetNumAll(void) { return m_nNumAll; }
 
 private:
@@ -69,6 +78,7 @@ private:
 	int m_nDispIdx;		// 表示管理
 	bool m_bDisp;		// 表示管理
 	static int m_nNumAll;	// コンベアの総数
+	static const char* m_apFilePath[TYPE_MAX];	// ファイルパス
 };
 
 #endif

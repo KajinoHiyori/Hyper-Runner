@@ -1031,6 +1031,7 @@ bool CPlayer::CollisionBlock(void)
 	return false;
 }
 
+#define CONVEYOR_HEIGHT	(20.0f)	// コンベア高度
 //=============================
 // コンベア処理
 //=============================
@@ -1088,7 +1089,8 @@ bool CPlayer::CollisionConveyor(bool bBlock)
 	if (pConveyor == NULL) return false;
 
 	float fHeight = pConveyor->GetHeight(m_pos);
-	if (m_pos.y > fHeight)return false;
+	float fHeightFoot = pConveyor->GetHeight(GetModelPos(MODEL_03LEFTFOOT));
+	if (m_pos.y > fHeight || fHeightFoot < fHeight - CONVEYOR_HEIGHT)return false;
 #ifdef ENABLE_KNOCKBACK
 	if (m_bKockbackOld == false && m_bKockback == true)return false;
 #endif
@@ -1574,7 +1576,7 @@ void CPlayer::SetSpeed(SPEED speed)
 		case SPEED_FASTRUN:	// 早く走る
 			m_speed = SPEED_FASTRUN;
 #ifdef ENABLE_CHANGEFRAME
-			m_apMotion[DIV_MOTION_UNDER]->SetFrame(MOTIONUNDER_RUN, SLOWRUN_FRAME);
+			m_apMotion[DIV_MOTION_UNDER]->SetFrame(MOTIONUNDER_RUN, FASTRUN_FRAME);
 #endif
 			break;
 		}
@@ -1619,14 +1621,7 @@ void CPlayer::SetMoveMotion(void)
 	if (m_apMotion[DIV_MOTION_UNDER]->GetBlendType() != MOTIONUNDER_RUN)
 	{ // 移動モーションに戻す
 		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, BLEND_FRAME);
-		if (m_speed >= SPEED_FASTRUN)
-		{
-			m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_RUN, true, BLEND_FRAME);
-		}
-		else
-		{
-			m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_WALK, true, BLEND_FRAME);
-		}
+		m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_RUN, true, BLEND_FRAME);
 	}
 }
 
