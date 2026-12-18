@@ -432,7 +432,7 @@ void CPlayer::UpdateGame(void)
 {
 	if (m_moveState == MOVESTATE_PENDULUM || m_moveState == MOVESTATE_WALLRUN_LEFT || m_moveState == MOVESTATE_WALLRUN_RIGHT) return;
 
-	if (m_moveState == MOVESTATE_NONE || m_moveState == MOVESTATE_READY)
+	if (m_moveState == MOVESTATE_NONE || m_moveState == MOVESTATE_READY || m_moveState == MOVESTATE_CONVEYOR_FAST || m_moveState == MOVESTATE_CONVEYOR_SLOW)
 	{ // 雲梯にぶら下がっていない場合の処理
 		// 移動処理
 		Move();
@@ -882,7 +882,7 @@ bool CPlayer::CollisionBlock(void)
 			if (pBlock->Collision(&pos, m_posOld, m_fRadius, MARGINE))
 			{
 				bHeight = pBlock->CollisionHeight(m_pos, m_posOld, HEIGHT, MARGINE, false);
-				
+				SetSpeed(SPEED_FASTRUN);
 				if (bHeight == true && pBlock->CollisionHeight(D3DXVECTOR3(m_pos.x, m_pos.y + FOOT_HEIGHT, m_pos.z), D3DXVECTOR3(m_posOld.x, m_posOld.y + FOOT_HEIGHT, m_posOld.z), HEIGHT, MARGINE, false) == false)
 				{ // ブロックに乗り上げる
 					fHeight = posBlock.y + vtxMax.y;
@@ -895,6 +895,7 @@ bool CPlayer::CollisionBlock(void)
 					{
 					case BLOCKIDX_BOUND:	// バウンドブロック
 						m_move.y = BOUND_HEIGHT;
+						m_bJump = true;
 						pBlock->SetBound();
 						// ジャンプモーションを設定
 						SetJumpMotion();
@@ -1113,10 +1114,20 @@ bool CPlayer::CollisionConveyor(bool bBlock)
 	if (bDir == true)
 	{ // 加速
 		SetSpeed(SPEED_FASTESTRUN);
+		m_moveState = MOVESTATE_CONVEYOR_FAST;
+		if (m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_FASTCONVEYOR)
+		{
+			m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_FASTCONVEYOR, true, FASTEST_RUN);
+		}
 	}
 	else if (bDir == false)
 	{ // 減速
 		SetSpeed(SPEED_SLOWWALK);
+		m_moveState = MOVESTATE_CONVEYOR_SLOW;
+		if (m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_SLOWCONVEYOR)
+		{
+			m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_SLOWCONVEYOR, true, FASTEST_RUN);
+		}
 	}
 
 	// 接地時のモーション管理
@@ -1631,7 +1642,7 @@ void CPlayer::SetMoveMotion(void)
 	{ // 移動モーションに戻す
 		m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_RUN, true, BLEND_FRAME);
 	}
-	if (m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_FASTCONVEYOR && m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_SLOWCONVEYOR && m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_NUTORAL)
+	if (m_moveState != MOVESTATE_CONVEYOR_FAST && m_moveState != MOVESTATE_CONVEYOR_SLOW && m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_NUTORAL)
 	{
 		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, BLEND_FRAME);
 	}
@@ -1655,7 +1666,7 @@ void CPlayer::SetBlockMotion(void)
 {
 	if (m_bOnBlock == true && m_bOnBlockOld == false)
 	{ // 移動モーションに戻す
-		if (m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_FASTCONVEYOR && m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_SLOWCONVEYOR)
+		if (m_moveState != MOVESTATE_CONVEYOR_FAST && m_moveState != MOVESTATE_CONVEYOR_SLOW)
 		{
 			m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, BLEND_FRAME);
 		}
@@ -1676,7 +1687,7 @@ void CPlayer::SetBlockMotion(void)
 void CPlayer::SetJumpMotion(void)
 {
 	m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_JUMP, true, BLEND_FRAME);
-	if (m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_FASTCONVEYOR && m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_SLOWCONVEYOR)
+	if (m_moveState != MOVESTATE_CONVEYOR_FAST && m_moveState != MOVESTATE_CONVEYOR_SLOW)
 	{
 		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_JUMP, true, BLEND_FRAME);
 	}

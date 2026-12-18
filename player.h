@@ -119,6 +119,8 @@ public:
 		MOVESTATE_PENDULUM,			// [振り子]乗っている
 		MOVESTATE_WALLRUN_LEFT,		// [走れる壁]左側の毛紅貼りついて走る
 		MOVESTATE_WALLRUN_RIGHT,	// [走れる壁]右側の毛紅貼りついて走る
+		MOVESTATE_CONVEYOR_FAST,	// [コンベア]加速
+		MOVESTATE_CONVEYOR_SLOW,	// [コンベア]減速
 		MOVESTATE_MAX
 	}MOVESTATE;
 
