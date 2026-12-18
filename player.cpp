@@ -663,6 +663,11 @@ void CPlayer::AirPosXManager(void)
 		m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_FALLX, true, BLEND_FRAME);
 	}
 
+	// ジャンプ中は速度を通常にする
+	if (m_bJump == true)
+	{
+		SetSpeed(SPEED_FASTRUN, true);
+	}
 	m_pos.x += m_move.x;
 	m_move.x += (0.0f - m_move.x) * CORRECTION_MOVE;
 #endif
@@ -1092,8 +1097,7 @@ bool CPlayer::CollisionConveyor(bool bBlock)
 	if (pConveyor == NULL) return false;
 
 	float fHeight = pConveyor->GetHeight(m_pos);
-	float fHeightFoot = pConveyor->GetHeight(GetModelPos(MODEL_03LEFTFOOT));
-	if (m_pos.y > fHeight || fHeightFoot < fHeight - CONVEYOR_HEIGHT)return false;
+	if (m_pos.y > fHeight || (m_pos.y <= fHeight && GetModelPos(MODEL_03LEFTFOOT).y < fHeight))return false;
 #ifdef ENABLE_KNOCKBACK
 	if (m_bKockbackOld == false && m_bKockback == true)return false;
 #endif
@@ -1178,7 +1182,7 @@ CMonkyBarEvent* CPlayer::CollisionArea(void)
 //=============================
 void CPlayer::CollisionMonkyBar(CMonkyBarEvent* pEvent, int nKeyOld)
 {
-	if (m_moveState == MOVESTATE_NONE) return;
+	if (m_moveState == MOVESTATE_NONE || m_moveState == MOVESTATE_CONVEYOR_FAST || m_moveState == MOVESTATE_CONVEYOR_SLOW) return;
 
 	if (m_apMotion[DIV_MOTION_UPPER]->GetType() != MOTIONUPPER_MONKYBAR && m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_MONKYBAR)
 	{ // モーション切り替え
@@ -1543,7 +1547,7 @@ void CPlayer::CollisionGoal(CGoal* pGoal)
 //=============================
 // 加速管理
 //=============================
-void CPlayer::SetSpeed(SPEED speed)
+void CPlayer::SetSpeed(SPEED speed, bool bUpper)
 {
 	if (m_speed == speed) return;
 
@@ -1556,7 +1560,7 @@ void CPlayer::SetSpeed(SPEED speed)
 #ifdef ENABLE_CHANGEFRAME
 			m_apMotion[DIV_MOTION_UNDER]->SetFrame(MOTIONUNDER_RUN, FASTRUN_FRAME);
 #endif
-			if (m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_NUTORAL)
+			if (m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_NUTORAL || bUpper == true)
 			{
 				m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, FASTEST_RUN);
 			}
@@ -1566,7 +1570,7 @@ void CPlayer::SetSpeed(SPEED speed)
 			m_speed = SPEED_FASTESTRUN;
 #ifdef ENABLE_CHANGEFRAME
 			m_apMotion[DIV_MOTION_UNDER]->SetFrame(MOTIONUNDER_RUN, FASTEST_RUN);
-			if (m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_FASTCONVEYOR)
+			if (m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_FASTCONVEYOR || bUpper == true)
 			{
 				m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_FASTCONVEYOR, true, FASTEST_RUN);
 			}
@@ -1583,7 +1587,7 @@ void CPlayer::SetSpeed(SPEED speed)
 #ifdef ENABLE_CHANGEFRAME
 			m_apMotion[DIV_MOTION_UNDER]->SetFrame(MOTIONUNDER_RUN, FASTEST_RUN);
 #endif
-			if (m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_SLOWCONVEYOR)
+			if (m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_SLOWCONVEYOR || bUpper == true)
 			{
 				m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_SLOWCONVEYOR, true, FASTEST_RUN);
 			}
@@ -1594,7 +1598,7 @@ void CPlayer::SetSpeed(SPEED speed)
 #ifdef ENABLE_CHANGEFRAME
 			m_apMotion[DIV_MOTION_UNDER]->SetFrame(MOTIONUNDER_RUN, FASTRUN_FRAME);
 #endif
-			if (m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_NUTORAL)
+			if (m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_NUTORAL || bUpper == true)
 			{
 				m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, FASTEST_RUN);
 			}

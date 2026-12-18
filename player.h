@@ -155,7 +155,7 @@ public:
 	void SetMoveState(MOVESTATE state) { m_moveState = state; }
 	MOVESTATE GetMoveState(void) { return m_moveState; }
 	D3DXMATRIX GetRightarmMtx(void);
-	void SetSpeed(SPEED speed);
+	void SetSpeed(SPEED speed, bool bUpper = false);
 
 private:
 	void UpdateTitle(void);
