@@ -56,7 +56,7 @@ CStageManager* CGame::m_pStageManager = NULL;	// ステージ管理へのポインタ
 #define FACTORY_START	(-STAGE_LENGTH - 300.0f)	// 工場の生成位置
 #define SET_FACTORY		(500)		// 工場の接地個数
 #define TIMER_POS		(D3DXVECTOR3(640.0f, 100.0f, 0.0f))	// タイマー生成位置
-#define GOAL_LINE		(4750.0f)	// ゴールの位置
+#define GOAL_LINE		(10000.0f)	// ゴールの位置
 // ファイルパス
 #define BLOCK_SETTINGPATH		("data\\SCRIPTS\\block_game.txt")		// ゲーム内でのブロック設置情報
 #define WALLRUN_SETTINGPATH		("data\\SCRIPTS\\wallrun_game.txt")	// 走れる壁配置情報
@@ -158,20 +158,6 @@ void CGame::Uninit(void)
 //=============================
 void CGame::Update(void)
 {
-	// 入力情報取得
-	CInputKeyboard* pKeyboard = CManager::GetInputKeyboard();
-	CInputJoypad* pJoypad = CManager::GetInputJoypad();
-	
-	if ((pKeyboard->GetTrigger(DIK_RETURN) == true || pJoypad->GetTrigger(CInputJoypad::JOYKEY_START) == true) /* && CManager::GetFadeState() == CFade::STATE_FADENONE && m_state == STATE_END*/)
-	{ // リザルトに遷移
-		CManager::GetFade()->SetFade(CFade::TYPE_ALPHA, SCREEN_CENTER, COLOR_BLACK, CScene::MODE_RESULT);
-	}
-
-	if ((pKeyboard->GetTrigger(DIK_R) == true) /* && CManager::GetFadeState() == CFade::STATE_FADENONE && m_state == STATE_END*/)
-	{ // リザルトに遷移
-		CManager::GetFade()->SetFade(CFade::TYPE_ALPHA, SCREEN_CENTER, COLOR_BLACK, CScene::MODE_GAME);
-	}
-
 	// オブジェクトの表示管理
 	m_pStageManager->DispManager();
 }

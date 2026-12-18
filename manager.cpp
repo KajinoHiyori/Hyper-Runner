@@ -297,7 +297,7 @@ HRESULT CManager::Init(HINSTANCE hInstance, HWND hWnd, BOOL bWindow)
 	CItem::LoadInfo();
 
 	// モード設定
-	SetMode(CScene::MODE_GAME);
+	SetMode(CScene::MODE_TITLE);
 
 #ifdef ENABLE_ONLINE
 	// ランキングデータ[オンライン]の初期化=========================================================

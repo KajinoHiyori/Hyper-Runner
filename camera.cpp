@@ -41,6 +41,8 @@
 #define DEFAULT			(D3DXVECTOR3(0.0f, 0.0f, 0.0f))			// デフォルトの座標値
 #define VEC_U			(D3DXVECTOR3(0.0f, 1.0f, 0.0f))			// カメラの向き
 #define DEFAULT_POSR	(D3DXVECTOR3(0.0f, 0.0f, -143.0f))		// デフォルトのPOSR
+#define ENABLE_SIDE	// 横方向から追従
+#undef	ENABLE_SIDE	// 横方向から追従
 
 //=============================
 // コンストラクタ
@@ -190,8 +192,6 @@ void CCamera::SetCamera(void)
 	pDevice->SetTransform(D3DTS_VIEW, &m_mtxView);
 }
 
-#define ENABLE_SIDE	// 横方向から追従
-#undef	ENABLE_SIDE	// 横方向から追従
 //=============================
 // ゲーム処理
 //=============================
@@ -217,10 +217,6 @@ void CCamera::UpdateGame(void)
 #else
 	m_posRDest.x = posPlayer.x;
 	m_posRDest.y = posPlayer.y + PLAYER_HEIGHT;
-	//if (pPlayer->GetJump() == false)
-	//{
-	//	m_posRDest.y = posPlayer.y + PLAYER_HEIGHT;
-	//}
 	m_posRDest.z = posPlayer.z + FORWARD;
 
 	CDebugProc* pDebug = CManager::GetDebugProc();
@@ -250,6 +246,9 @@ void CCamera::UpdateResult(void)
 	}
 }
 
+#define POSV_TITLE	(D3DXVECTOR3(-224.90f, 691.25f, -481.64f))	// posVの位置
+#define POSR_TITLE	(D3DXVECTOR3(-13.26f, 594.0f, 26.0f))	// posRの位置
+#define ROT_TITLE	(D3DXVECTOR3(0.0f, 0.39f, 0.0f))		// rot
 //=============================
 // シーンごとのカメラ初期位置
 //=============================
@@ -261,6 +260,12 @@ void CCamera::SetSceneCamera(CScene::MODE mode, CScene* pScene)
 	CPlayer* pPlayer = NULL;
 	switch (mode)
 	{
+	case CScene::MODE_TITLE:
+		m_posR = POSR_TITLE;
+		m_posV = POSV_TITLE;
+		m_rot = ROT_TITLE;
+		break;
+
 	case CScene::MODE_GAME:
 		pPlayer = static_cast<CGame*>(pScene)->GetPlayer();
 		posPlayer = pPlayer->GetPosition();

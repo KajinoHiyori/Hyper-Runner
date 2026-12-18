@@ -17,8 +17,9 @@
 //=============================
 // マクロ定義
 //=============================
-#define NUM_FACTORYTYPE	(8)	// 工場の種類
-#define FACTORY_SIZE	(400.0f)	// 工場のサイズ
+#define NUM_FACTORYTYPE		(8)	// 工場の種類
+#define RAND_FACTORYTYPE	(2)	// ランダム値
+#define FACTORY_SIZE		(400.0f)	// 工場のサイズ
 
 //=============================
 // 前方宣言

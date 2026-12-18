@@ -20,7 +20,6 @@
 #define NUM_LINE		(NUM_FACTORYTYPE / 2)	// 横幅設置数
 #define START_POSX		(900.0f)	// X開始位置
 #define START_POSY		(-40.0f)	// Y開始位置
-#define RAND_FACTORYTYPE	(2)	// ランダム値
 
 //=============================
 // 静的メンバ変数宣言

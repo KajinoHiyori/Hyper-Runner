@@ -20,6 +20,8 @@
 #include "particle.h"
 #include "meshcylinder.h"
 #include "debugproc.h"
+#include "factory.h"
+#include "shutter.h"
 
 //=============================
 // マクロ定義
@@ -27,18 +29,24 @@
 #define NEXT_MODE		(240)	//	次のモードに遷移するまでの間隔
 #define VIBRATION		(3000)	// 振動強度
 #define DECIDE_VIBTIME	(10)	// 選択時の振動時間
+#define TYPE_FACTORY	(4)		// 演出用の工場を設定
+#define NUM_FACTORY		(5)		// 演出用の工場の個数を指定
+#define POS_PLAYER		(D3DXVECTOR3(-192.0f, 535.0f, -200.0f))	// 位置指定
+#define ROT_PLAYER		(D3DXVECTOR3(0.0f, 0.71f, 0.0f))	// 位置指定
+#define NUM_FACTORYLINE	(4)	// ライン
+#define POS_FACTORY(x, z)	(D3DXVECTOR3(FACTORY_SIZE * (x - 2), 0.0f, FACTORY_SIZE * z))	// 工場位置
+#define RAND_FACTORY(num)	(rand() % RAND_FACTORYTYPE + num)	// 工場の種類
 
 //=============================
 // 静的メンバ変数宣言
 //=============================
+CPlayer* CTitle::m_pPlayer = NULL;	// プレイヤー
 
 //=============================
 // コンストラクタ
 //=============================
 CTitle::CTitle(MODE mode) : CScene(mode)
 {
-	// 値のクリア
-	m_nCounter = 0;
 }
 
 //=============================
@@ -57,6 +65,28 @@ HRESULT CTitle::Init(void)
 	CSound* pSound = CManager::GetSound();
 	pSound->Play(CSound::BGM_TITLE);
 
+	// プレイヤーの用意
+	m_pPlayer = CPlayer::Create(POS_PLAYER, ROT_PLAYER);
+	m_pPlayer->SetTitleMotion();
+
+	// 演出用の工場を用意
+	CFactory* pFactory = CFactory::Create(POS_FACTORY(2,0), D3DXVECTOR3(0.0f, D3DX_PI, 0.0f), TYPE_FACTORY);
+	pFactory->SetDisp(true); 
+	pFactory = NULL;
+
+	for (int nCntFactory = 1; nCntFactory < NUM_FACTORY; nCntFactory++)
+	{
+		for (int nCntLine = 0; nCntLine < NUM_FACTORYLINE; nCntLine++)
+		{
+			pFactory = CFactory::Create(POS_FACTORY(nCntLine, nCntFactory), D3DXVECTOR3(0.0f, D3DX_PI, 0.0f), RAND_FACTORY(nCntLine*2));
+			pFactory->SetDisp(true);
+			pFactory = NULL;
+		}
+	}
+
+	// シャッターを用意
+	CShutter* pShutter = CShutter::Create(POS_FACTORY(0, NUM_FACTORYLINE));
+	pShutter->SetDisp(true);
 	return E_FAIL;
 }
 
@@ -65,7 +95,8 @@ HRESULT CTitle::Init(void)
 //=============================
 void CTitle::Uninit(void)
 {
-	
+	// プレイヤーのクリア
+	m_pPlayer = NULL;
 }
 
 //=============================
@@ -79,20 +110,22 @@ void CTitle::Update(void)
 
 	// フェード情報
 	CFade* pFade = CManager::GetFade();
+	D3DXVECTOR3 pos = m_pPlayer->GetPosition();
+	D3DXVECTOR3 rot = m_pPlayer->GetRotation();
 
-	// 遷移
-	if ((pInpuutKeyboard->GetAnyTrigger() == true 
-		|| CManager::GetInputJoypad()->GetAnyButton() == true
-		|| CManager::GetInputMouse()->GetTrigger(CInputMouse::BUTTON_LEFT) == true))
-	{
-		pFade->SetFade(CFade::TYPE_ALPHA, SCREEN_CENTER, COLOR_BLACK, CScene::MODE_GAME);
-		CManager::GetSound()->Play(CSound::SE_ENTER);
-		int nLeft = pJoypad->GetVibrationLeft();
-		int nRight = pJoypad->GetVibrationRight();
-		nLeft += VIBRATION;
-		nRight += VIBRATION;
-		pJoypad->SetVibration(nLeft, nRight, DECIDE_VIBTIME);
-	}
+	//// 遷移
+	//if ((pInpuutKeyboard->GetAnyTrigger() == true 
+	//	|| CManager::GetInputJoypad()->GetAnyButton() == true
+	//	|| CManager::GetInputMouse()->GetTrigger(CInputMouse::BUTTON_LEFT) == true))
+	//{
+	//	pFade->SetFade(CFade::TYPE_ALPHA, SCREEN_CENTER, COLOR_BLACK, CScene::MODE_GAME);
+	//	CManager::GetSound()->Play(CSound::SE_ENTER);
+	//	int nLeft = pJoypad->GetVibrationLeft();
+	//	int nRight = pJoypad->GetVibrationRight();
+	//	nLeft += VIBRATION;
+	//	nRight += VIBRATION;
+	//	pJoypad->SetVibration(nLeft, nRight, DECIDE_VIBTIME);
+	//}
 }
 
 //=============================

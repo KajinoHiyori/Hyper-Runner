@@ -219,6 +219,8 @@ void CPlayer::Uninit(void)
 //=============================
 void CPlayer::Update(void)
 {
+	CDebugProc* pDebugProc = CManager::GetDebugProc();
+
 	if (m_damageState == DAMAGESTATE_FRAGMENT)
 	{ // 破壊中のみの処理
 		UpdateFragment();
@@ -252,6 +254,9 @@ void CPlayer::Update(void)
 	case CScene::MODE_TITLE:	// タイトル
 		// タイトル処理
 		UpdateTitle();
+		pDebugProc->Print("Playerの位置 : (%.2f, %.2f, %.2f)\n", m_pos.x, m_pos.y, m_pos.z);
+		pDebugProc->Print("Player向き : (%.2f, %.2f, %.2f)\n", m_rot.x, m_rot.y, m_rot.z);
+		return;
 		break;
 
 	case CScene::MODE_GAME:		// ゲーム
@@ -313,7 +318,6 @@ void CPlayer::Update(void)
 	}
 
 	// デバック表示=================================================================================
-	CDebugProc* pDebugProc = CManager::GetDebugProc();
 	pDebugProc->Print("Playerの位置 : (%.2f, %.2f, %.2f)\n", m_pos.x, m_pos.y, m_pos.z);
 	pDebugProc->Print("Player向き : (%.2f, %.2f, %.2f)\n", m_rot.x, m_rot.y, m_rot.z);
 	pDebugProc->Print("Player移動量 : (%.2f, %.2f, %.2f)\n", m_move.x, m_move.y, m_move.z);
@@ -442,7 +446,7 @@ void CPlayer::UpdateGame(void)
 	AirPosXManager();
 
 	// ゴール判定
-	//CollisionGoal(static_cast<CGame*>(CManager::GetScene())->GetGoal());
+	CollisionGoal(static_cast<CGame*>(CManager::GetScene())->GetGoal());
 }
 
 //=============================
@@ -835,7 +839,7 @@ void CPlayer::CollisionDeadZone(CDeadZone* pDeadZone)
 	{
 	case CScene::MODE_GAME:	// ゲーム中
 		static_cast<CGame*>(CManager::GetScene())->DeletePlayer();
-		CManager::GetFade()->SetFade(CFade::TYPE_ALPHA, SCREEN_CENTER, COLOR_BLACK, CScene::MODE_GAME);
+		CManager::GetFade()->SetFade(CFade::TYPE_ALPHA, SCREEN_CENTER, COLOR_BLACK, CScene::MODE_RESULT);
 		break;
 	}
 }
@@ -1608,6 +1612,15 @@ void CPlayer::SetSpeed(SPEED speed, bool bUpper)
 
 	// 基本速度変更
 	SpeedManager();
+}
+
+//=============================
+// タイトルモーション指定
+//=============================
+void CPlayer::SetTitleMotion(void)
+{
+	m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_TITLE, false, 0);
+	m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_TITLE, false, 0);
 }
 
 //=============================

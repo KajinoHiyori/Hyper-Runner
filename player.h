@@ -75,6 +75,7 @@ public:
 		MOTIONUNDER_WALLRUN_RIGHT,	// 壁走り
 		MOTIONUNDER_WALLRUN_LEFT,	// 壁走り
 		MOTIONUNDER_PENDULUM,		// 振り子
+		MOTIONUNDER_TITLE,			// タイトル
 		MOTIONUNDER_MAX
 	}MOTIONUNDER;
 
@@ -89,6 +90,7 @@ public:
 		MOTIONUPPER_PENDULUM,		// 振り子
 		MOTIONUPPER_FASTCONVEYOR,	// 加速コンベア
 		MOTIONUPPER_SLOWCONVEYOR,	// 減速コンベア
+		MOTIONUPPER_TITLE,			// タイトル
 		MOTIONUPPER_MAX
 	}MOTIONUPPER;
 
@@ -143,6 +145,7 @@ public:
 	void SetPosition(D3DXVECTOR3 pos) { m_pos = pos; }
 	D3DXVECTOR3 GetPosition(void) { return m_pos; }
 	D3DXVECTOR3 GetRotation(void) { return m_rot; }
+	void SetRotation(D3DXVECTOR3 rot) { m_rot = rot; }
 	void SetRotationDest(D3DXVECTOR3 rot) { m_rotDest = rot; }
 	void SetMove(D3DXVECTOR3 move) { m_move = move; }
 	D3DXVECTOR3 GetMove(void) { return m_move; }
@@ -156,6 +159,7 @@ public:
 	MOVESTATE GetMoveState(void) { return m_moveState; }
 	D3DXMATRIX GetRightarmMtx(void);
 	void SetSpeed(SPEED speed, bool bUpper = false);
+	void SetTitleMotion(void);
 
 private:
 	void UpdateTitle(void);
