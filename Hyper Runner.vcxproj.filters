@@ -133,6 +133,15 @@
     <Filter Include="factory\h">
       <UniqueIdentifier>{7933a419-2c2e-4f04-b252-fe5347d518f3}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ui">
+      <UniqueIdentifier>{ffee975c-8427-4ae1-bfb3-6860eacbdb90}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ui\cpp">
+      <UniqueIdentifier>{0f635fb4-2c2a-4be2-abe6-754709b40475}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ui\h">
+      <UniqueIdentifier>{6a6612aa-fdbe-4654-8967-f2035535cbf2}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="camera.cpp">
@@ -338,6 +347,9 @@
     </ClCompile>
     <ClCompile Include="conveyor.cpp">
       <Filter>moveAction\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="title_ui.cpp">
+      <Filter>ui\cpp</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -547,6 +559,9 @@
     </ClInclude>
     <ClInclude Include="conveyor.h">
       <Filter>moveAction\h</Filter>
+    </ClInclude>
+    <ClInclude Include="title_ui.h">
+      <Filter>ui\h</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

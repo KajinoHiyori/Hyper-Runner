@@ -246,9 +246,9 @@ void CCamera::UpdateResult(void)
 	}
 }
 
-#define POSV_TITLE	(D3DXVECTOR3(-224.90f, 691.25f, -481.64f))	// posVの位置
-#define POSR_TITLE	(D3DXVECTOR3(-13.26f, 594.0f, 26.0f))	// posRの位置
-#define ROT_TITLE	(D3DXVECTOR3(0.0f, 0.39f, 0.0f))		// rot
+#define POSV_TITLE	(D3DXVECTOR3(-208.32f, 666.5f, -614.3f))	// posVの位置
+#define POSR_TITLE	(D3DXVECTOR3(-27.50f, 679.25f, -94.87f))	// posRの位置
+#define ROT_TITLE	(D3DXVECTOR3(0.0f, 0.44f, 0.0f))		// rot
 //=============================
 // シーンごとのカメラ初期位置
 //=============================
@@ -278,6 +278,7 @@ void CCamera::SetSceneCamera(CScene::MODE mode, CScene* pScene)
 		m_posRDest.x = posPlayer.x;
 		m_posRDest.y = posPlayer.y;
 		m_posRDest.z = posPlayer.z + FORWARD;
+		m_rot = INIT_D3DVEC3;
 		break;
 
 	default:

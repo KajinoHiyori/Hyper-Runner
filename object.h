@@ -50,6 +50,7 @@ public:
 		TYPE_NUMEFFECT,		// 数字エフェクト
 		TYPE_EFFECT,		// エフェクト
 		TYPE_PARTICLE,		// パーティクル
+		TYPE_TITLEUI,		// タイトルUI
 		TYPE_MAX
 	}TYPE;
 

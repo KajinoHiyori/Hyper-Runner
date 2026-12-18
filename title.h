@@ -21,6 +21,7 @@
 // 前方宣言
 //=============================
 class CPlayer;	// プレイヤークラス
+class CTitleUI;	// タイトルUIクラス
 
 //=============================
 // タイトルクラス
@@ -37,5 +38,6 @@ public:
 
 private:
 	static CPlayer* m_pPlayer;	// プレイヤー
+	static CTitleUI* m_pTitleUI;	// タイトルUI
 };
 #endif
