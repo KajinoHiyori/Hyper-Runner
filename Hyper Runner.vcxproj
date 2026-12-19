@@ -196,6 +196,7 @@
     <ClCompile Include="objectWall.cpp" />
     <ClCompile Include="objectX.cpp" />
     <ClCompile Include="orbit3D.cpp" />
+    <ClCompile Include="outside.cpp" />
     <ClCompile Include="particle.cpp" />
     <ClCompile Include="particleX.cpp" />
     <ClCompile Include="pendulum.cpp" />
@@ -269,6 +270,7 @@
     <ClInclude Include="objectWall.h" />
     <ClInclude Include="objectX.h" />
     <ClInclude Include="orbit3D.h" />
+    <ClInclude Include="outside.h" />
     <ClInclude Include="particle.h" />
     <ClInclude Include="particleX.h" />
     <ClInclude Include="pendulum.h" />

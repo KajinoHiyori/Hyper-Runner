@@ -26,6 +26,7 @@ class CPlayer;		// プレイヤークラス
 class CDeadZone;		// デッドゾーンクラス
 class CTimer;		// タイマークラス
 class CGoal;		// ゴールクラス
+class COutside;		// 外景クラス
 
 //=============================
 // ゲームクラス
@@ -56,15 +57,11 @@ public:
 	static CPlayer* GetPlayer(void) { return m_pPlayer; }
 	static void DeletePlayer(void) { m_pPlayer = NULL; }
 	static CDeadZone* GetDeadZone(void) { return m_pDeadZone; }
-	//static CWall* GetWall(int nIdx){ return m_apWall[nIdx]; }
-	//static CMachine* GetMachine(void) { return m_pMachine; }
 	static CTimer* GetTimer(void) { return m_pTimer; }
 	static CGoal* GetGoal(void) { return m_pGoal; }
 	static CStageManager* GetStageManager(void) { return m_pStageManager; }
 	static CStageManager::PHASE GetPhase(void) { return m_pStageManager->GetPhase(); }
-	//static CPause* GetPause(void) { return m_pPause; }
-	//static CGameUI* GetGameUI(void) { return m_pGameUI; }
-	//static bool GetEnablePause(void) { return m_pPause->GetPauseState(); }
+	static COutside* GetOutside(void) { return m_pOutside; }
 
 private:
 	static CPlayer* m_pPlayer;		// プレイヤークラスへのポインタ
@@ -72,6 +69,7 @@ private:
 	static CTimer* m_pTimer;		// タイマーへのポインタ
 	static CGoal* m_pGoal;			// ゴールへのポインタ
 	static CStageManager* m_pStageManager;	// ステージ管理へのポインタ
+	static COutside* m_pOutside;	// 外景へのポインタ
 	STATE m_state;					// 状態管理
 };
 #endif

@@ -168,7 +168,6 @@ void CPendulum::Update(void)
 	for (int nCnt = 0; nCnt < NUM_LAMPVTX; nCnt++)
 	{ // 各頂点の情報を設定
 		vtxPos[nCnt] = GetModelPos(MODEL_LAMP, m_aLumpVtxOffset[nCnt]);
-		CEffect::Create(vtxPos[nCnt], INIT_D3DVEC3, COLOR_RED, CEffect::TYPE_000, 2);
 	}
 
 	if (m_state == STATE_NONE) return;	// 待機中は早期リターン

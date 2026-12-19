@@ -354,6 +354,9 @@
     <ClCompile Include="fog.cpp">
       <Filter>visual effect\cpp</Filter>
     </ClCompile>
+    <ClCompile Include="outside.cpp">
+      <Filter>event\cpp</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="color.h">
@@ -568,6 +571,9 @@
     </ClInclude>
     <ClInclude Include="fog.h">
       <Filter>visual effect\h</Filter>
+    </ClInclude>
+    <ClInclude Include="outside.h">
+      <Filter>event\h</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

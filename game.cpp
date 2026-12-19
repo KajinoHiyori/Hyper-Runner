@@ -35,6 +35,7 @@
 #include "wallrun.h"
 #include "conveyor.h"
 #include "fog.h"
+#include "outside.h"
 //=============================
 // 静的メンバ変数宣言
 //=============================
@@ -43,7 +44,7 @@ CDeadZone* CGame::m_pDeadZone = NULL;		// デッドゾーンへのポインタ
 CTimer* CGame::m_pTimer = NULL;		// タイマーへのポインタ
 CGoal* CGame::m_pGoal = NULL;		// ゴールへのポインタ
 CStageManager* CGame::m_pStageManager = NULL;	// ステージ管理へのポインタ
-
+COutside* CGame::m_pOutside = NULL;	// 外景へのポインタ
 //=============================
 // マクロ定義
 //=============================
@@ -112,7 +113,11 @@ HRESULT CGame::Init(void)
 	// ゴールを生成
 	if (m_pGoal != NULL) return E_FAIL;
 	m_pGoal = CGoal::Create(GOAL_LINE);
-	
+
+	// 外景を生成
+	if (m_pOutside != NULL) return E_FAIL;
+	m_pOutside = COutside::Create(GOAL_LINE);
+
 	// フィールド生成
 	CField::SetStage(STAGE_PATH);
 
@@ -151,6 +156,7 @@ void CGame::Uninit(void)
 	m_pTimer = NULL;		// タイマーのクリア
 	m_pGoal = NULL;			// ゴールへのポインタ
 	m_pStageManager = NULL;	// ステージ管理へのポインタ
+	m_pOutside = NULL;
 	CManager::GetFog()->SetAll(false);
 }
 
@@ -161,6 +167,11 @@ void CGame::Update(void)
 {
 	// オブジェクトの表示管理
 	m_pStageManager->DispManager();
+
+	if (CManager::GetInputKeyboard()->GetTrigger(DIK_R) == true)
+	{
+		CManager::GetFade()->SetFade(CFade::TYPE_ALPHA, SCREEN_CENTER, COLOR_CYAN, CScene::MODE_GAME);
+	}
 }
 
 //=============================

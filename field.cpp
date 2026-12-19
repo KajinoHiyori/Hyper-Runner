@@ -255,6 +255,7 @@ void CField::Draw(void)
 		m_apLid[nCntLib]->Draw(mtxWorld);
 	}
 
+#ifdef _DEBUG
 	for (int nCntIdx = 0; nCntIdx < FIELDIDX_DIGIT; nCntIdx++)
 	{ // インデックス表示
 		if (m_apIdxDisp[nCntIdx] == NULL) continue;
@@ -263,6 +264,8 @@ void CField::Draw(void)
 
 	if (m_pWarning == NULL || m_state != STATE_WARNING) return;
 	m_pWarning->Draw();
+#endif // _DEBUG
+	
 }
 
 //=============================

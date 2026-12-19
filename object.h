@@ -44,6 +44,7 @@ public:
 		TYPE_ITEM,			// アイテム
 		TYPE_DEADZONE,		// デッドゾーン
 		TYPE_GOAL,			// ゴール
+		TYPE_OUTSIDE,		// 外景
 		TYPE_TIMER,			// タイマー
 		TYPE_PAUSE,			// ポーズ
 		TYPE_SHADOW,		// 影

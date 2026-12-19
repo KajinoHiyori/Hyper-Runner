@@ -41,6 +41,9 @@
 #define DEFAULT			(D3DXVECTOR3(0.0f, 0.0f, 0.0f))			// デフォルトの座標値
 #define VEC_U			(D3DXVECTOR3(0.0f, 1.0f, 0.0f))			// カメラの向き
 #define DEFAULT_POSR	(D3DXVECTOR3(0.0f, 0.0f, -143.0f))		// デフォルトのPOSR
+#define POSV_TITLE	(D3DXVECTOR3(-208.32f, 666.5f, -614.3f))	// posVの位置
+#define POSR_TITLE	(D3DXVECTOR3(-27.50f, 679.25f, -94.87f))	// posRの位置
+#define ROT_TITLE	(D3DXVECTOR3(0.0f, 0.44f, 0.0f))		// rot
 #define ENABLE_SIDE	// 横方向から追従
 #undef	ENABLE_SIDE	// 横方向から追従
 
@@ -246,9 +249,6 @@ void CCamera::UpdateResult(void)
 	}
 }
 
-#define POSV_TITLE	(D3DXVECTOR3(-208.32f, 666.5f, -614.3f))	// posVの位置
-#define POSR_TITLE	(D3DXVECTOR3(-27.50f, 679.25f, -94.87f))	// posRの位置
-#define ROT_TITLE	(D3DXVECTOR3(0.0f, 0.44f, 0.0f))		// rot
 //=============================
 // シーンごとのカメラ初期位置
 //=============================
@@ -272,9 +272,9 @@ void CCamera::SetSceneCamera(CScene::MODE mode, CScene* pScene)
 		m_posR.x = posPlayer.x;
 		m_posR.y = posPlayer.y;
 		m_posR.z = posPlayer.z + FORWARD;
+		m_posV.x = m_posR.x - sinf(m_rot.y) * (DISTANCE);
 		m_posV.y = GAME_HEIGHT;
-		m_posV.x = m_posR.x - sinf(m_rot.y) * (DISTANCE + (10.0f * 5.0f));
-		m_posV.z = m_posR.z - cosf(m_rot.y) * (DISTANCE + (10.0f * 5.0f)); 
+		m_posV.z = m_posR.z - cosf(m_rot.y) * (DISTANCE);
 		m_posRDest.x = posPlayer.x;
 		m_posRDest.y = posPlayer.y;
 		m_posRDest.z = posPlayer.z + FORWARD;
@@ -282,8 +282,10 @@ void CCamera::SetSceneCamera(CScene::MODE mode, CScene* pScene)
 		break;
 
 	default:
-		m_posV = D3DXVECTOR3(0.0f, 240.0f, -740.0f);
-		m_posR = D3DXVECTOR3(0.0f, 200.0f, -535.0f);
+		m_posR = INIT_D3DVEC3;
+		m_posV.x = m_posR.x - sinf(m_rot.y) * (DISTANCE);
+		m_posV.y = GAME_HEIGHT;
+		m_posV.z = m_posR.z - cosf(m_rot.y) * (DISTANCE);
 		break;
 	}
 }

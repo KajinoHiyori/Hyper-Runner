@@ -8,7 +8,7 @@
 MESHSKIN_INFO
 	NUM_VERTEX = 10		# 頂点数
 	POS = 0.0 0.0 0.0	# 位置
-	ROT = 0.0 0.0 0.0	# 向き
+	ROT = 1.57 0.0 0.0	# 向き
 END_MESHSKIN_INFO
 
 #===========================
@@ -21,8 +21,8 @@ BONE_INFO
 		ROT = 0.0 0.0 0.0	# 向き
 	END_BONESET
 	BONESET
-		POS = 0.0 30.0 0.0	# 位置
-		ROT = 0.0 0.0 0.0	# 向き
+		POS = 0.0 800.0 0.0	# 位置
+		ROT = 0.1 0.0 0.0	# 向き
 	END_BONESET
 END_BONE_INFO
 
@@ -31,53 +31,53 @@ END_BONE_INFO
 # ボーン0を基準に設定
 #===========================
 VERTEX_INFO
-	SETVERTEX	#0 
-		POS = -10.0 0.0 0.0	# 位置
+	SETVERTEX	#0
+		POS = -1000.0 0.0 0.0	# 位置
 		WEIGHT = 1.0		# 影響力
 	END_SETVERTEX
-	
+
 	SETVERTEX	#1
-		POS = 10.0 0.0 0.0	# 位置
+		POS = 1000.0 0.0 0.0	# 位置
 		WEIGHT = 1.0		# 影響力
 	END_SETVERTEX
-	
+
 	SETVERTEX	#2
-		POS = -10.0 30.0 0.0	# 位置
+		POS = -1000.0 400.0 0.0	# 位置
 		WEIGHT = 0.75		# 影響力
 	END_SETVERTEX
-	
+
 	SETVERTEX	#3
-		POS = 10.0 30.0 0.0	# 位置
+		POS = 1000.0 400.0 0.0	# 位置
 		WEIGHT = 0.75		# 影響力
 	END_SETVERTEX
-	
+
 	SETVERTEX	#4
-		POS = -10.0 60.0 0.0	# 位置
+		POS = -1000.0 800.0 0.0	# 位置
 		WEIGHT = 0.5		# 影響力
 	END_SETVERTEX
-	
+
 	SETVERTEX	#5
-		POS = 10.0 60.0 0.0	# 位置
+		POS = 1000.0 800.0 0.0	# 位置
 		WEIGHT = 0.5		# 影響力
 	END_SETVERTEX
-	
+
 	SETVERTEX	#6
-		POS = -10.0 90.0 0.0	# 位置
+		POS = -1000.0 1200.0 0.0	# 位置
 		WEIGHT = 0.25		# 影響力
 	END_SETVERTEX
-	
+
 	SETVERTEX	#7
-		POS = 10.0 90.0 0.0	# 位置
+		POS = 1000.0 1200.0 0.0	# 位置
 		WEIGHT = 0.25		# 影響力
 	END_SETVERTEX
-	
+
 	SETVERTEX	#8
-		POS = -10.0 120.0 0.0	# 位置
+		POS = -1000.0 1600.0 0.0	# 位置
 		WEIGHT = 0.0		# 影響力
 	END_SETVERTEX
-	
+
 	SETVERTEX	#9
-		POS = 10.0 120.0 0.0	# 位置
+		POS = 1000.0 1600.0 0.0	# 位置
 		WEIGHT = 0.0		# 影響力
 	END_SETVERTEX
 

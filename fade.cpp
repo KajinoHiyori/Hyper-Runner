@@ -112,23 +112,7 @@ void CFade::Update(void)
 			{
 				col.a = 1.0f;
 				m_state = STATE_FADEIN;
-				// ÉÇÅ[ÉhÇÃê›íË
-				if (mode == CScene::MODE_GAME)
-				{
-					pGame = static_cast<CGame*>(pScene);
-					if (pGame->GetState() == CGame::STATE_CLEAR)
-					{
-						CManager::SetMode(m_modeNext, m_bClear);
-					}
-					else
-					{
-						CManager::SetMode(m_modeNext);
-					}
-				}
-				else
-				{
-					CManager::SetMode(m_modeNext);
-				}
+				CManager::SetMode(m_modeNext, m_bClear);
 			}
 		}
 		break;
