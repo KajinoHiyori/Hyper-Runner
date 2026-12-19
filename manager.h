@@ -33,7 +33,8 @@ class CDebugProc;		// デバッグ表示クラス
 class CSound;			// サウンドクラス
 class CCamera;			// カメラクラス
 class CLight;			// ライトクラス
-class CRankingOffline;		// ランキングデータクラス
+class CRankingOffline;	// ランキングデータクラス
+class CFog;				// フォグクラス
 
 //=============================
 // マネージャークラス定義
@@ -63,6 +64,7 @@ public:
 	static CFade* GetFade(void) { return m_pFade; }
 	static CFade::STATE GetFadeState(void) { return m_pFade->GetState(); }
 	static CRankingOffline* GetRankingOffline(void) { return m_pRankingOffline; }
+	static CFog* GetFog(void) { return m_pFog; }
 	static bool GetPause(void) { return m_bPause; }
 	static bool GetEnableObline(void) { return m_bOnline; }
 
@@ -81,6 +83,7 @@ private:
 	static CScene* m_pScene;	// シーンへのポインタ
 	static CFade* m_pFade;		// フェードへのポインタ
 	static CRankingOffline* m_pRankingOffline;	// ランキングデータへのポインタ
+	static CFog* m_pFog;		// フォグへのポインタ
 	static bool m_bPause;		// ポーズ状態の管理
 	static bool m_bOnline;		// オンライン状態管理
 };

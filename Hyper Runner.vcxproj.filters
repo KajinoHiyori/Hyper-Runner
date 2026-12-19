@@ -351,6 +351,9 @@
     <ClCompile Include="title_ui.cpp">
       <Filter>ui\cpp</Filter>
     </ClCompile>
+    <ClCompile Include="fog.cpp">
+      <Filter>visual effect\cpp</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="color.h">
@@ -562,6 +565,9 @@
     </ClInclude>
     <ClInclude Include="title_ui.h">
       <Filter>ui\h</Filter>
+    </ClInclude>
+    <ClInclude Include="fog.h">
+      <Filter>visual effect\h</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

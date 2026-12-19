@@ -12,6 +12,7 @@
 //================================
 #define COL_MAX				(100)		// 色の最大数
 #define RAND_COLOR			((float)(rand() % COL_MAX) / COL_MAX)	// 配色のランダム
+#define COLOR_CLEAR			(D3DXCOLOR(1.000f,	1.000f,	1.000f,	0.000f))	// 透明
 #define COLOR_WHITE			(D3DXCOLOR(1.000f,	1.000f,	1.000f,	1.000f))	// 白
 #define COLOR_WHITE_ALPHA	(D3DXCOLOR(1.000f,	1.000f,	1.000f,	0.500f))	// アルファ値半減白
 #define COLOR_WHITE_ALPHA75	(D3DXCOLOR(1.000f,	1.000f,	1.000f,	0.750f))	// アルファ値75白

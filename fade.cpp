@@ -27,6 +27,7 @@ CFade::CFade()
 	m_state = STATE_FADENONE;	// フェード状態
 	m_type = TYPE_NONE;	// フェードの種類
 	m_modeNext = CScene::MODE_GAME;	// 次のモード
+	m_bClear = true;	// クリアフラグ
 }
 
 //=============================
@@ -117,7 +118,7 @@ void CFade::Update(void)
 					pGame = static_cast<CGame*>(pScene);
 					if (pGame->GetState() == CGame::STATE_CLEAR)
 					{
-						CManager::SetMode(m_modeNext, true);
+						CManager::SetMode(m_modeNext, m_bClear);
 					}
 					else
 					{
@@ -163,7 +164,7 @@ void CFade::Draw(void)
 //=============================
 // フェードの設定
 //=============================
-void CFade::SetFade(TYPE type, D3DXVECTOR3 pos, D3DXCOLOR col, CScene::MODE mode, STATE state)
+void CFade::SetFade(TYPE type, D3DXVECTOR3 pos, D3DXCOLOR col, CScene::MODE mode, STATE state, bool bClear)
 {
 	m_type = type;
 	m_state = state;
@@ -174,4 +175,5 @@ void CFade::SetFade(TYPE type, D3DXVECTOR3 pos, D3DXCOLOR col, CScene::MODE mode
 	}
 	m_pPolygon2D->SetPosition(pos);
 	m_pPolygon2D->SetColor(col);
+	m_bClear = bClear;
 }

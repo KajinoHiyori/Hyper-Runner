@@ -20,7 +20,7 @@
 //=============================
 // 前方宣言
 //=============================
-
+class CPlayer;	// プレイヤー
 
 //=============================
 // リザルトクラス
@@ -37,7 +37,7 @@ public:
 		STATE_MAX
 	}STATE;
 
-	CResult(MODE mode);
+	CResult(MODE mode, bool bClear);
 	~CResult();
 	HRESULT Init(void);
 	void Uninit(void);
@@ -45,9 +45,11 @@ public:
 	void Draw(void);
 	void SetState(STATE state) { m_state = state; }
 	STATE GetState(void) { return m_state; }
+	static CPlayer* GetPlayer(void) { return m_pPlayer; }
 
 private:
-	
-	STATE m_state;					// 状態管理
+	static CPlayer* m_pPlayer;	// プレイヤー
+	bool m_bCrear;	// クリアフラグ
+	STATE m_state;	// 状態管理
 };
 #endif

@@ -23,6 +23,7 @@
 //=============================
 // 静的メンバ変数宣言
 //=============================
+CPlayer* CResult::m_pPlayer = NULL;
 
 //=============================
 // マクロ定義
@@ -31,10 +32,11 @@
 //=============================
 // コンストラクタ
 //=============================
-CResult::CResult(MODE mode) : CScene(mode)
+CResult::CResult(MODE mode, bool bClear) : CScene(mode)
 {
 	// 値のクリア
 	m_state = STATE_NONE;
+	m_bCrear = bClear;
 }
 
 //=============================
@@ -54,6 +56,12 @@ HRESULT CResult::Init(void)
 	// ステート初期化
 	m_state = STATE_STAGING;
 
+	// プレイヤー生成
+	if (m_bCrear == true)
+	{
+		if (m_pPlayer != NULL) return E_FAIL;
+		m_pPlayer = CPlayer::Create(INIT_D3DVEC3, INIT_D3DVEC3);
+	}
 	return S_OK;
 }
 
@@ -62,7 +70,7 @@ HRESULT CResult::Init(void)
 //=============================
 void CResult::Uninit(void)
 {
-	
+	m_pPlayer = NULL;
 }
 
 //=============================

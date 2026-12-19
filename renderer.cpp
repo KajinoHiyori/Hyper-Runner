@@ -12,12 +12,13 @@
 #include "manager.h"
 #include "camera.h"
 #include "input.h"
+#include "fog.h"
 
 //========================================================================
 // マクロ定義
 //========================================================================
 #define FEEDBACK		(D3DXCOLOR(1.0f, 1.0f, 1.0f, 1.0f))	// フィードバックエフェクト用ポリゴンの色
-#define CLEAR_COLOR		(D3DCOLOR_RGBA(0, 255, 200, 0))	// 画面クリアの色
+#define CLEAR_COLOR		(D3DCOLOR_RGBA(255, 255, 255, 0))	// 画面クリアの色
 #define RATE			((float)SCREEN_HEIGHT / (float)SCREEN_WIDTH)	// 画面比率
 #define ZOOM_RATE		(0.6f)	// テクスチャ拡大率
 #define DEFAULT_RATE	(5.0f)	// 描画時のテクスチャサイズ
@@ -321,14 +322,11 @@ void CRenderer::Update(void)
 //========================================================================
 void CRenderer::Draw(void)
 {
-	// カメラ
+	// 各情報へのポインタ
 	CCamera* pCamera = CManager::GetCamera();
-
-	// フェード
 	CFade* pFade = CManager::GetFade();
-
-	// デバッグ表示
 	CDebugProc* pDebugProc = CManager::GetDebugProc();
+	CFog* pFog = CManager::GetFog();
 
 #ifdef ENABLE_MULTITARGETRENDERING
 	if (m_bClearTexture)
@@ -388,6 +386,9 @@ void CRenderer::Draw(void)
 		m_pD3DDevice->SetTransform(D3DTS_VIEW, &mtxView);	// ビューマトリックス
 		m_pD3DDevice->SetTransform(D3DTS_PROJECTION, &mtxProjectionDef);	// プロジェクションマトリックス
 
+		// Fogを切る
+		pFog->SetEnable(false);
+
 		// フィードバック用ポリゴンにテクスチャ0を貼り付ける
 		DrawCurrentImages();
 
@@ -414,6 +415,9 @@ void CRenderer::Draw(void)
 	// 取得したCOMインターフェースを解放
 	SAFE_RELEASE(pRenderDef);
 	SAFE_RELEASE(pZBuffDef);
+
+	// Fogを戻す
+	pFog->SetEnable(true);
 
 	// バックバッファとフロントバッファの入れ替え
 	if (FAILED(m_pD3DDevice->Present(NULL, NULL, NULL, NULL)))

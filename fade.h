@@ -48,13 +48,14 @@ public:
 	void Update(void);
 	void Draw(void);
 	STATE GetState(void) { return m_state; }
-	void SetFade(TYPE type, D3DXVECTOR3 pos, D3DXCOLOR col, CScene::MODE mode, STATE state = STATE_FADEOUT);
+	void SetFade(TYPE type, D3DXVECTOR3 pos, D3DXCOLOR col, CScene::MODE mode, STATE state = STATE_FADEOUT, bool bClear = true);
 
 private:
 	CPolygon2D* m_pPolygon2D;	// ポリゴン2Dへのポインタ
 	STATE m_state;	// フェード状態
 	TYPE m_type;	// フェードの種類
 	CScene::MODE m_modeNext;	// 次のモード
+	bool m_bClear;	// クリアフラグ
 };
 
 #endif // !_FADE_H_

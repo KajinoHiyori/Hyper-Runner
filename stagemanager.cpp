@@ -17,6 +17,7 @@
 #include "player.h"
 #include "debugproc.h"
 #include "numbereffect.h"
+#include "fog.h"
 // 表示をフェーズごとに管理=============================
 #include "field.h"
 #include "block.h"
@@ -29,7 +30,7 @@
 //=============================
 // マクロ定義
 //=============================
-#define NUM_PHASE		(10)	// フェーズ総数
+#define NUM_PHASE		(4)	// フェーズ総数
 #define PHASE_SPACE		(5000.0f)	// フェーズ間の間隔
 #define PHASE_POS(z)	(D3DXVECTOR3(0.0f, -40.0f, -5000.0f + (z) * PHASE_SPACE))	// フェーズ切り替えライン
 #define MAX_NUMEFFECT	(5)	// 1フレームに生成されるエフェクト数
@@ -107,6 +108,9 @@ void CStageManager::Uninit(void)
 void CStageManager::Update(void)
 {
 	if (CManager::GetMode() != CScene::MODE_GAME) return;
+
+	int nPhaseOld = m_phase;
+	CFog* pFog = CManager::GetFog();
 
 	// フェーズ更新処理
 	UpdatePhase();

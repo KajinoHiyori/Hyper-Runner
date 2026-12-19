@@ -839,7 +839,7 @@ void CPlayer::CollisionDeadZone(CDeadZone* pDeadZone)
 	{
 	case CScene::MODE_GAME:	// ÉQÅ[ÉÄíÜ
 		static_cast<CGame*>(CManager::GetScene())->DeletePlayer();
-		CManager::GetFade()->SetFade(CFade::TYPE_ALPHA, SCREEN_CENTER, COLOR_BLACK, CScene::MODE_RESULT);
+		CManager::GetFade()->SetFade(CFade::TYPE_ALPHA, SCREEN_CENTER, COLOR_BLACK, CScene::MODE_RESULT, CFade::STATE_FADENONE, false);
 		break;
 	}
 }

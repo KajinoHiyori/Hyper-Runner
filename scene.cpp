@@ -50,7 +50,7 @@ CScene* CScene::Create(MODE mode, bool bClear)
 		break;
 
 	case MODE_RESULT:	// リザルト画面
-		pScene = new CResult(mode);
+		pScene = new CResult(mode, bClear);
 		break;
 
 	case MODE_RANKING:	// ランキング画面

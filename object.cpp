@@ -9,6 +9,7 @@
 #include "manager.h"
 #include "renderer.h"
 #include "shadowST.h"
+#include "fog.h"
 
 //=============================
 // 静的メンバ変数宣言
@@ -170,6 +171,7 @@ void CObject::UpdateAll(void)
 //========================================================================
 void CObject::DrawAll(void)
 {
+	CFog* pFog = CManager::GetFog();
 	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
 	{
 		// デバイスの取得
@@ -182,6 +184,8 @@ void CObject::DrawAll(void)
 		switch (nCntPriority)
 		{
 		case PRIOTITY_ADDALPHA:	// 加算合成
+			// fogの無効化
+			pFog->SetEnable(false);
 			// アルファテストを有効にする
 			pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, TRUE);	// アルファテストを有効にする
 			pDevice->SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_GREATER);	// 比較方法を設定(基準値より大きい場合描画)
@@ -201,6 +205,8 @@ void CObject::DrawAll(void)
 			break;
 
 		case PRIOTITY_DISALPHA:	// 減算合成
+			// fogの無効化
+			pFog->SetEnable(false);
 			// アルファテストを有効にする
 			pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, TRUE);
 			pDevice->SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_GREATER);
@@ -213,6 +219,8 @@ void CObject::DrawAll(void)
 			break;
 
 		case PRIORITY_SMOKE:	// 半透明部分を持つビルボード
+			// fogの無効化
+			pFog->SetEnable(false);
 			// アルファテストを有効にする
 			pDevice->SetRenderState(D3DRS_ALPHATESTENABLE, TRUE);	// アルファテストを有効にする
 			pDevice->SetRenderState(D3DRS_ALPHAFUNC, D3DCMP_GREATER);	// 比較方法を設定(基準値より大きい場合描画)
@@ -220,6 +228,11 @@ void CObject::DrawAll(void)
 
 			// ライトをオフにする
 			pDevice->SetRenderState(D3DRS_LIGHTING, FALSE);
+			break;
+
+		case PRIORITY_UI:	// UI
+			// fogの無効化
+			pFog->SetEnable(false);
 			break;
 		}
 
@@ -237,6 +250,8 @@ void CObject::DrawAll(void)
 		switch (nCntPriority)
 		{
 		case PRIOTITY_ADDALPHA: // 加算合成
+			// fogの有効化
+			pFog->SetEnable(true);
 			// ライトをオンにする
 			pDevice->SetRenderState(D3DRS_LIGHTING, TRUE);
 
@@ -256,6 +271,8 @@ void CObject::DrawAll(void)
 			break;
 
 		case PRIOTITY_DISALPHA:	// 減算合成
+			// fogの有効化
+			pFog->SetEnable(true);
 			pDevice->SetRenderState(D3DRS_BLENDOP, D3DBLENDOP_ADD);
 			pDevice->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_SRCALPHA);
 			pDevice->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
@@ -267,6 +284,9 @@ void CObject::DrawAll(void)
 			break;
 
 		case PRIORITY_SMOKE:// 半透明部分を持つビルボード
+			// fogの有効化
+			pFog->SetEnable(true);
+			
 			// ライトをオンにする
 			pDevice->SetRenderState(D3DRS_LIGHTING, TRUE);
 
@@ -277,8 +297,17 @@ void CObject::DrawAll(void)
 			break;
 
 		case PRIORITY_STENCIL:	// ステンシル
+			// fogの無効化
+			pFog->SetEnable(false);
 			// ステンシルシャドウを描画
 			CShadowST::DrawStencil();
+			// fogの有効化
+			pFog->SetEnable(true);
+			break;
+
+		case PRIORITY_UI:	// UI
+			// fogの有効化
+			pFog->SetEnable(true);
 			break;
 		}
 	}

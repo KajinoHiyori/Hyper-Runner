@@ -34,7 +34,7 @@
 #include "shutter.h"
 #include "wallrun.h"
 #include "conveyor.h"
-
+#include "fog.h"
 //=============================
 // 静的メンバ変数宣言
 //=============================
@@ -54,7 +54,7 @@ CStageManager* CGame::m_pStageManager = NULL;	// ステージ管理へのポインタ
 #define PLAYER_START	(D3DXVECTOR3(0.0f, 0.0f, -STAGE_LENGTH))	// プレイヤー生成位置
 //#define PLAYER_START	(D3DXVECTOR3(0.0f, 0.0f, -500.0f))	// プレイヤー生成位置
 #define FACTORY_START	(-STAGE_LENGTH - 300.0f)	// 工場の生成位置
-#define SET_FACTORY		(500)		// 工場の接地個数
+#define SET_FACTORY		(51)		// 工場の接地個数
 #define TIMER_POS		(D3DXVECTOR3(640.0f, 100.0f, 0.0f))	// タイマー生成位置
 #define GOAL_LINE		(10000.0f)	// ゴールの位置
 // ファイルパス
@@ -151,6 +151,7 @@ void CGame::Uninit(void)
 	m_pTimer = NULL;		// タイマーのクリア
 	m_pGoal = NULL;			// ゴールへのポインタ
 	m_pStageManager = NULL;	// ステージ管理へのポインタ
+	CManager::GetFog()->SetAll(false);
 }
 
 //=============================

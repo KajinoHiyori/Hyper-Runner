@@ -24,6 +24,7 @@
 #include "fileX.h"
 #include "shadowST.h"
 #include "shadow.h"
+#include "fog.h"
 
 //=============================
 // 静的メンバ変数宣言
@@ -40,7 +41,8 @@ CCamera* CManager::m_pCamera = NULL;					// カメラへのポインタ
 CLight* CManager::m_pLight = NULL;						// ライトへのポインタ
 CScene* CManager::m_pScene = NULL;						// シーンへのポインタ
 CFade* CManager::m_pFade = NULL;						// フェードへのポインタ
-CRankingOffline* CManager::m_pRankingOffline = NULL;			// ランキングデータへのポインタ
+CRankingOffline* CManager::m_pRankingOffline = NULL;	// ランキングデータへのポインタ
+CFog* CManager::m_pFog = NULL;							// フォグへのポインタ
 bool CManager::m_bPause = false;						// ポーズ状態管理[true : ポーズ中 / false : 通常]
 bool CManager::m_bOnline = true;						// オンライン状態管理
 
@@ -290,6 +292,17 @@ HRESULT CManager::Init(HINSTANCE hInstance, HWND hWnd, BOOL bWindow)
 		}
 	}
 
+	// フォグの初期化=======================================================
+	if (m_pFog == NULL)
+	{
+		m_pFog = new CFog;	// フォグ生成
+		if (m_pFog == NULL)
+		{ // フォグ作成に失敗
+			nID = MessageBox(hWnd, "フォグ生成に失敗", WINDOW_NAME, MB_OK);
+			return E_FAIL;
+		}
+	}
+
 	// ブロックモデルの読み込み
 	CBlock::LoadInfo();
 
@@ -356,6 +369,9 @@ void CManager::Uninit(void)
 	
 	 // オフラインランキングデータの終了処理
 	SAFE_UNINIT(m_pRankingOffline);
+
+	// フォグの破棄
+	SAFE_UNINIT(m_pFog);
 
 	// フェードの破棄
 	SAFE_UNINIT(m_pFade);
