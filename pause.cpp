@@ -21,7 +21,7 @@
 //=============================
 // マクロ定義
 //=============================
-#define MENU_SIZE	(0.6f)		// 文字の大きさを変更
+#define MENU_SIZE	(0.4f)		// 文字の大きさを変更
 #define PAUSE_SIZE	(1.2f)		// 文字の大きさを変更[PAUSEのみ拡大]
 #define MENU_HEIGHT	(50.0f * MENU_SIZE)		// 文字の高さ
 #define MENU_WIDTH	(400.0f * MENU_SIZE)	// 文字の幅
@@ -138,11 +138,7 @@ void CPause::Uninit(void)
 {
 	for (int nCntPause = 0; nCntPause < CPause::TYPE_MAX; nCntPause++)
 	{
-		if (m_apPolygon[nCntPause] != NULL)
-		{ // 使用されていた場合
-			m_apPolygon[nCntPause]->Uninit();
-			m_apPolygon[nCntPause] = NULL;
-		}
+		SAFE_UNINIT(m_apPolygon[nCntPause]);
 	}
 }
 

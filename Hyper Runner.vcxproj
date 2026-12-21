@@ -200,6 +200,7 @@
     <ClCompile Include="outside.cpp" />
     <ClCompile Include="particle.cpp" />
     <ClCompile Include="particleX.cpp" />
+    <ClCompile Include="pause.cpp" />
     <ClCompile Include="pendulum.cpp" />
     <ClCompile Include="player.cpp" />
     <ClCompile Include="polygon2D.cpp" />
@@ -276,6 +277,7 @@
     <ClInclude Include="outside.h" />
     <ClInclude Include="particle.h" />
     <ClInclude Include="particleX.h" />
+    <ClInclude Include="pause.h" />
     <ClInclude Include="pendulum.h" />
     <ClInclude Include="player.h" />
     <ClInclude Include="polygon2D.h" />

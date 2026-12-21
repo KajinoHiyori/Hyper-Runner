@@ -108,7 +108,7 @@ HRESULT COutside::Init(float fLine)
 	m_fLine = fLine;
 	// ’n–Ê‚Ìİ’è
 	m_pRoad = CMeshSkinFlat::Create(ROAD_PATH);
-	m_pRoad->SetPosition(D3DXVECTOR3(0.0f, ROAD_POSY, fLine));
+	m_pRoad->SetPosition(D3DXVECTOR3(0.0f, ROAD_POSY, fLine - 10.0f));
 	m_pRoad->SetTextureIdx(pTexture->Register(ROAD_TEXTURE));
 
 	// ‹ó‚Ìİ’è

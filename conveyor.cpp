@@ -162,7 +162,7 @@ void CConveyor::Update(void)
 	// ローラーを回転
 	RollerRotation();
 
-	if (CManager::GetCamera()->GetPosV().z >= m_pos.z + m_fDepth)
+	if (CManager::GetCamera()->GetPosV().z >= m_pos.z + m_fDepth && CManager::GetCamera()->GetEnebleOperate() == true)
 	{ // カメラより奥に行ったら非表示
 		Release();
 	}

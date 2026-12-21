@@ -696,7 +696,7 @@ void CField::SetResize(void)
 //=============================
 void CField::DeleteLine(void)
 {
-	if (CManager::GetCamera()->GetPosV().z < m_pos.z + m_fDepth) return;
+	if (CManager::GetCamera()->GetPosV().z < m_pos.z + m_fDepth || CManager::GetCamera()->GetEnebleOperate() == false) return;
 	// ƒJƒƒ‰‚æ‚èè‘O‚És‚Á‚½‚çíœ
 	Release();
 }

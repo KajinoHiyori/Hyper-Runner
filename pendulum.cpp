@@ -157,7 +157,7 @@ void CPendulum::Update(void)
 {
 	if (m_bDisp == false) return;
 
-	if (CManager::GetCamera()->GetPosV().z >= m_pos.z + LENGTH_PENDULUM)
+	if (CManager::GetCamera()->GetPosV().z >= m_pos.z + LENGTH_PENDULUM && CManager::GetCamera()->GetEnebleOperate() == true)
 	{ // ©g‚ğ”jŠü
 		Release();
 		return;

@@ -126,7 +126,7 @@ void CMonkyBarEvent::Update(void)
 		}
 	}
 
-	if (CManager::GetCamera()->GetPosV().z >= m_apBar[m_nNumBar - 1]->GetPosition().z)
+	if (CManager::GetCamera()->GetPosV().z >= m_apBar[m_nNumBar - 1]->GetPosition().z && CManager::GetCamera()->GetEnebleOperate() == true)
 	{ // ©g‚ğ”jŠü
 		Release();
 

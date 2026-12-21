@@ -107,7 +107,7 @@ void CFactory::Uninit(void)
 //=============================
 void CFactory::Update(void)
 {
-	if (CManager::GetCamera()->GetPosV().z >= CObjectX::GetPosition().z)
+	if (CManager::GetCamera()->GetPosV().z >= CObjectX::GetPosition().z && CManager::GetCamera()->GetEnebleOperate() == true)
 	{ // ƒJƒƒ‰‚æ‚è‰œ‚És‚Á‚½‚ç”ñ•\¦
 		Release();
 	}

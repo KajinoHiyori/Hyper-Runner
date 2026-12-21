@@ -196,7 +196,7 @@ void CBlock::Update(void)
 	// スケール管理
 	UpdateScale();
 
-	if (CManager::GetCamera()->GetPosV().z >= CObjectX::GetPosition().z)
+	if (CManager::GetCamera()->GetPosV().z >= CObjectX::GetPosition().z && CManager::GetCamera()->GetEnebleOperate() == true)
 	{ // カメラより奥に行ったら非表示
 		Release();
 	}

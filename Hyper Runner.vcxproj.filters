@@ -363,6 +363,9 @@
     <ClCompile Include="result_ui.cpp">
       <Filter>ui\cpp</Filter>
     </ClCompile>
+    <ClCompile Include="pause.cpp">
+      <Filter>event\cpp</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="color.h">
@@ -586,6 +589,9 @@
     </ClInclude>
     <ClInclude Include="result_ui.h">
       <Filter>ui\h</Filter>
+    </ClInclude>
+    <ClInclude Include="pause.h">
+      <Filter>event\h</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

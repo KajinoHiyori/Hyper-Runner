@@ -45,6 +45,8 @@ CTimer* CGame::m_pTimer = NULL;		// タイマーへのポインタ
 CGoal* CGame::m_pGoal = NULL;		// ゴールへのポインタ
 CStageManager* CGame::m_pStageManager = NULL;	// ステージ管理へのポインタ
 COutside* CGame::m_pOutside = NULL;	// 外景へのポインタ
+CPause* CGame::m_pPause = NULL;		// ポーズへのポインタ
+
 //=============================
 // マクロ定義
 //=============================
@@ -118,6 +120,10 @@ HRESULT CGame::Init(void)
 	if (m_pOutside != NULL) return E_FAIL;
 	m_pOutside = COutside::Create(GOAL_LINE);
 
+	// ポーズ生成
+	if (m_pPause != NULL) return E_FAIL;
+	m_pPause = CPause::Create();
+
 	// フィールド生成
 	CField::SetStage(STAGE_PATH);
 
@@ -156,7 +162,8 @@ void CGame::Uninit(void)
 	m_pTimer = NULL;		// タイマーのクリア
 	m_pGoal = NULL;			// ゴールへのポインタ
 	m_pStageManager = NULL;	// ステージ管理へのポインタ
-	m_pOutside = NULL;
+	m_pOutside = NULL;		// 外景へのポインタ
+	m_pPause = NULL;		// ポーズへのポインタ
 	CManager::GetFog()->SetAll(false);
 }
 

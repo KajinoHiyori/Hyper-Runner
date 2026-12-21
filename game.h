@@ -62,6 +62,8 @@ public:
 	static CStageManager* GetStageManager(void) { return m_pStageManager; }
 	static CStageManager::PHASE GetPhase(void) { return m_pStageManager->GetPhase(); }
 	static COutside* GetOutside(void) { return m_pOutside; }
+	static CPause* GetPause(void) { return m_pPause; }
+	static bool GetEnablePause(void) { return m_pPause->GetPauseState(); }
 
 private:
 	static CPlayer* m_pPlayer;		// プレイヤークラスへのポインタ
@@ -70,6 +72,7 @@ private:
 	static CGoal* m_pGoal;			// ゴールへのポインタ
 	static CStageManager* m_pStageManager;	// ステージ管理へのポインタ
 	static COutside* m_pOutside;	// 外景へのポインタ
+	static CPause* m_pPause;		// ポーズ
 	STATE m_state;					// 状態管理
 };
 #endif

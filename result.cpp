@@ -53,8 +53,8 @@ CResult::~CResult()
 //=============================
 HRESULT CResult::Init(void)
 {
-	CManager::GetSound()->Play(CSound::BGM_RESULT);
-
+	CSound* pSound = CManager::GetSound();
+	
 	// ステート初期化
 	m_state = STATE_STAGING;
 
@@ -62,9 +62,14 @@ HRESULT CResult::Init(void)
 	if (m_pPlayer != NULL) return E_FAIL;
 	m_pPlayer = CPlayer::Create(INIT_D3DVEC3, D3DXVECTOR3(0.0f, HALF_D3DXPI, 0.0f));
 
-	if (m_bCrear == false)
+	if (m_bCrear == true)
+	{
+		pSound->Play(CSound::BGM_GAMECLEAR);
+	}
+	else if (m_bCrear == false)
 	{ // ゲームオーバーモーションを指定
 		m_pPlayer->SetGameOverMotion();
+		pSound->Play(CSound::BGM_GAMEOVER);
 	}
 
 	// リザルトUI作成

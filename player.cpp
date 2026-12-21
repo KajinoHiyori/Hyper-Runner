@@ -264,6 +264,7 @@ void CPlayer::Update(void)
 		break;
 
 	case CScene::MODE_GAME:		// ゲーム
+		if (static_cast<CGame*>(CManager::GetScene())->GetEnablePause() == true) return;
 		// ゲーム処理
 		UpdateGame();
 		break;
@@ -923,18 +924,21 @@ bool CPlayer::CollisionBlock(void)
 						// ジャンプモーションを設定
 						SetJumpMotion();
 						CParticle::Create(m_pos, CParticle::TYPE_NUMEFFECT, COLOR_WHITE, PARTICLE_LIFE);
+						CManager::GetSound()->Play(CSound::SE_LAND);
 						break;
 
 					case BLOCKIDX_TOLEFT:	// 左に移動
 						bLeft = true;
 						pBlock->SetBound();
 						CParticle::Create(m_pos, CParticle::TYPE_NUMEFFECT, COLOR_WHITE, PARTICLE_LIFE);
+						CManager::GetSound()->Play(CSound::SE_LAND);
 						break;
 
 					case BLOCKIDX_TORIGHT:	// 右に移動
 						bRight = true;
 						pBlock->SetBound();
 						CParticle::Create(m_pos, CParticle::TYPE_NUMEFFECT, COLOR_WHITE, PARTICLE_LIFE);
+						CManager::GetSound()->Play(CSound::SE_LAND);
 						break;
 
 					case BLOCKIDX_SLOW:	// 鈍化
@@ -1210,6 +1214,7 @@ void CPlayer::CollisionMonkyBar(CMonkyBarEvent* pEvent, int nKeyOld)
 		m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_FALLX, false, BLEND_FRAME);
 		m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_MONKYBAR, false, BLEND_FRAME);
 		m_moveState = MOVESTATE_MONKY_LEFT;
+		CManager::GetSound()->Play(CSound::SE_MONKYBAR);
 	}
 
 	int nKey = m_apMotion[DIV_MOTION_UPPER]->GetKey();
@@ -1276,12 +1281,14 @@ void CPlayer::CollisionPendulum(void)
 					}
 					// ジャンプモーションを設定
 					SetJumpMotion();
+					CManager::GetSound()->Stop(CSound::SE_PENDULUM);
 				}
 				else
 				{
 					if (m_moveState != MOVESTATE_PENDULUM)
 					{ // 振り子モーション設定
 						SetPendulumMotion();
+						CManager::GetSound()->Play(CSound::SE_PENDULUM);
 					}
 					m_pos = pos;
 					m_moveState = MOVESTATE_PENDULUM;
@@ -1446,11 +1453,13 @@ void CPlayer::CollisionSideWallRun(void)
 				{ // モーション設定
 					m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_WALLRUN_RIGHT, true, BLEND_FRAME);
 					m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_WALLRUN_RIGHT, true, BLEND_FRAME);
+					CManager::GetSound()->Play(CSound::SE_WALLRUN);
 				}
 				if (m_apMotion[DIV_MOTION_UNDER]->GetBlendType() != MOTIONUNDER_WALLRUN_LEFT && m_moveState == MOVESTATE_WALLRUN_LEFT)
 				{ // モーション設定
 					m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_WALLRUN_LEFT, true, BLEND_FRAME);
 					m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_WALLRUN_LEFT, true, BLEND_FRAME);
+					CManager::GetSound()->Play(CSound::SE_WALLRUN);
 				}
 				return;
 			}
@@ -1468,10 +1477,12 @@ void CPlayer::CollisionSideWallRun(void)
 			if (m_moveStateOld == MOVESTATE_WALLRUN_LEFT)
 			{
 				m_move.x = MOVE_WALLRUN;
+				CManager::GetSound()->Stop(CSound::SE_WALLRUN);
 			}
 			else if (m_moveStateOld == MOVESTATE_WALLRUN_RIGHT)
 			{
 				m_move.x = -MOVE_WALLRUN;
+				CManager::GetSound()->Stop(CSound::SE_WALLRUN);
 			}
 			// ジャンプモーションを設定
 			SetJumpMotion();
@@ -1571,7 +1582,7 @@ void CPlayer::CollisionGoal(CGoal* pGoal)
 void CPlayer::SetSpeed(SPEED speed, bool bUpper)
 {
 	if (m_speed == speed) return;
-
+	CSound* pSound = CManager::GetSound();
 	if (speed > m_speed)
 	{ // 加速処理
 		switch (speed)
@@ -1584,6 +1595,7 @@ void CPlayer::SetSpeed(SPEED speed, bool bUpper)
 			if (m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_NUTORAL || bUpper == true)
 			{
 				m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, FASTEST_RUN);
+				pSound->Stop(CSound::SE_CONVEYOR);
 			}
 			break;
 
@@ -1594,6 +1606,7 @@ void CPlayer::SetSpeed(SPEED speed, bool bUpper)
 			if (m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_FASTCONVEYOR || bUpper == true)
 			{
 				m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_FASTCONVEYOR, true, FASTEST_RUN);
+				pSound->Play(CSound::SE_CONVEYOR);
 			}
 #endif
 			break;
@@ -1611,6 +1624,7 @@ void CPlayer::SetSpeed(SPEED speed, bool bUpper)
 			if (m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_SLOWCONVEYOR || bUpper == true)
 			{
 				m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_SLOWCONVEYOR, true, FASTEST_RUN);
+				pSound->Play(CSound::SE_CONVEYOR);
 			}
 			break;
 
@@ -1622,6 +1636,7 @@ void CPlayer::SetSpeed(SPEED speed, bool bUpper)
 			if (m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_NUTORAL || bUpper == true)
 			{
 				m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_NUTORAL, true, FASTEST_RUN);
+				pSound->Stop(CSound::SE_CONVEYOR);
 			}
 			break;
 		}
@@ -1669,10 +1684,12 @@ void CPlayer::MonkyStateManager(int nKeyOld)
 	if (nKeyOld == 3 && nKey == 0)
 	{
 		m_moveState = MOVESTATE_MONKY_LEFT;
+		CManager::GetSound()->Play(CSound::SE_MONKYBAR);
 	}
 	else if (nKeyOld == 1 && nKey == 2)
 	{
 		m_moveState = MOVESTATE_MONKY_RIGHT;
+		CManager::GetSound()->Play(CSound::SE_MONKYBAR);
 	}
 }
 
@@ -1685,6 +1702,7 @@ void CPlayer::SetMoveMotion(void)
 	{ // 移動モーションに戻す
 		m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_RUN, true, BLEND_FRAME);
 		CParticle::Create(m_pos, CParticle::TYPE_NUMEFFECT, COLOR_WHITE, PARTICLE_LIFE);
+		CManager::GetSound()->Play(CSound::SE_LAND);
 	}
 	if (m_moveState != MOVESTATE_CONVEYOR_FAST && m_moveState != MOVESTATE_CONVEYOR_SLOW && m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_NUTORAL)
 	{
@@ -1722,6 +1740,7 @@ void CPlayer::SetBlockMotion(void)
 		{
 			m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_WALK, true, BLEND_FRAME);
 		}
+		CManager::GetSound()->Play(CSound::SE_LAND);
 		CParticle::Create(m_pos, CParticle::TYPE_NUMEFFECT, COLOR_WHITE, PARTICLE_LIFE);
 	}
 }
@@ -1731,6 +1750,7 @@ void CPlayer::SetBlockMotion(void)
 //=============================
 void CPlayer::SetJumpMotion(void)
 {
+	CManager::GetSound()->Play(CSound::SE_JUMP);
 	m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_JUMP, true, BLEND_FRAME);
 	if (m_moveState != MOVESTATE_CONVEYOR_FAST && m_moveState != MOVESTATE_CONVEYOR_SLOW)
 	{
@@ -1746,6 +1766,7 @@ void CPlayer::SetPendulumMotion(void)
 	m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_PENDULUM, true, BLEND_FRAME);
 	m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_PENDULUM, true, BLEND_FRAME);
 	CParticle::Create(m_pos, CParticle::TYPE_NUMEFFECT, COLOR_WHITE, PARTICLE_LIFE);
+	CManager::GetSound()->Play(CSound::SE_LAND);
 }
 
 //=============================

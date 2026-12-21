@@ -22,39 +22,17 @@ public:
 	typedef enum
 	{
 		BGM_TITLE = 0,		// TITLE
-		BGM_TUTORIAL,	// TUTORIAL
-		BGM_GAME,		// GAME
-		BGM_RESULT,		// GAMECLEAR
-		BGM_RANKING,	// RANKING
-		SE_MACHINEMOVE,	// 機械移動
-		SE_JUMP,		// ジャンプ
-		SE_GROW,		// 成長
-		SE_DIGG,		// 掘る
-		SE_COUNTDOWN,	// カウントダウン
-		SE_GO,			// GO
-		SE_SELECT,			// 選択
-		SE_ENTER,			// 決定
-		SE_EAT00,			// コーン取得
-		SE_EAT01,			// コーン取得
-		SE_EAT02,			// コーン取得
-		SE_EAT03,			// コーン取得
-		SE_EAT04,			// コーン取得
-		SE_EAT05,			// コーン取得
-		SE_EAT06,			// コーン取得
-		SE_EAT07,			// コーン取得
-		SE_EAT08,			// コーン取得
-		SE_EAT09,			// コーン取得
-		SE_EAT10,			// コーン取得
-		SE_EAT11,			// コーン取得
-		SE_EAT12,			// コーン取得
-		SE_EAT13,			// コーン取得
-		SE_EAT14,			// コーン取得
-		SE_EAT15,			// コーン取得
-		SE_EAT16,			// コーン取得
-		SE_EAT17,			// コーン取得
-		SE_EAT18,			// コーン取得
-		SE_EAT19,			// コーン取得
-		SE_EAT20,			// コーン取得
+		BGM_GAME,			// GAME
+		BGM_GAMEOVER,		// GAMEOVER
+		BGM_GAMECLEAR,		// GAMECLEAR
+		SE_JUMP,			// jump
+		SE_LAND,			// land
+		SE_PENDULUM,		// pemdulum
+		SE_WALLRUN,			// wallrun
+		SE_CONVEYOR,		// conveyor
+		SE_MONKYBAR,		// monkybar
+		SE_SELECT,			// select
+		SE_ENTER,			// enter
 		SOUND_LABEL_MAX,
 	} SOUND_LABEL;
 

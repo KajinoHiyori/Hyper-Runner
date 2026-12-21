@@ -11,40 +11,18 @@
 //===============================
 CSound::SOUNDINFO CSound::m_aSoundInfo[SOUND_LABEL_MAX] =
 {
-	{"data\\SOUNDS\\BGM\\title.wav", -1},		// TITLE
-	{"data\\SOUNDS\\BGM\\tutorial.wav", -1},	// TITLE
-	{"data\\SOUNDS\\BGM\\game.wav",-1},			// GAME
-	{"data\\SOUNDS\\BGM\\result.wav", -1},		// retult
-	{"data\\SOUNDS\\BGM\\ranking.wav", -1},		// RANKING
-	{"data\\SOUNDS\\SE\\machine.wav", 0},		// ufo_move
-	{"data\\SOUNDS\\SE\\jump.wav", 0},			// jump
-	{"data\\SOUNDS\\SE\\grow_up.wav", -1},		// 成長
-	{"data\\SOUNDS\\SE\\digg.wav", -1},			// 掘る
-	{"data\\SOUNDS\\SE\\countdown000.wav", 0},	// カウントダウン
-	{"data\\SOUNDS\\SE\\countdown001.wav", 0},	// カウントダウン
-	{"data\\SOUNDS\\SE\\select.wav", 0},		// select
-	{"data\\SOUNDS\\SE\\enter.wav", 0},			// enter
-	{"data\\SOUNDS\\SE\\eat.wav", 0},			// コーン取得
-	{"data\\SOUNDS\\SE\\eat.wav", 0},			// コーン取得
-	{"data\\SOUNDS\\SE\\eat.wav", 0},			// コーン取得
-	{"data\\SOUNDS\\SE\\eat.wav", 0},			// コーン取得
-	{"data\\SOUNDS\\SE\\eat.wav", 0},			// コーン取得
-	{"data\\SOUNDS\\SE\\eat.wav", 0},			// コーン取得
-	{"data\\SOUNDS\\SE\\eat.wav", 0},			// コーン取得
-	{"data\\SOUNDS\\SE\\eat.wav", 0},			// コーン取得
-	{"data\\SOUNDS\\SE\\eat.wav", 0},			// コーン取得
-	{"data\\SOUNDS\\SE\\eat.wav", 0},			// コーン取得
-	{"data\\SOUNDS\\SE\\eat.wav", 0},			// コーン取得
-	{"data\\SOUNDS\\SE\\eat.wav", 0},			// コーン取得
-	{"data\\SOUNDS\\SE\\eat.wav", 0},			// コーン取得
-	{"data\\SOUNDS\\SE\\eat.wav", 0},			// コーン取得
-	{"data\\SOUNDS\\SE\\eat.wav", 0},			// コーン取得
-	{"data\\SOUNDS\\SE\\eat.wav", 0},			// コーン取得
-	{"data\\SOUNDS\\SE\\eat.wav", 0},			// コーン取得
-	{"data\\SOUNDS\\SE\\eat.wav", 0},			// コーン取得
-	{"data\\SOUNDS\\SE\\eat.wav", 0},			// コーン取得
-	{"data\\SOUNDS\\SE\\eat.wav", 0},			// コーン取得
-	{"data\\SOUNDS\\SE\\eat.wav", 0},			// コーン取得
+	{"data\\SOUNDS\\BGM\\029_long_BPM192.wav", -1},	// TITLE
+	{"data\\SOUNDS\\BGM\\427_BPM190.wav", -1},		// GAME
+	{"data\\SOUNDS\\BGM\\186_BPM80.wav", -1},		// GAMEOVER
+	{"data\\SOUNDS\\BGM\\156_BPM135.wav", -1},		// GAMECLEAR
+	{"data\\SOUNDS\\SE\\jump.wav", 0},				// jump
+	{"data\\SOUNDS\\SE\\land.wav", 0},				// land
+	{"data\\SOUNDS\\SE\\pendulum.wav", 0},			// pemdulum
+	{"data\\SOUNDS\\SE\\wallrun.wav", -1},			// wallrun
+	{"data\\SOUNDS\\SE\\conveyor.wav", -1},			// conveyor
+	{"data\\SOUNDS\\SE\\monkybar.wav", 0},			// monkybar
+	{"data\\SOUNDS\\SE\\select.wav", 0},			// select
+	{"data\\SOUNDS\\SE\\enter.wav", 0},				// enter
 };
 
 //===============================

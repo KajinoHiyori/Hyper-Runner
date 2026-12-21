@@ -55,8 +55,8 @@ CRanking::~CRanking()
 HRESULT CRanking::Init(void)
 {
 	// BGM‚ÌÄ¶
-	CSound* pSound = CManager::GetSound();
-	pSound->Play(CSound::BGM_RANKING);
+	//CSound* pSound = CManager::GetSound();
+	//pSound->Play(CSound::BGM_RANKING);
 
 	return E_FAIL;
 }

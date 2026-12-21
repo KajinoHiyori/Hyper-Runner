@@ -156,7 +156,7 @@ void CWallRun::Update(void)
 {
 	if (m_bDisp == false) return;	// ”ñ•\Ž¦‚Ìê‡XV‚È‚µ
 	
-	if (CManager::GetCamera()->GetPosV().z >= CObjectX::GetPosition().z + CObjectX::GetVtxMax().z)
+	if (CManager::GetCamera()->GetPosV().z >= CObjectX::GetPosition().z + CObjectX::GetVtxMax().z && CManager::GetCamera()->GetEnebleOperate() == true)
 	{
 		Release();
 	}

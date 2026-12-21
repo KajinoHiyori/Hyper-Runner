@@ -34,6 +34,7 @@ public:
 	D3DXVECTOR3 GetPosR(void) { return m_posR; }
 	D3DXVECTOR3 GetVecU(void) { return m_vecU; }
 	void SetSceneCamera(CScene::MODE mode, CScene* pScene);
+	bool GetEnebleOperate(void) { return m_bCameraType; }
 
 private:
 	void UpdateGame(void);
