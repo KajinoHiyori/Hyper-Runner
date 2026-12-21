@@ -39,8 +39,8 @@ const char* COutside::m_apSkyPath[SKY_LAYER] =
 };
 const char* COutside::m_apTreePath[TREE_TYPE] =
 {
-	"data\\MODEL\\tree\\tree000.x" 
-	"data\\MODEL\\tree\\tree001.x" 
+	"data\\MODEL\\tree\\tree000.x",
+	"data\\MODEL\\tree\\tree001.x",
 };
 
 //=============================
@@ -95,8 +95,9 @@ COutside* COutside::Create(float fLine)
 	return NULL;
 }
 
-#define TREE_POSX		(400.0f)	// 木の生成幅
-#define TREE_SIZE		(200.0f)	// 木のサイズ
+#define TREE_POSX		(800.0f)	// 木の生成幅
+#define TREE_POSZ		(800.0f)	// 木の生成幅
+#define TREE_SIZE		(100.0f)	// 木のサイズ
 #define TREE_POSY(nCnt)	(-40.0f - nCnt * 20.0f)	// 木の高度
 //=============================
 // 初期化処理
@@ -144,7 +145,7 @@ HRESULT COutside::Init(float fLine)
 		for (int nCntLine = 0; nCntLine < TREE_LINE; nCntLine +=2)
 		{
 			float fPosX = TREE_POSX + nCntLine * TREE_SIZE;
-			float fPosZ = fLine + nCntTree * TREE_SIZE;
+			float fPosZ = fLine + nCntTree * TREE_SIZE + TREE_POSZ;
 			m_apTree[nCntTree * TREE_LINE + nCntLine] = CModelX::Create(D3DXVECTOR3(fPosX, TREE_POSY(nCntTree), fPosZ), D3DXVECTOR3(0.0f, 0.0f, 0.0f), m_apTreePath[(rand() % TREE_TYPE)]);
 			m_apTree[nCntTree * TREE_LINE + nCntLine + 1] = CModelX::Create(D3DXVECTOR3(-fPosX, TREE_POSY(nCntTree), fPosZ), D3DXVECTOR3(0.0f, D3DX_PI, 0.0f), m_apTreePath[(rand() % TREE_TYPE)]);
 		}
@@ -159,6 +160,14 @@ HRESULT COutside::Init(float fLine)
 void COutside::Uninit(void)
 {
 	m_pRoad = NULL;
+	for (int nCntSky = 0; nCntSky < NUM_SKY; nCntSky++)
+	{
+		m_apSky[nCntSky] = NULL;
+	}
+	for (int nCntTree = 0; nCntTree < NUM_TREE; nCntTree++)
+	{
+		SAFE_UNINIT(m_apTree[nCntTree]);
+	}
 }
 
 //=============================

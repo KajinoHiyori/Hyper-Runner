@@ -157,6 +157,12 @@ void CPendulum::Update(void)
 {
 	if (m_bDisp == false) return;
 
+	if (CManager::GetCamera()->GetPosV().z >= m_pos.z + LENGTH_PENDULUM)
+	{ // Ž©g‚ð”jŠü
+		Release();
+		return;
+	}
+
 	m_rotOld = m_rot;
 	D3DXVECTOR3 posLump = GetModelPos(MODEL_LAMP);
 	D3DXVECTOR3 vtxPos[NUM_LAMPVTX];	// Še’¸“_À•W‚ðŠi”[
@@ -177,11 +183,6 @@ void CPendulum::Update(void)
 	if (m_rot.x >= m_rotOld.x && m_state == STATE_BACK)
 	{
 		m_state = STATE_FRONT;
-	}
-
-	if (CManager::GetCamera()->GetPosV().z >= m_pos.z + LENGTH_PENDULUM)
-	{ // Ž©g‚ð”jŠü
-		Release();
 	}
 
 	CManager::GetDebugProc()->Print("CPendulum m_fAngle %f\n", m_fAngle);

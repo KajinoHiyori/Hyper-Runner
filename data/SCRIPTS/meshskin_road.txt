@@ -33,52 +33,52 @@ END_BONE_INFO
 #===========================
 VERTEX_INFO
 	SETVERTEX	#0
-		POS = -2500.0 0.0 0.0	# 位置
+		POS = -2000.0 0.0 0.0	# 位置
 		WEIGHT = 1.0		# 影響力
 	END_SETVERTEX
 
 	SETVERTEX	#1
-		POS = 2500.0 0.0 0.0	# 位置
+		POS = 2000.0 0.0 0.0	# 位置
 		WEIGHT = 1.0		# 影響力
 	END_SETVERTEX
 
 	SETVERTEX	#2
-		POS = -2500.0 800.0 0.0	# 位置
+		POS = -2000.0 800.0 0.0	# 位置
 		WEIGHT = 0.75		# 影響力
 	END_SETVERTEX
 
 	SETVERTEX	#3
-		POS = 2500.0 800.0 0.0	# 位置
+		POS = 2000.0 800.0 0.0	# 位置
 		WEIGHT = 0.75		# 影響力
 	END_SETVERTEX
 
 	SETVERTEX	#4
-		POS = -2500.0 1600.0 0.0	# 位置
+		POS = -2000.0 1600.0 0.0	# 位置
 		WEIGHT = 0.5		# 影響力
 	END_SETVERTEX
 
 	SETVERTEX	#5
-		POS = 2500.0 1600.0 0.0	# 位置
+		POS = 2000.0 1600.0 0.0	# 位置
 		WEIGHT = 0.5		# 影響力
 	END_SETVERTEX
 
 	SETVERTEX	#6
-		POS = -2500.0 2400.0 0.0	# 位置
+		POS = -2000.0 2400.0 0.0	# 位置
 		WEIGHT = 0.25		# 影響力
 	END_SETVERTEX
 
 	SETVERTEX	#7
-		POS = 2500.0 2400.0 0.0	# 位置
+		POS = 2000.0 2400.0 0.0	# 位置
 		WEIGHT = 0.25		# 影響力
 	END_SETVERTEX
 
 	SETVERTEX	#8
-		POS = -2500.0 3200.0 0.0	# 位置
+		POS = -2000.0 3200.0 0.0	# 位置
 		WEIGHT = 0.0		# 影響力
 	END_SETVERTEX
 
 	SETVERTEX	#9
-		POS = 2500.0 3200.0 0.0	# 位置
+		POS = 2000.0 3200.0 0.0	# 位置
 		WEIGHT = 0.0		# 影響力
 	END_SETVERTEX
 
