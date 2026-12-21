@@ -333,11 +333,44 @@ void CField::SetState(STATE state)
 	m_nStateCounter = 0;
 }
 
+#define LAST_FIELD	(9)	// 判定を切るフィールド数
 //=============================
 // 端に地面があるかを確認
 //=============================
 bool CField::GetEnableSide(bool bDir)
 {
+	int nCntField = 0;
+	// 総数が一定以下の場合レーンを切り替えない
+	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
+	{
+		CObject* pObject = GetTop(nCntPriority);	// 先頭アドレスを取得
+
+		while (pObject != NULL)
+		{ // 次のオブジェクトがある限りループ
+			CObject* pObjectNext = pObject->GetNext();	// 次のオブジェクトへのポインタを設定
+			CField* pField = NULL;
+			bool bOneCollision = false;
+
+			// オブジェクトとの当たり判定
+			if (pObject->GetType() != CObject::TYPE_FIELD)
+			{
+				pObject = pObjectNext;	// NULL判定を行う
+				continue;
+			}
+			// フィールドの場合
+			pField = static_cast<CField*>(pObject);
+			nCntField++;
+			if (pField == this)
+			{ // 自身の場合
+				pObject = pObjectNext;	// NULL判定を行う
+				continue;
+			}
+			pObject = pObjectNext;	// NULL判定を行う
+		}
+	}
+	if (nCntField < LAST_FIELD) return false;
+
+
 	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
 	{
 		CObject* pObject = GetTop(nCntPriority);	// 先頭アドレスを取得

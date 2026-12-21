@@ -66,6 +66,7 @@ CModelX::CModelX()
 	m_nIdx = -1;		// Xファイルインデックス
 	m_bScale = false;			// 拡大管理
 	m_scl = D3DXVECTOR3(1.0f, 1.0f, 1.0f);	// 拡大率
+	m_bDisp = true;	// 表示管理
 	m_nNumAll++;
 }
 
@@ -150,7 +151,7 @@ void CModelX::Update(void)
 //=============================
 void CModelX::Draw(void)
 {
-	if (m_nIdx == -1)return;
+	if (m_nIdx == -1 || m_bDisp == false)return;
 
 	// デバイスの取得
 	CRenderer* pRenderer = CManager::GetRenderer();

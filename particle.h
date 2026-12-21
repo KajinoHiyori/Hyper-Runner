@@ -37,6 +37,7 @@ public:
 		TYPE_RANDCOL,			// 色ランダム[花火型]
 		TYPE_EXPLOSION,			// 爆発
 		TYPE_FIRE,				// 火柱
+		TYPE_NUMEFFECT,			// 数字エフェクト
 		TYPE_MODEL,				// モデル
 		TYPE_MAX
 	}TYPE;

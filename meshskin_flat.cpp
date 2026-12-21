@@ -42,6 +42,7 @@
 #define VERTEX_INFO		("VERTEX_INFO")		// VERTEX_INFO
 #define END_VERTEX_INFO	("END_VERTEX_INFO")	// END_VERTEX_INFO
 #define SETVERTEX		("SETVERTEX")		// SETVERTEX
+#define TEXTURERANGE	("TEXTURERANGE")	// TEXTURERANGE
 #define END_SETVERTEX	("END_SETVERTEX")	// END_SETVERTEX
 #define WEIGHT			("WEIGHT")			// WEIGHT
 
@@ -54,6 +55,7 @@ CMeshSkinFlat::CMeshSkinFlat(CObject::PRIORITY priority): CObject(priority)
 	m_pos = INIT_D3DVEC3;	// メッシュスキン[平面]の位置
 	m_rot = INIT_D3DVEC3;	// メッシュスキン[平面]の向き
 	m_nor = INIT_D3DVEC3;	// メッシュスキン[平面]の法線方向
+	m_col = COLOR_WHITE;	// メッシュスキン[平面]の色
 	m_nIdxTexture = -1;		// テクスチャへのインデックス
 	for (int nCntBone = 0; nCntBone < MAX_FLATBONE; nCntBone++)
 	{
@@ -66,6 +68,7 @@ CMeshSkinFlat::CMeshSkinFlat(CObject::PRIORITY priority): CObject(priority)
 		}
 	}
 	m_pFileName = NULL;			// ファイル名
+	m_bDisp = true;		// 表示管理
 }
 
 //=============================
@@ -257,6 +260,8 @@ void CMeshSkinFlat::Update(void)
 //=============================
 void CMeshSkinFlat::Draw(void)
 {
+	if (m_bDisp == false) return;
+
 	// デバイスの取得
 	CRenderer* pRenderer = CManager::GetRenderer();
 	LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
@@ -346,17 +351,16 @@ void CMeshSkinFlat::SetVtxBuff(void)
 	// 頂点バッファをロックし、頂点情報へのポインタを取得
 	m_pVtxBuff->Lock(0, 0, (void**)&pVtx, 0);
 
-	D3DXCOLOR aCol[MAX_FLATVERTEX];
-	aCol[0] = COLOR_RED;
-	aCol[1] = COLOR_RED;
-	aCol[2] = COLOR_YELLOW;
-	aCol[3] = COLOR_YELLOW;
-	aCol[4] = COLOR_GREEN;
-	aCol[5] = COLOR_GREEN;
-	aCol[6] = COLOR_CYAN;
-	aCol[7] = COLOR_CYAN;
-	aCol[8] = COLOR_BLUE;
-	aCol[9] = COLOR_BLUE;
+	D3DXVECTOR2* pTex = new D3DXVECTOR2[m_nNumVtx];
+
+	for (int nCntDepth = 0; nCntDepth < m_nNumVtx / 2; nCntDepth++)
+	{
+		for (int nCntWidth = 0; nCntWidth < 2; nCntWidth++)
+		{
+			int nIdx = nCntWidth + nCntDepth * 2;
+			pTex[nCntWidth + nCntDepth * 2] = D3DXVECTOR2((float)nCntWidth, (float)nCntDepth * m_fLoadTexRange);
+		}
+	}
 
 	// 頂点バッファの設定
 	for (int nCntVtx = 0; nCntVtx < m_nNumVtx; nCntVtx++)
@@ -368,11 +372,16 @@ void CMeshSkinFlat::SetVtxBuff(void)
 		pVtx[nCntVtx].nor = NORMAL;
 
 		// 頂点カラーの設定
-		pVtx[nCntVtx].col = aCol[nCntVtx];
+		pVtx[nCntVtx].col = m_col;
+
+		pVtx[nCntVtx].tex = pTex[nCntVtx];
 	}
 
 	// 頂点バッファをアンロック
 	m_pVtxBuff->Unlock();
+
+	// テクスチャ座標破棄
+	SAFE_DELETE_PLURAL(pTex);
 }
 
 //=============================
@@ -459,8 +468,13 @@ bool CMeshSkinFlat::LoadSkinInfo(const char* pFilePath)
 				}
 
 				if (strstr(&aStringCopy[0], ROT) != NULL)
-				{ // POSを読み込んだ
+				{ // ROTを読み込んだ
 					m_rot = pLoadScripts->LoadVector3(&aStringCopy[0]);
+				}
+
+				if (strstr(&aStringCopy[0], TEXTURERANGE) != NULL)
+				{ // TEXTURERANGEを読み込んだ
+					m_fLoadTexRange = pLoadScripts->LoadFloat(&aStringCopy[0]);
 				}
 
 				if (strstr(&aStringCopy[0], END_MESHSKIN_INFO) != NULL)

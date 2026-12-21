@@ -1,7 +1,7 @@
 //==========================================
 // 
 // オブジェクト処理[objectWall.h]
-// Author : Kajino Hiyori
+// Author : Kajino Hiyori _Create2026/06/01
 // 
 //==========================================
 #include "main.h"
@@ -42,6 +42,7 @@ CObjectWall::CObjectWall(CObjectWall::PRIORITY priority) : CObject(priority)
 		memset(&m_aTecU[nCntLayer][0], 0, sizeof(D3DXVECTOR2) * NUM_VTXWALL);	// テクスチャ座標
 		m_aScroll[nCntLayer] = 0.0f;	// スクロール速度
 	}
+	m_bDisp = true;		// 表示管理
 }
 
 //=============================
@@ -86,7 +87,6 @@ HRESULT CObjectWall::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, D3DXCOLOR col, float
 
 	// テクスチャの設定
 	CTexture* pTexture = CManager::GetTexture();
-	m_aIdxTexture[0] = pTexture->Register(FIELD_TEXTURE);
 
 	// 初期化
 	m_pos = pos;
@@ -150,6 +150,8 @@ void CObjectWall::Update(void)
 //=============================
 void CObjectWall::Draw(void)
 {
+	if (m_bDisp == false) return;
+
 	// デバイスの取得
 	CRenderer* pRenderer = CManager::GetRenderer();
 	LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
@@ -201,7 +203,7 @@ void CObjectWall::Draw(void)
 	pDevice->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
 	pDevice->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
 	pDevice->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
-	pDevice->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+	pDevice->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
 
 	for (int nCntTexture = 1; nCntTexture < m_nNumLayer; nCntTexture++)
 	{ // マルチテクスチャの設定を無効化
@@ -250,10 +252,10 @@ void CObjectWall::SetVtx(void)
 		break;
 
 	case CENTER_BUTTON:	// 中央揃え下寄せ
-		pVtx[0].pos = D3DXVECTOR3(-m_fWidth, m_fHeight, 0.0f);
-		pVtx[1].pos = D3DXVECTOR3(+m_fWidth, m_fHeight, 0.0f);
-		pVtx[2].pos = D3DXVECTOR3(-m_fWidth, 0.0f, 0.0f);
-		pVtx[3].pos = D3DXVECTOR3(+m_fWidth, 0.0f, 0.0f);
+		pVtx[0].pos = D3DXVECTOR3(-m_fWidth, 0.0f, 0.0f);
+		pVtx[1].pos = D3DXVECTOR3(+m_fWidth, 0.0f, 0.0f);
+		pVtx[2].pos = D3DXVECTOR3(-m_fWidth, m_fHeight, 0.0f);
+		pVtx[3].pos = D3DXVECTOR3(+m_fWidth, m_fHeight, 0.0f);
 		break;
 
 	case RIGHT_TOP:	// 右揃え上寄せ

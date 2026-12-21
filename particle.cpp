@@ -13,6 +13,7 @@
 #include "renderer.h"
 #include "effect.h"
 #include "smoke.h"
+#include "numeffect_billboard.h"
 #include "debugproc.h"
 
 //=============================
@@ -38,6 +39,8 @@
 #define SOIL_RANDOM		((float)(rand() % 20) + 5.0f)	// 土エフェクトのサイズ
 #define DIGG_RANDOM		((float)(rand() % 10) * 0.1f + 0.5f)	// 掘り返しのサイズ
 #define FIRE_MOVE		(D3DXVECTOR3((float)(rand() % MOVE_PARTICLE - MOVE_HALF) * 0.5f, (float)(rand() % 15) * 2.0f, (float)(rand() % MOVE_PARTICLE - MOVE_HALF) * 0.5f))	// 火柱の移動量
+#define SIZE_NUMEFFECT	((float)(rand() % 10) * 1.5f + 3.0f)	// 数字エフェクトのサイズ
+#define NUM_NUMEFFECT	((float)(rand() % 10))	// 数字エフェクトの発生個数
 
 //=============================
 // 静的メンバ変数宣言
@@ -81,12 +84,17 @@ CParticle* CParticle::Create(D3DXVECTOR3 pos, TYPE type, D3DXCOLOR col, int nLif
 		{ // インスタンス生成に成功
 			// パーティクルの初期化処理
 			pParticle->Init(pos, type);
-			if (type == TYPE_FIRE)
+			switch (type)
 			{
+			case TYPE_FIRE:	// 火柱
 				pParticle->m_nMax = FIRE_MAX;
-			}
-			else
-			{
+				break;
+
+			case TYPE_NUMEFFECT:	// 数字エフェクト
+				pParticle->m_nMax = NUM_NUMEFFECT;
+				break;
+
+			default:
 				pParticle->m_nMax = FIREFLOWER_MAX;	// 最大数設定
 			}
 			pParticle->m_nLife = nLife;	// パーティクルの寿命
@@ -217,9 +225,6 @@ void CParticle::Update(void)
 
 		case TYPE_FIRE:	// 火柱
 			CEffect::Create(pos, FIRE_MOVE, col, CEffect::TYPE_000, EFFECT_LIFE, m_bGravity);
-			CEffect::Create(pos, FIRE_MOVE, col, CEffect::TYPE_000, EFFECT_LIFE, m_bGravity);
-			CEffect::Create(pos, FIRE_MOVE, col, CEffect::TYPE_000, EFFECT_LIFE, m_bGravity);
-			CEffect::Create(pos, FIRE_MOVE, col, CEffect::TYPE_000, EFFECT_LIFE, m_bGravity);
 			break;
 
 		case TYPE_MODEL:	// モデル
@@ -231,6 +236,13 @@ void CParticle::Update(void)
 			move.y = (rand() % 10 + 0.5f);
 			move.z = cosf((rand() % 628 - 314) / 100.0f) * 10.0f;
 			CParticleX::Create(pos, RANDOM_ROT, move, scl, m_modelType, m_col);
+			break;
+
+		case TYPE_NUMEFFECT:	// 数字エフェクト
+			move.x = (float)(rand() % MOVE_PARTICLE - MOVE_HALF) * SPEED_EXPLOSION;
+			move.y = (float)(rand() % MOVE_HALF) * SPEED_EXPLOSION * 0.5f;
+			move.z = (float)(rand() % MOVE_PARTICLE - MOVE_HALF) * SPEED_EXPLOSION;
+			CNumEffectBillboard::Create(pos, move, col, SIZE_NUMEFFECT);
 			break;
 
 		default:

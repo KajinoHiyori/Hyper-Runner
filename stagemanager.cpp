@@ -16,7 +16,7 @@
 #include "camera.h"
 #include "player.h"
 #include "debugproc.h"
-#include "numbereffect.h"
+#include "numeffect.h"
 #include "fog.h"
 // 表示をフェーズごとに管理=============================
 #include "field.h"
@@ -26,6 +26,7 @@
 #include "monkybarevent.h"
 #include "pendulum.h"
 #include "conveyor.h"
+#include "outside.h"
 
 //=============================
 // マクロ定義
@@ -142,6 +143,7 @@ void CStageManager::DispSetter(void)
 	CMonkyBarEvent* pMonkybarEvent = NULL;
 	CPendulum* pPendulum = NULL;
 	CConveyor* pConveyor = NULL;
+	COutside* pOutSide = NULL;
 
 	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)
 	{
@@ -191,6 +193,12 @@ void CStageManager::DispSetter(void)
 			case CObject::TYPE_CONVEYOR:	// コンベア
 				pConveyor = static_cast<CConveyor*>(pObject);
 				pConveyor->SetDispIdx(Judgement(pConveyor->GetPosition().z - pConveyor->GetDepth()));
+				break;
+
+			case CObject::TYPE_OUTSIDE:	// 外景
+				pOutSide = static_cast<COutside*>(pObject);
+				pOutSide->SetDispIdx(Judgement(pOutSide->GetLine()));
+
 				break;
 
 			default:
@@ -257,6 +265,11 @@ void CStageManager::DispManager(void)
 			case CObject::TYPE_CONVEYOR:	// コンベア
 				// 表示管理
 				DispFlag(static_cast<CConveyor*>(pObject));
+				break;
+
+			case CObject::TYPE_OUTSIDE:	// 外景
+				// 表示管理
+				DispFlag(static_cast<COutside*>(pObject));
 				break;
 
 			default:

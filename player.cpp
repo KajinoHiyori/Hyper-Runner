@@ -42,6 +42,7 @@
 //=============================
 #define NUM_DIVMOTION		(7)		// 分割時のモデル数
 #define BLEND_FRAME			(10)	// ブレンドモーションのフレーム数
+#define PARTICLE_LIFE		(10)	// パーティクル継続時間
 #define SHADOW_RADIUS		(2.0f)	// 影の拡大率
 #define SPEED_MOVE			(3.0f)	// 移動速度
 #define JUMP				(35.0f)	// ジャンプ
@@ -219,6 +220,8 @@ void CPlayer::Uninit(void)
 //=============================
 void CPlayer::Update(void)
 {
+	//return;
+
 	CDebugProc* pDebugProc = CManager::GetDebugProc();
 
 	if (m_damageState == DAMAGESTATE_FRAGMENT)
@@ -826,9 +829,12 @@ void CPlayer::CollisionField(bool bBlock)
 //=============================
 void CPlayer::CollisionDeadZone(CDeadZone* pDeadZone)
 {
-	if (pDeadZone->GetHeight(m_pos) < m_pos.y + PLAYER_HEIGHT) return;
+	float fHeight = pDeadZone->GetHeight(m_pos);
+	if (fHeight < m_pos.y + PLAYER_HEIGHT) return;
 	// 自身を破棄
 	Release();
+	CParticle::Create(D3DXVECTOR3(m_pos.x, fHeight, m_pos.z), CParticle::TYPE_NUMEFFECT, COLOR_WHITE, PARTICLE_LIFE);
+	CParticle::Create(D3DXVECTOR3(m_pos.x, fHeight, m_pos.z), CParticle::TYPE_NUMEFFECT, COLOR_WHITE, PARTICLE_LIFE);
 	if (m_pShadowST != NULL)
 	{ // ステンシルシャドウを破棄
 		m_pShadowST->Release();
@@ -908,16 +914,19 @@ bool CPlayer::CollisionBlock(void)
 						pBlock->SetBound();
 						// ジャンプモーションを設定
 						SetJumpMotion();
+						CParticle::Create(m_pos, CParticle::TYPE_NUMEFFECT, COLOR_WHITE, PARTICLE_LIFE);
 						break;
 
 					case BLOCKIDX_TOLEFT:	// 左に移動
 						bLeft = true;
 						pBlock->SetBound();
+						CParticle::Create(m_pos, CParticle::TYPE_NUMEFFECT, COLOR_WHITE, PARTICLE_LIFE);
 						break;
 
 					case BLOCKIDX_TORIGHT:	// 右に移動
 						bRight = true;
 						pBlock->SetBound();
+						CParticle::Create(m_pos, CParticle::TYPE_NUMEFFECT, COLOR_WHITE, PARTICLE_LIFE);
 						break;
 
 					case BLOCKIDX_SLOW:	// 鈍化
@@ -1658,6 +1667,7 @@ void CPlayer::SetMoveMotion(void)
 	if (m_apMotion[DIV_MOTION_UNDER]->GetBlendType() != MOTIONUNDER_RUN)
 	{ // 移動モーションに戻す
 		m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_RUN, true, BLEND_FRAME);
+		CParticle::Create(m_pos, CParticle::TYPE_NUMEFFECT, COLOR_WHITE, PARTICLE_LIFE);
 	}
 	if (m_moveState != MOVESTATE_CONVEYOR_FAST && m_moveState != MOVESTATE_CONVEYOR_SLOW && m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_NUTORAL)
 	{
@@ -1695,6 +1705,7 @@ void CPlayer::SetBlockMotion(void)
 		{
 			m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_WALK, true, BLEND_FRAME);
 		}
+		CParticle::Create(m_pos, CParticle::TYPE_NUMEFFECT, COLOR_WHITE, PARTICLE_LIFE);
 	}
 }
 
@@ -1717,6 +1728,7 @@ void CPlayer::SetPendulumMotion(void)
 {
 	m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_PENDULUM, true, BLEND_FRAME);
 	m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_PENDULUM, true, BLEND_FRAME);
+	CParticle::Create(m_pos, CParticle::TYPE_NUMEFFECT, COLOR_WHITE, PARTICLE_LIFE);
 }
 
 //=============================

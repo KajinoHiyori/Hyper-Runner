@@ -1,7 +1,7 @@
 //========================================================
 // 
 // Wallポリゴン処理[objectWall.h]
-// Author : Kajino Hiyori
+// Author : Kajino Hiyori _Create2026/06/01
 //
 //========================================================
 #ifndef _OBJECTWALL_H_
@@ -56,6 +56,7 @@ public:
 	D3DXVECTOR3 GetPosition(void) { return m_pos; }
 	D3DXVECTOR3 GetRotation(void) { return m_rot; }
 	D3DXCOLOR GetColor(void) { return m_col; }
+	void SetDisp(bool bDisp) { m_bDisp = bDisp; }
 
 private:
 	void SetVtx(void);
@@ -73,5 +74,6 @@ private:
 	D3DXVECTOR2 m_aTecU[NUM_LAYER][NUM_VTXWALL];		// テクスチャのインデックスを格納
 	D3DXMATRIX m_mtxWorld;	// ワールドマトリックス
 	TYPE m_type;		// アンカーポイントのタイプ
+	bool m_bDisp;		// 表示管理
 };
 #endif

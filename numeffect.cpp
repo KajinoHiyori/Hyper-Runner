@@ -1,13 +1,13 @@
 //==========================================
 // 
-// スモーク処理[numbereffect.cpp]
+//  数字エフェクト処理[numeffect.cpp]
 // Author : Kajino Hiyori
 // 
 //==========================================
 //=============================
 // インクルードファイル
 //=============================
-#include "numbereffect.h"
+#include "numeffect.h"
 #include "manager.h"
 #include "renderer.h"
 #include "texture.h"
@@ -111,6 +111,7 @@ void CNumberEffect::Uninit(void)
 	CObject3DAnim::Uninit();
 }
 
+#define DEAD_LINE	(9800.0f)	// 破棄ライン
 //=============================
 // 更新処理
 //=============================
@@ -120,7 +121,7 @@ void CNumberEffect::Update(void)
 	D3DXVECTOR3 pos = CObject3DAnim::GetPosition();
 	pos += m_move;
 
-	if (CManager::GetCamera()->GetPosV().z >= pos.z)
+	if (CManager::GetCamera()->GetPosV().z >= pos.z || pos.z >= DEAD_LINE)
 	{ // 自身を破棄
 		Release();
 		return;

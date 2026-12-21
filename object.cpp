@@ -234,6 +234,11 @@ void CObject::DrawAll(void)
 			// fogの無効化
 			pFog->SetEnable(false);
 			break;
+
+		case PRIORITY_MESH:	// メッシュ
+			// ライトをオフにする
+			pDevice->SetRenderState(D3DRS_LIGHTING, FALSE);
+			break;
 		}
 
 		CObject* pObject = m_apTop[nCntPriority];	// 先頭アドレスを取得
@@ -308,6 +313,11 @@ void CObject::DrawAll(void)
 		case PRIORITY_UI:	// UI
 			// fogの有効化
 			pFog->SetEnable(true);
+			break;
+
+		case PRIORITY_MESH:	// mesh
+			// ライトをオンにする
+			pDevice->SetRenderState(D3DRS_LIGHTING, TRUE);
 			break;
 		}
 	}

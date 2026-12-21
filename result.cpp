@@ -84,7 +84,7 @@ void CResult::Update(void)
 	
 	if ((pKeyboard->GetAnyTrigger() == true || pJoypad->GetAnyButton() == true) && CManager::GetFadeState() == CFade::STATE_FADENONE)
 	{ // ƒ‰ƒ“ƒLƒ“ƒO‚É‘JˆÚ
-		CManager::GetFade()->SetFade(CFade::TYPE_ALPHA, SCREEN_CENTER, COLOR_WHITE, CScene::MODE_RANKING);
+		CManager::GetFade()->SetFade(CFade::TYPE_ALPHA, SCREEN_CENTER, COLOR_WHITE, CScene::MODE_TITLE);
 		CManager::GetSound()->Play(CSound::SE_ENTER);
 	}
 }

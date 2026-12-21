@@ -51,6 +51,7 @@ public:
 	void SetTextureIdx(int nIdx) { m_nIdxTexture = nIdx; }
 	void SetPosition(D3DXVECTOR3 pos) { m_pos = pos; }
 	D3DXVECTOR3 GetPosition(void) { return m_pos; }
+	void SetDisp(bool bDisp) { m_bDisp = bDisp; }
 
 private:
 	void SetVtxBuff(void);
@@ -64,6 +65,7 @@ private:
 	D3DXVECTOR3 m_pos;					// メッシュスキンの位置
 	D3DXVECTOR3 m_rot;					// メッシュスキンの向き
 	D3DXVECTOR3 m_nor;					// メッシュスキンの法線方向
+	D3DXCOLOR m_col;					// メッシュスキンの色
 	int m_nIdxTexture;		// テクスチャへのインデックス
 	float m_fLoadTexRange;	// テクスチャ読み込み幅
 	int m_nNumVtx;			// 頂点数
@@ -73,6 +75,7 @@ private:
 	D3DXVECTOR3 m_aPosOffset[MAX_FLATBONE][MAX_FLATVERTEX];	// 頂点座標
 	float m_aWeight[MAX_FLATBONE][MAX_FLATVERTEX];	// ボーンごとの影響力
 	const char* m_pFileName;			// ファイル名
+	bool m_bDisp;
 };
 
 #endif

@@ -125,7 +125,7 @@ void CFactory::Draw(void)
 }
 
 //=============================
-// ÉAÉCÉeÉÄê∂ê¨èàóù
+// çHèÍê∂ê¨èàóù
 //=============================
 void CFactory::Setter(float fStart, int nDigit)
 {
@@ -135,7 +135,6 @@ void CFactory::Setter(float fStart, int nDigit)
 		{
 			float fPosX = START_POSX + nCntLine * FACTORY_SIZE;
 			float fPosZ = fStart + nCntFactory * FACTORY_SIZE;
-			int n = (rand() % RAND_FACTORYTYPE) + nCntLine * RAND_FACTORYTYPE;
 			CFactory::Create(D3DXVECTOR3(fPosX, START_POSY, fPosZ), D3DXVECTOR3(0.0f, 0.0f, 0.0f), (rand() % RAND_FACTORYTYPE) + nCntLine * RAND_FACTORYTYPE);
 			CFactory::Create(D3DXVECTOR3(-fPosX, START_POSY, fPosZ), D3DXVECTOR3(0.0f, D3DX_PI, 0.0f), (rand() % RAND_FACTORYTYPE) + nCntLine * RAND_FACTORYTYPE);
 		}

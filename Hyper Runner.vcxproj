@@ -184,7 +184,8 @@
     <ClCompile Include="motion.cpp" />
     <ClCompile Include="number2D.cpp" />
     <ClCompile Include="number3D.cpp" />
-    <ClCompile Include="numbereffect.cpp" />
+    <ClCompile Include="numeffect.cpp" />
+    <ClCompile Include="numeffect_billboard.cpp" />
     <ClCompile Include="object.cpp" />
     <ClCompile Include="object2D.cpp" />
     <ClCompile Include="object2DAnim.cpp" />
@@ -258,7 +259,8 @@
     <ClInclude Include="motion.h" />
     <ClInclude Include="number2D.h" />
     <ClInclude Include="number3D.h" />
-    <ClInclude Include="numbereffect.h" />
+    <ClInclude Include="numeffect.h" />
+    <ClInclude Include="numeffect_billboard.h" />
     <ClInclude Include="object.h" />
     <ClInclude Include="object2D.h" />
     <ClInclude Include="object2DAnim.h" />

@@ -53,7 +53,7 @@ public:
 	static int GetNumAll(void) { return m_nNumAll; }
 	void SetColor(COLORTYPE colType, D3DXCOLOR col = COLOR_WHITE) { m_colType = colType; m_col = col; }
 	D3DXCOLOR GetColor(void) { return m_col; }
-
+	void SetDisp(bool bDisp) { m_bDisp = bDisp; }
 private:
 	static int m_nNumAll;	// 総数
 	int m_nIdx;	// Xファイルインデックス
@@ -66,6 +66,7 @@ private:
 	D3DXVECTOR3	m_vtxMax;	// モデルの大きさ(最大)
 	bool m_bScale;	// スケール変更を行うかを管理
 	D3DXVECTOR3 m_scl;	// 拡大率
+	bool m_bDisp;		// 表示管理
 };
 
 #endif

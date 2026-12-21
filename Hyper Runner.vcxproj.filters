@@ -336,7 +336,7 @@
     <ClCompile Include="modelX.cpp">
       <Filter>object\no inheritance\cpp</Filter>
     </ClCompile>
-    <ClCompile Include="numbereffect.cpp">
+    <ClCompile Include="numeffect.cpp">
       <Filter>visual effect\cpp</Filter>
     </ClCompile>
     <ClCompile Include="object3DAnim.cpp">
@@ -356,6 +356,9 @@
     </ClCompile>
     <ClCompile Include="outside.cpp">
       <Filter>event\cpp</Filter>
+    </ClCompile>
+    <ClCompile Include="numeffect_billboard.cpp">
+      <Filter>visual effect\cpp</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -554,7 +557,7 @@
     <ClInclude Include="modelX.h">
       <Filter>object\no inheritance\h</Filter>
     </ClInclude>
-    <ClInclude Include="numbereffect.h">
+    <ClInclude Include="numeffect.h">
       <Filter>visual effect\h</Filter>
     </ClInclude>
     <ClInclude Include="object3DAnim.h">
@@ -574,6 +577,9 @@
     </ClInclude>
     <ClInclude Include="outside.h">
       <Filter>event\h</Filter>
+    </ClInclude>
+    <ClInclude Include="numeffect_billboard.h">
+      <Filter>visual effect\h</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>
