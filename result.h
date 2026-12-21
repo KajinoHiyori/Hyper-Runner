@@ -21,6 +21,7 @@
 // 前方宣言
 //=============================
 class CPlayer;	// プレイヤー
+class CResultUI;	// リザルトUI
 
 //=============================
 // リザルトクラス
@@ -45,10 +46,12 @@ public:
 	void Draw(void);
 	void SetState(STATE state) { m_state = state; }
 	STATE GetState(void) { return m_state; }
+	bool GetClear(void) { return m_bCrear; }
 	static CPlayer* GetPlayer(void) { return m_pPlayer; }
 
 private:
 	static CPlayer* m_pPlayer;	// プレイヤー
+	static CResultUI* m_pResultUI;	// リザルトUI
 	bool m_bCrear;	// クリアフラグ
 	STATE m_state;	// 状態管理
 };

@@ -26,8 +26,12 @@
 #define SKY_SPEED_MIN	(0.001f)	// 最低速度
 #define SKY_WIDTH		(1000.0f)	// 空の幅
 #define SKY_HEIGHT		(3000.0f)	// 空の高さ
-#define SKY_POSY		(-500.0f)	// 空を道より奥に設置
+#define SKY_POSY		(-500.0f)	// 空設置高度
 #define SKY_POSZ		(100.0f)	// 空を道より奥に設置
+#define TREE_POSX		(800.0f)	// 木の生成幅
+#define TREE_POSZ		(800.0f)	// 木の生成幅
+#define TREE_SIZE		(100.0f)	// 木のサイズ
+#define TREE_POSY(nCnt)	(-40.0f - nCnt * 20.0f)	// 木の高度
 
 //=============================
 // 静的メンバ変数
@@ -95,10 +99,6 @@ COutside* COutside::Create(float fLine)
 	return NULL;
 }
 
-#define TREE_POSX		(800.0f)	// 木の生成幅
-#define TREE_POSZ		(800.0f)	// 木の生成幅
-#define TREE_SIZE		(100.0f)	// 木のサイズ
-#define TREE_POSY(nCnt)	(-40.0f - nCnt * 20.0f)	// 木の高度
 //=============================
 // 初期化処理
 //=============================

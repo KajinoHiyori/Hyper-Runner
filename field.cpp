@@ -339,6 +339,7 @@ void CField::SetState(STATE state)
 //=============================
 bool CField::GetEnableSide(bool bDir)
 {
+	if (this == NULL) return false;
 	int nCntField = 0;
 	// ‘”‚ªˆê’èˆÈ‰º‚Ìê‡ƒŒ[ƒ“‚ğØ‚è‘Ö‚¦‚È‚¢
 	for (int nCntPriority = 0; nCntPriority < MAX_PRIORITYS; nCntPriority++)

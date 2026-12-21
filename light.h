@@ -38,6 +38,7 @@ public:
 
 private:
 	void Default(void);
+	void Green(void);
 	D3DLIGHT9 m_aLight[NUM_LIGHT];	// ƒ‰ƒCƒg‚Ìî•ñ
 };
 

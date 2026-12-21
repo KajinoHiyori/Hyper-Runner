@@ -76,6 +76,7 @@ public:
 		MOTIONUNDER_WALLRUN_LEFT,	// 壁走り
 		MOTIONUNDER_PENDULUM,		// 振り子
 		MOTIONUNDER_TITLE,			// タイトル
+		MOTIONUNDER_GAMEOVER,		// ゲームオーバー
 		MOTIONUNDER_MAX
 	}MOTIONUNDER;
 
@@ -91,6 +92,7 @@ public:
 		MOTIONUPPER_FASTCONVEYOR,	// 加速コンベア
 		MOTIONUPPER_SLOWCONVEYOR,	// 減速コンベア
 		MOTIONUPPER_TITLE,			// タイトル
+		MOTIONUPPER_GAMEOVER,		// ゲームオーバー
 		MOTIONUPPER_MAX
 	}MOTIONUPPER;
 
@@ -160,6 +162,7 @@ public:
 	D3DXMATRIX GetRightarmMtx(void);
 	void SetSpeed(SPEED speed, bool bUpper = false);
 	void SetTitleMotion(void);
+	void SetGameOverMotion(void);
 
 private:
 	void UpdateTitle(void);

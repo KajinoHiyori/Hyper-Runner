@@ -13,6 +13,7 @@
 #include "manager.h"
 #include "color.h"
 #include "debugproc.h"
+#include "result.h"
 
 //=============================
 // マクロ定義
@@ -23,6 +24,9 @@
 #define LIGHT_BRIGHTEST		(D3DXCOLOR(1.000f,	1.000f,	1.000f,	1.000f))	// 1番目に明るい光源
 #define LIGHT_BRIGHTER		(D3DXCOLOR(0.700f,	0.700f,	0.700f,	1.000f))	// 2番目に明るい光源
 #define LIGHT_BRIGHT		(D3DXCOLOR(0.300f,	0.300f,	0.300f,	1.000f))	// 3番目に明るい光源
+#define GREEN_BRIGHTEST		(D3DXCOLOR(0.750f,	1.000f,	0.000f,	1.000f))	// 1番目に明るい光源[緑]
+#define GREEN_BRIGHTER		(D3DXCOLOR(0.525f,	0.700f,	0.000f,	1.000f))	// 2番目に明るい光源[緑]
+#define GREEN_BRIGHT		(D3DXCOLOR(0.225f,	0.300f,	0.000f,	1.000f))	// 3番目に明るい光源[緑]
 
 //=============================
 // コンストラクタ
@@ -110,6 +114,54 @@ void CLight::Default(void)
 		case 2:	// 2番目のライト
 			// ライトの拡散光を設定
 			m_aLight[nCntLight].Diffuse = LIGHT_BRIGHT;
+			// ライトの方向を設定
+			vecDir = DIRECTOPN2;
+			break;
+		}
+
+		D3DXVec3Normalize(&vecDir, &vecDir);	// ベクトルを正規化
+		m_aLight[nCntLight].Direction = vecDir;
+		// ライトを設定
+		pDevice->SetLight(nCntLight, &m_aLight[nCntLight]);
+		// ライトを有効にする
+		pDevice->LightEnable(nCntLight, TRUE);
+	}
+}
+
+//=============================
+// 緑の初期化処理
+//=============================
+void CLight::Green(void)
+{
+	// デバイスの取得
+	CRenderer* pRenderer = CManager::GetRenderer();
+	LPDIRECT3DDEVICE9 pDevice = pRenderer->GetDevice();
+	D3DXVECTOR3 vecDir;		// ライトの方向ベクトル
+
+	for (int nCntLight = 0; nCntLight < NUM_LIGHT; nCntLight++)
+	{
+		// ライトの種類を設定
+		m_aLight[nCntLight].Type = D3DLIGHT_DIRECTIONAL;
+
+		switch (nCntLight)
+		{
+		case 0:	// 0番目のライト
+			// ライトの拡散光を設定
+			m_aLight[nCntLight].Diffuse = GREEN_BRIGHTEST;
+			// ライトの方向を設定
+			vecDir = DIRECTOPN0;
+			break;
+
+		case 1:	// 1番目のライト
+			// ライトの拡散光を設定
+			m_aLight[nCntLight].Diffuse = GREEN_BRIGHTER;
+			// ライトの方向を設定
+			vecDir = DIRECTOPN1;
+			break;
+
+		case 2:	// 2番目のライト
+			// ライトの拡散光を設定
+			m_aLight[nCntLight].Diffuse = GREEN_BRIGHT;
 			// ライトの方向を設定
 			vecDir = DIRECTOPN2;
 			break;

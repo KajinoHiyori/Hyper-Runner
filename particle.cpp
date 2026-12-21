@@ -40,7 +40,7 @@
 #define DIGG_RANDOM		((float)(rand() % 10) * 0.1f + 0.5f)	// 掘り返しのサイズ
 #define FIRE_MOVE		(D3DXVECTOR3((float)(rand() % MOVE_PARTICLE - MOVE_HALF) * 0.5f, (float)(rand() % 15) * 2.0f, (float)(rand() % MOVE_PARTICLE - MOVE_HALF) * 0.5f))	// 火柱の移動量
 #define SIZE_NUMEFFECT	((float)(rand() % 10) * 1.5f + 3.0f)	// 数字エフェクトのサイズ
-#define NUM_NUMEFFECT	((float)(rand() % 10))	// 数字エフェクトの発生個数
+#define NUM_NUMEFFECT	((rand() % 10))	// 数字エフェクトの発生個数
 
 //=============================
 // 静的メンバ変数宣言

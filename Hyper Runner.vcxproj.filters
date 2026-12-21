@@ -360,6 +360,9 @@
     <ClCompile Include="numeffect_billboard.cpp">
       <Filter>visual effect\cpp</Filter>
     </ClCompile>
+    <ClCompile Include="result_ui.cpp">
+      <Filter>ui\cpp</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="color.h">
@@ -580,6 +583,9 @@
     </ClInclude>
     <ClInclude Include="numeffect_billboard.h">
       <Filter>visual effect\h</Filter>
+    </ClInclude>
+    <ClInclude Include="result_ui.h">
+      <Filter>ui\h</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

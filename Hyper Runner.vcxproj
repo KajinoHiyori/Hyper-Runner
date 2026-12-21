@@ -208,6 +208,7 @@
     <ClCompile Include="ranking.cpp" />
     <ClCompile Include="ranking_offline.cpp" />
     <ClCompile Include="renderer.cpp" />
+    <ClCompile Include="result_ui.cpp" />
     <ClCompile Include="result.cpp" />
     <ClCompile Include="scene.cpp" />
     <ClCompile Include="shadow.cpp" />
@@ -283,6 +284,7 @@
     <ClInclude Include="ranking.h" />
     <ClInclude Include="ranking_offline.h" />
     <ClInclude Include="renderer.h" />
+    <ClInclude Include="result_ui.h" />
     <ClInclude Include="result.h" />
     <ClInclude Include="scene.h" />
     <ClInclude Include="shadow.h" />

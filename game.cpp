@@ -51,7 +51,7 @@ COutside* CGame::m_pOutside = NULL;	// 外景へのポインタ
 #define STAGE_LENGTH	(10000.0f)	// ステージ幅
 #define GAME_TIME		(60)	// ゲーム時間
 #define FIELD_SPACE		(200.0f)		// フィールド間の隙間
-#define DEADZONE_POS	(D3DXVECTOR3(0.0f, -40.0f, 0.0f))	// デッドゾーン生成位置
+#define DEADZONE_POS	(D3DXVECTOR3(0.0f, -40.0f, -200.0f))	// デッドゾーン生成位置
 #define PLAYER_START	(D3DXVECTOR3(0.0f, 0.0f, -STAGE_LENGTH))	// プレイヤー生成位置
 //#define PLAYER_START	(D3DXVECTOR3(0.0f, 0.0f, -500.0f))	// プレイヤー生成位置
 #define FACTORY_START	(-STAGE_LENGTH - 300.0f)	// 工場の生成位置

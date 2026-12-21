@@ -9,6 +9,7 @@
 //=============================
 #include "object2D.h"
 #include "result.h"
+#include "result_ui.h"
 #include "manager.h"
 #include "input.h"
 #include "sound.h"
@@ -24,6 +25,7 @@
 // 静的メンバ変数宣言
 //=============================
 CPlayer* CResult::m_pPlayer = NULL;
+CResultUI* CResult::m_pResultUI = NULL;
 
 //=============================
 // マクロ定義
@@ -57,11 +59,17 @@ HRESULT CResult::Init(void)
 	m_state = STATE_STAGING;
 
 	// プレイヤー生成
-	if (m_bCrear == true)
-	{
-		if (m_pPlayer != NULL) return E_FAIL;
-		m_pPlayer = CPlayer::Create(INIT_D3DVEC3, INIT_D3DVEC3);
+	if (m_pPlayer != NULL) return E_FAIL;
+	m_pPlayer = CPlayer::Create(INIT_D3DVEC3, D3DXVECTOR3(0.0f, HALF_D3DXPI, 0.0f));
+
+	if (m_bCrear == false)
+	{ // ゲームオーバーモーションを指定
+		m_pPlayer->SetGameOverMotion();
 	}
+
+	// リザルトUI作成
+	m_pResultUI = CResultUI::Create();
+
 	return S_OK;
 }
 
@@ -71,6 +79,7 @@ HRESULT CResult::Init(void)
 void CResult::Uninit(void)
 {
 	m_pPlayer = NULL;
+	m_pResultUI = NULL;
 }
 
 //=============================
@@ -84,8 +93,8 @@ void CResult::Update(void)
 	
 	if ((pKeyboard->GetAnyTrigger() == true || pJoypad->GetAnyButton() == true) && CManager::GetFadeState() == CFade::STATE_FADENONE)
 	{ // ランキングに遷移
-		CManager::GetFade()->SetFade(CFade::TYPE_ALPHA, SCREEN_CENTER, COLOR_WHITE, CScene::MODE_TITLE);
-		CManager::GetSound()->Play(CSound::SE_ENTER);
+		//CManager::GetFade()->SetFade(CFade::TYPE_ALPHA, SCREEN_CENTER, COLOR_WHITE, CScene::MODE_TITLE);
+		//CManager::GetSound()->Play(CSound::SE_ENTER);
 	}
 }
 

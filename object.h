@@ -52,6 +52,7 @@ public:
 		TYPE_EFFECT,		// エフェクト
 		TYPE_PARTICLE,		// パーティクル
 		TYPE_TITLEUI,		// タイトルUI
+		TYPE_RESULTUI,		// リザルトUI
 		TYPE_MAX
 	}TYPE;
 

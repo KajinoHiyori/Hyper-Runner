@@ -26,6 +26,7 @@
 #define MAX_V			(1200.0f)	// 視点Yの制限
 #define MOVE			(15.5f)		// 移動量
 #define ROTATE			(0.005f)	// 回転量
+#define ROTATE_RESULT	(0.005f)	// 回転量
 #define DISTANCE		(550.0f)	// 視点と注視点の距離
 #define PLAYER_HEIGHT	(100.0f)	// プレイヤー高度
 #define FORWARD			(150.0f)	// プレイヤーの少し前に注視点置く
@@ -43,7 +44,11 @@
 #define DEFAULT_POSR	(D3DXVECTOR3(0.0f, 0.0f, -143.0f))		// デフォルトのPOSR
 #define POSV_TITLE	(D3DXVECTOR3(-208.32f, 666.5f, -614.3f))	// posVの位置
 #define POSR_TITLE	(D3DXVECTOR3(-27.50f, 679.25f, -94.87f))	// posRの位置
-#define ROT_TITLE	(D3DXVECTOR3(0.0f, 0.44f, 0.0f))		// rot
+#define ROT_TITLE	(D3DXVECTOR3(0.0f, 0.44f, 0.0f))			// rot
+#define POSR_RESULT	(D3DXVECTOR3(0.00f, 100.00f, 0.0f))	// posR
+#define POSV_RESULT	(D3DXVECTOR3(0.00f, POSR_RESULT.y, -DISTANCE_RESULT))	// posV
+#define DISTANCE_RESULT	(250.0f)	// 距離
+
 #define ENABLE_SIDE	// 横方向から追従
 #undef	ENABLE_SIDE	// 横方向から追従
 
@@ -122,11 +127,11 @@ void CCamera::Update(void)
 		UpdateGame();
 		break;
 
-	//case CScene::MODE_RESULT:	// リザルト
-	//	// リザルト処理
-	//	UpdateResult();
-	//	break;
-	//
+	case CScene::MODE_RESULT:	// リザルト
+		// リザルト処理
+		UpdateResult();
+		break;
+	
 	//case CScene::MODE_CREDIT:	// クレジット
 	//	break;
 	}
@@ -243,9 +248,16 @@ void CCamera::UpdateGame(void)
 //=============================
 void CCamera::UpdateResult(void)
 {
-	if (m_bCameraType == false)
+	if (m_bCameraType == false) return;
+	
+	if (static_cast<CResult*>(CManager::GetScene())->GetClear() == true)
 	{
-		return;
+	}
+	else
+	{
+		m_rot.y += ROTATE_RESULT;
+		m_posV.x = m_posR.x - sinf(m_rot.y) * (DISTANCE_RESULT);
+		m_posV.z = m_posR.z - cosf(m_rot.y) * (DISTANCE_RESULT);
 	}
 }
 
@@ -279,6 +291,20 @@ void CCamera::SetSceneCamera(CScene::MODE mode, CScene* pScene)
 		m_posRDest.y = posPlayer.y;
 		m_posRDest.z = posPlayer.z + FORWARD;
 		m_rot = INIT_D3DVEC3;
+		break;
+
+	case CScene::MODE_RESULT:
+		if (static_cast<CResult*>(pScene)->GetClear() == false)
+		{ 
+			m_posR = POSR_RESULT;
+			m_posV = POSV_RESULT;
+		}
+		else
+		{
+			m_posR = POSR_TITLE;
+			m_posV = POSV_TITLE;
+		}
+		m_rot = ROT_TITLE;
 		break;
 
 	default:

@@ -42,7 +42,7 @@
 //=============================
 #define NUM_DIVMOTION		(7)		// 分割時のモデル数
 #define BLEND_FRAME			(10)	// ブレンドモーションのフレーム数
-#define PARTICLE_LIFE		(10)	// パーティクル継続時間
+#define PARTICLE_LIFE		(2)	// パーティクル継続時間
 #define SHADOW_RADIUS		(2.0f)	// 影の拡大率
 #define SPEED_MOVE			(3.0f)	// 移動速度
 #define JUMP				(35.0f)	// ジャンプ
@@ -68,6 +68,7 @@
 #define WALL_RADIUS			(30.0f)	// 壁走り時の判定
 #define ARM01_LENGTH		(-20.0f)	// 下腕の長さ
 #define TO_BARPOSY			(10.0f)	// 腕の位置をくっつける
+#define RESULT_ROTCHANGE	(0.01f)	// リザルト画面で方向を切り替える[gameover]
 #define SHADOW_POS			(D3DXVECTOR3(m_pos.x, m_pos.y + 1.0f, m_pos.z))	// 影の位置
 #define SHADOWSCALE_PENDULUM	(D3DXVECTOR3(SHADOW_RADIUS, 0.2f, SHADOW_RADIUS))	// 振り子時の影サイズ
 
@@ -270,6 +271,7 @@ void CPlayer::Update(void)
 	case CScene::MODE_RESULT:	// リザルト
 		// リザルト処理
 		UpdateResult();
+		return;
 		break;
 
 	case CScene::MODE_RANKING:	// ランキング
@@ -457,7 +459,13 @@ void CPlayer::UpdateGame(void)
 //=============================
 void CPlayer::UpdateResult(void)
 {
-	
+	if (static_cast<CResult*>(CManager::GetScene())->GetClear() == true)
+	{
+		return;
+	}
+	else
+	{
+	}
 }
 
 //=============================
@@ -1630,6 +1638,15 @@ void CPlayer::SetTitleMotion(void)
 {
 	m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_TITLE, false, 0);
 	m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_TITLE, false, 0);
+}
+
+//=============================
+// ゲームオーバーモーション指定
+//=============================
+void CPlayer::SetGameOverMotion(void)
+{
+	m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_GAMEOVER, false, 0);
+	m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_GAMEOVER, false, 0);
 }
 
 //=============================
