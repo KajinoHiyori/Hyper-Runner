@@ -298,13 +298,14 @@ void CCamera::SetSceneCamera(CScene::MODE mode, CScene* pScene)
 		{ 
 			m_posR = POSR_RESULT;
 			m_posV = POSV_RESULT;
+			m_rot = ROT_TITLE;
 		}
 		else
 		{
-			m_posR = POSR_TITLE;
-			m_posV = POSV_TITLE;
+			m_posR = POSR_RESULT;
+			m_posV = POSV_RESULT;
+			m_rot = INIT_D3DVEC3;
 		}
-		m_rot = ROT_TITLE;
 		break;
 
 	default:

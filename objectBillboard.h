@@ -32,7 +32,7 @@ public:
 		RIGHT_BUTTON,	// ‰E‘µ‚¦‰ºŠñ‚¹
 	}TYPE;
 
-	CBillboard(CObject::PRIORITY priority = CObject::PRIORITY_EVENTS);
+	CBillboard(CObject::PRIORITY priority = CObject::PRIORITY_UI);
 	~CBillboard();
 	static CBillboard* Create(D3DXVECTOR3 pos, float fWidth, float fHeight, TYPE type = CENTER_MIDDLE);
 	HRESULT Init(void) { return E_FAIL; }

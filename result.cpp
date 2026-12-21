@@ -73,7 +73,7 @@ HRESULT CResult::Init(void)
 	}
 
 	// ƒŠƒUƒ‹ƒgUIì¬
-	m_pResultUI = CResultUI::Create();
+	m_pResultUI = CResultUI::Create(m_bCrear);
 
 	return S_OK;
 }

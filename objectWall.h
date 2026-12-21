@@ -57,6 +57,7 @@ public:
 	D3DXVECTOR3 GetRotation(void) { return m_rot; }
 	D3DXCOLOR GetColor(void) { return m_col; }
 	void SetDisp(bool bDisp) { m_bDisp = bDisp; }
+	void SetTexSize(float fLeft, float fRight, float fTop, float fDown);
 
 private:
 	void SetVtx(void);

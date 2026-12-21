@@ -233,6 +233,8 @@ void CObject::DrawAll(void)
 		case PRIORITY_UI:	// UI
 			// fogの無効化
 			pFog->SetEnable(false);
+			// ライトをオフにする
+			pDevice->SetRenderState(D3DRS_LIGHTING, FALSE);
 			break;
 
 		case PRIORITY_MESH:	// メッシュ
@@ -313,6 +315,8 @@ void CObject::DrawAll(void)
 		case PRIORITY_UI:	// UI
 			// fogの有効化
 			pFog->SetEnable(true);
+			// ライトをオフにする
+			pDevice->SetRenderState(D3DRS_LIGHTING, FALSE);
 			break;
 
 		case PRIORITY_MESH:	// mesh

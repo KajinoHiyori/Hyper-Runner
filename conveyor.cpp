@@ -258,7 +258,6 @@ D3DXVECTOR3 CConveyor::GetVtxMin(void)
 //=============================
 float CConveyor::GetHeight(D3DXVECTOR3 pos)
 {
-	CEffect::Create(D3DXVECTOR3(m_pos.x, m_fHeight + m_pos.y, m_pos.z), INIT_D3DVEC3, COLOR_CYAN, CEffect::TYPE_002, 2);
 	return m_fHeight + m_pos.y;
 }
 

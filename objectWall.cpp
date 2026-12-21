@@ -214,6 +214,23 @@ void CObjectWall::Draw(void)
 }
 
 //=============================
+// テクスチャ読み込み幅更新
+//=============================
+void CObjectWall::SetTexSize(float fLeft, float fRight, float fTop, float fDown)
+{
+	for (int nCntLayer = 0; nCntLayer < NUM_LAYER; nCntLayer++)
+	{
+		m_aTecU[nCntLayer][0] = D3DXVECTOR2(fLeft, fTop);
+		m_aTecU[nCntLayer][1] = D3DXVECTOR2(fRight, fTop);
+		m_aTecU[nCntLayer][2] = D3DXVECTOR2(fLeft, fDown);
+		m_aTecU[nCntLayer][3] = D3DXVECTOR2(fRight, fDown);
+	}
+
+	// 頂点バッファ更新
+	SetVtx();
+}
+
+//=============================
 // 頂点情報の更新
 //=============================
 void CObjectWall::SetVtx(void)
