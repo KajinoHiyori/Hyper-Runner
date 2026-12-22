@@ -97,9 +97,9 @@ void CResult::Update(void)
 	CInputJoypad* pJoypad = CManager::GetInputJoypad();
 	
 	if ((pKeyboard->GetAnyTrigger() == true || pJoypad->GetAnyButton() == true) && CManager::GetFadeState() == CFade::STATE_FADENONE)
-	{ // ランキングに遷移
-		//CManager::GetFade()->SetFade(CFade::TYPE_ALPHA, SCREEN_CENTER, COLOR_WHITE, CScene::MODE_TITLE);
-		//CManager::GetSound()->Play(CSound::SE_ENTER);
+	{ // タイトルに遷移
+		CManager::GetFade()->SetFade(CFade::TYPE_ALPHA, SCREEN_CENTER, COLOR_WHITE, CScene::MODE_TITLE);
+		CManager::GetSound()->Play(CSound::SE_ENTER);
 	}
 }
 

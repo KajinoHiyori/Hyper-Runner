@@ -16,8 +16,8 @@
 #ifdef _DEBUG
 #define FULL_SCREEN	(TRUE)	// フルスクリーン状態を管理[TRUE : 通常 / FALSE : フルスクリーン]
 #else
-//#define FULL_SCREEN	(FALSE)	// フルスクリーン状態を管理[TRUE : 通常 / FALSE : フルスクリーン]
-#define FULL_SCREEN	(TRUE)	// フルスクリーン状態を管理[TRUE : 通常 / FALSE : フルスクリーン]
+#define FULL_SCREEN	(FALSE)	// フルスクリーン状態を管理[TRUE : 通常 / FALSE : フルスクリーン]
+//#define FULL_SCREEN	(TRUE)	// フルスクリーン状態を管理[TRUE : 通常 / FALSE : フルスクリーン]
 #endif // _DEBUG
 #define FPS_DEFAULT	(60)	// FPS
 

@@ -153,7 +153,7 @@ void CTimer::Draw(void)
 	for (int nCntTimer = 0; nCntTimer < TIMER_DIGIT; nCntTimer++)
 	{
 		// number2D‚Ì•`‰æˆ—
-		m_apNumber[nCntTimer]->Draw();
+	//	m_apNumber[nCntTimer]->Draw();
 	}
 }
 

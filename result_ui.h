@@ -49,6 +49,7 @@ private:
 	void UpdateClear(void);
 	CBillboard* m_pText;	// テキスト表示
 	CObjectX* m_apTree[NUM_TREE];	// 木の情報
+	CObjectX* m_pRoad;				// 道モデル
 	float m_fRotTree;	// 木の角度
 	D3DXVECTOR3 m_posTree;	// 木の位置
 	bool m_bClear;	// クリアフラグ

@@ -176,7 +176,7 @@ Mesh {
    0.000000;0.000000;0.000000;;
    0.000000;0.000000;0.000000;;
    TextureFilename {
-    "C:\\Users\\student\\Desktop\\Hyper-Runner-Resource\\HyperRunner Action\\texture\\block\\arrow_toLeft.jpg";
+    "data\\TEXTURE\\block\\arrow_toLeft.jpg";
    }
   }
   Material {
@@ -185,7 +185,7 @@ Mesh {
    0.000000;0.000000;0.000000;;
    0.000000;0.000000;0.000000;;
    TextureFilename {
-    "C:\\Users\\student\\Desktop\\Hyper-Runner-Resource\\HyperRunner Action\\texture\\block\\arrow_toLeft_side.jpg";
+    "data\\TEXTURE\\block\\arrow_toLeft_side.jpg";
    }
   }
   Material {
@@ -194,7 +194,7 @@ Mesh {
    0.000000;0.000000;0.000000;;
    0.000000;0.000000;0.000000;;
    TextureFilename {
-    "C:\\Users\\student\\Desktop\\Hyper-Runner-Resource\\HyperRunner Action\\texture\\block\\arrow_toLeft_side.jpg";
+    "data\\TEXTURE\\block\\arrow_toLeft_side.jpg";
    }
   }
   Material {
@@ -203,7 +203,7 @@ Mesh {
    0.000000;0.000000;0.000000;;
    0.000000;0.000000;0.000000;;
    TextureFilename {
-    "C:\\Users\\student\\Desktop\\Hyper-Runner-Resource\\HyperRunner Action\\texture\\block\\arrow_toLeft_side.jpg";
+    "data\\TEXTURE\\block\\arrow_toLeft_side.jpg";
    }
   }
  }

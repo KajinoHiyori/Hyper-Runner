@@ -31,23 +31,24 @@
 #define BUG_POSY			(-500.0f)	// 空設置高度
 #define BUG_POSZ			(100.0f)	// 空を道より奥に設置
 #define GAMEOVER_POS		(D3DXVECTOR3(0.0f, 150.0f, 0.0f))	// リザルトUI生成位置
-#define GAMECLEAR_POS		(D3DXVECTOR3(0.0f, 165.0f, 0.0f))	// リザルトUI生成位置
+#define GAMECLEAR_POS		(D3DXVECTOR3(0.0f, 100.0f, 0.0f))	// リザルトUI生成位置
 #define RESULTTEXT_RATE		(0.15f)	// 拡大率
 #define RESULTTEXT_WIDTH	(484.0f * RESULTTEXT_RATE)	// テクスチャ幅
 #define RESULTTEXT_HEIGHT	(154.0f * RESULTTEXT_RATE)	// テクスチャ高度
-#define CLEAR_PLAYERPOS		(D3DXVECTOR3(0.0f, TREE_RADIUS, 0.0f))	// 位置更新
+#define CLEAR_PLAYERPOS		(D3DXVECTOR3(0.0f, 45.0f, 0.0f))	// 位置更新
 #define SKY_POS				(D3DXVECTOR3(0.0f, 0.0f, 500.0f))	// 空生成位置
 #define SKY_WIDTH			(1280.0f)	// 幅
 #define SKY_HEIGHT			(720.0f)	// 高さ
 #define SKYWALL_RATE		(1.0f)		// 空のテクスチャサイズ
-#define TREE_RADIUS			(50.0f)	// 半径
+#define TREE_RADIUS			(40.0f)	// 半径
 #define TREE_POS			(D3DXVECTOR3(100.0f, 0.0f, 0.0f))	// 木の配置中心位置
 #define TREE_ANGLE			(D3DX_PI * 2.0f / TREE_DIGIT)
 #define TREE_SCALE_DEF1		(0.2f)	// 木の拡大率変更基準値
 #define TREE_SCAL1E			(D3DXVECTOR3(TREE_SCALE_DEF1, TREE_SCALE_DEF1,TREE_SCALE_DEF1))	// 木の拡大率
-#define TREE_ROTSPEED		(0.01f)	// 回転速度
+#define TREE_ROTSPEED		(0.016f)	// 回転速度
 #define GAMEOVER_PATH		("data\\TEXTURE\\result\\gameover.png")	// ゲームオーバー時のテキスト
 #define GAMECLEAR_PATH		("data\\TEXTURE\\result\\gameclear.png")	// ゲームクリア時のテキスト
+#define ROAD_MODEL			("data\\MODEL\\tree\\road.x")	// 道モデル
 
 //=============================
 // 静的メンバ変数
@@ -81,6 +82,7 @@ CResultUI::CResultUI(CObject::PRIORITY priority) : CObject(priority)
 		m_apTree[nCntTree] = NULL;
 	}
 	m_fRotTree = 0.0f;	// 木の角度
+	m_pRoad = NULL;				// 道モデル
 	m_posTree = INIT_D3DVEC3;
 	m_bClear = false;	// クリアフラグ
 }
@@ -146,6 +148,7 @@ void CResultUI::Uninit(void)
 	{
 		m_apTree[nCntTree] = NULL;
 	}
+	m_pRoad = NULL;				// 道モデル
 }
 
 //=============================
@@ -209,6 +212,9 @@ void CResultUI::InitClear(void)
 		m_apTree[nCnt] = CObjectX::Create(D3DXVECTOR3(-TREE_POS.x, pos.y, pos.z), rot, m_apTreePath[rand() % TREE_TYPE], true, TREE_SCAL1E);
 		m_apTree[nCnt + 1] = CObjectX::Create(D3DXVECTOR3(TREE_POS.x, pos.y, pos.z), rot, m_apTreePath[rand() % TREE_TYPE], true, TREE_SCAL1E);
 	}
+
+	// 道の生成
+	m_pRoad = CObjectX::Create(D3DXVECTOR3(0.0f, TREE_POS.y, TREE_POS.z), INIT_D3DVEC3, ROAD_MODEL);
 }
 
 //=============================
@@ -272,4 +278,7 @@ void CResultUI::UpdateClear(void)
 		m_apTree[nCnt + 1]->SetPosition(D3DXVECTOR3(TREE_POS.x, pos.y, pos.z));
 		m_apTree[nCnt + 1]->SetRotation(rot);
 	}
+	D3DXVECTOR3 rot =  m_pRoad->GetRotation();
+	rot.x = -m_fRotTree;
+	m_pRoad->SetRotation(rot);
 }

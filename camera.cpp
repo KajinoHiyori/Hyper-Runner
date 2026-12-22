@@ -142,12 +142,12 @@ void CCamera::Update(void)
 	}
 
 	// デフォルトのカメラか操作カメラかを指定
-//#ifdef _DEBUG
+#ifdef _DEBUG
 	if (pKeyboard->GetTrigger(DIK_V) == true)
 	{
 		m_bCameraType = m_bCameraType ^ 1;
 	}
-//#endif // _DEBUG
+#endif // _DEBUG
 
 	// デバッグ表示
 	CDebugProc* pDebugProc = CManager::GetDebugProc();

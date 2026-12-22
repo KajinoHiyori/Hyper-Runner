@@ -133,9 +133,9 @@ HRESULT CField::Init(D3DXVECTOR3 pos, D3DXVECTOR3 rot, float fWidth, float fDept
 
 	// ë§ñ ÇÃÉ|ÉäÉSÉìÇê∂ê¨
 	m_apSide[SIDE_FRONT] = CPolygon3D::Create(D3DXVECTOR3(0.0f, 0.0f, -m_fDepth), INIT_D3DVEC3, COLOR_BLACK, fWidth, m_fHeight);
-	m_apSide[SIDE_LEFT] = CPolygon3D::Create(D3DXVECTOR3(-m_fWidth, 0.0f, 0.0f), D3DXVECTOR3(0.0f, HALF_D3DXPI, 0.0f), COLOR_CYAN, m_fDepth, m_fHeight);
+	m_apSide[SIDE_LEFT] = CPolygon3D::Create(D3DXVECTOR3(-m_fWidth, 0.0f, 0.0f), D3DXVECTOR3(0.0f, HALF_D3DXPI, 0.0f), COLOR_BLACK, m_fDepth, m_fHeight);
 	m_apSide[SIDE_BACK] = CPolygon3D::Create(D3DXVECTOR3(0.0f, 0.0f, m_fDepth), D3DXVECTOR3(0.0f, D3DX_PI, 0.0f), COLOR_BLACK, fWidth, m_fHeight);
-	m_apSide[SIDE_RIGHT] = CPolygon3D::Create(D3DXVECTOR3(m_fWidth, 0.0f, 0.0f), D3DXVECTOR3(0.0f, -HALF_D3DXPI, 0.0f), COLOR_CYAN, m_fDepth, m_fHeight);
+	m_apSide[SIDE_RIGHT] = CPolygon3D::Create(D3DXVECTOR3(m_fWidth, 0.0f, 0.0f), D3DXVECTOR3(0.0f, -HALF_D3DXPI, 0.0f), COLOR_BLACK, m_fDepth, m_fHeight);
 
 	// äWÉ|ÉäÉSÉìÇê∂ê¨
 	m_apLid[LID_TOP] = CPolygonField::Create(D3DXVECTOR3(0.0f, m_fHeight, 0.0f), INIT_D3DVEC3, COLOR_WHITE, m_fWidth, m_fDepth);
@@ -193,11 +193,6 @@ void CField::Uninit(void)
 //=============================
 void CField::Update(void)
 {
-	if (CManager::GetInputKeyboard()->GetTrigger(DIK_0) == true && m_state == STATE_NONE)
-	{
-		SetState(STATE_WARNING);
-	}
-
 	switch (m_state)
 	{
 	case STATE_WARNING:	// íçà”ä´ãN
