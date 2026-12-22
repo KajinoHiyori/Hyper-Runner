@@ -162,6 +162,7 @@
     <ClCompile Include="fileX.cpp" />
     <ClCompile Include="fog.cpp" />
     <ClCompile Include="game.cpp" />
+    <ClCompile Include="game_ui.cpp" />
     <ClCompile Include="goal.cpp" />
     <ClCompile Include="input.cpp" />
     <ClCompile Include="item.cpp" />
@@ -239,6 +240,7 @@
     <ClInclude Include="fileX.h" />
     <ClInclude Include="fog.h" />
     <ClInclude Include="game.h" />
+    <ClInclude Include="game_ui.h" />
     <ClInclude Include="goal.h" />
     <ClInclude Include="input.h" />
     <ClInclude Include="item.h" />

@@ -43,6 +43,7 @@ CObjectWall::CObjectWall(CObjectWall::PRIORITY priority) : CObject(priority)
 		m_aScroll[nCntLayer] = 0.0f;	// スクロール速度
 	}
 	m_bDisp = true;		// 表示管理
+	m_nNumLayer = 0;
 }
 
 //=============================
@@ -203,7 +204,8 @@ void CObjectWall::Draw(void)
 	pDevice->SetTextureStageState(0, D3DTSS_COLOROP, D3DTOP_MODULATE);
 	pDevice->SetTextureStageState(0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
 	pDevice->SetTextureStageState(0, D3DTSS_ALPHAARG1, D3DTA_TEXTURE);
-	pDevice->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_SELECTARG1);
+	pDevice->SetTextureStageState(0, D3DTSS_ALPHAOP, D3DTOP_MODULATE);
+	pDevice->SetTextureStageState(0, D3DTSS_ALPHAARG2, D3DTA_DIFFUSE);
 
 	for (int nCntTexture = 1; nCntTexture < m_nNumLayer; nCntTexture++)
 	{ // マルチテクスチャの設定を無効化

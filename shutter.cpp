@@ -53,6 +53,10 @@ CShutter::CShutter()
 	m_nDispIdx = -1;
 	m_bDisp = false;		// 表示管理
 	m_state = STATE_CLOSED;		// シャッター状態
+	for (int nCnt = 0; nCnt < TYPE_MAX; nCnt++)
+	{
+		m_apModelX[nCnt] = NULL;
+	}
 	m_nNumAll++;
 }
 

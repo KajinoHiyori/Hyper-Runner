@@ -27,6 +27,7 @@ class CDeadZone;		// デッドゾーンクラス
 class CTimer;		// タイマークラス
 class CGoal;		// ゴールクラス
 class COutside;		// 外景クラス
+class CGameUI;		// ゲームUIクラス
 
 //=============================
 // ゲームクラス
@@ -64,6 +65,7 @@ public:
 	static COutside* GetOutside(void) { return m_pOutside; }
 	static CPause* GetPause(void) { return m_pPause; }
 	static bool GetEnablePause(void) { return m_pPause->GetPauseState(); }
+	static CGameUI* GetGameUI(void) { return m_pGameUI; }
 
 private:
 	static CPlayer* m_pPlayer;		// プレイヤークラスへのポインタ
@@ -73,6 +75,7 @@ private:
 	static CStageManager* m_pStageManager;	// ステージ管理へのポインタ
 	static COutside* m_pOutside;	// 外景へのポインタ
 	static CPause* m_pPause;		// ポーズ
+	static CGameUI* m_pGameUI;		// ゲームUI
 	STATE m_state;					// 状態管理
 };
 #endif

@@ -493,10 +493,6 @@ D3DXVECTOR3 CPendulum::GetModelPos(MODEL model, D3DXVECTOR3 offset)
 //=============================
 HRESULT CPendulum::LoadSetting(const char* pFileName)
 {
-	// スクリプト読み込み処理インスタンス生成
-	CLoadScripts* pLoadScripts = NULL;
-	pLoadScripts = new CLoadScripts;
-
 	bool bLoadEnd = false;		// 読み込み終了フラグ
 	char aString[MAX_STRING];		// ローカルで文字列を格納
 	char aStringCopy[MAX_STRING];	// ローカルで文字列を格納[コピー]
@@ -514,6 +510,10 @@ HRESULT CPendulum::LoadSetting(const char* pFileName)
 	{ // 読み込みに失敗
 		return E_FAIL;
 	}
+
+	// スクリプト読み込み処理インスタンス生成
+	CLoadScripts* pLoadScripts = NULL;
+	pLoadScripts = new CLoadScripts;
 
 	do
 	{ // 文字列のクリア

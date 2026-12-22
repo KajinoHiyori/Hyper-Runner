@@ -36,6 +36,8 @@
 #include "conveyor.h"
 #include "fog.h"
 #include "outside.h"
+#include "game_ui.h"
+
 //=============================
 // 静的メンバ変数宣言
 //=============================
@@ -46,6 +48,7 @@ CGoal* CGame::m_pGoal = NULL;		// ゴールへのポインタ
 CStageManager* CGame::m_pStageManager = NULL;	// ステージ管理へのポインタ
 COutside* CGame::m_pOutside = NULL;	// 外景へのポインタ
 CPause* CGame::m_pPause = NULL;		// ポーズへのポインタ
+CGameUI* CGame::m_pGameUI = NULL;	// ゲームUI
 
 //=============================
 // マクロ定義
@@ -124,6 +127,10 @@ HRESULT CGame::Init(void)
 	if (m_pPause != NULL) return E_FAIL;
 	m_pPause = CPause::Create();
 
+	// ゲームUI生成
+	if (m_pGameUI != NULL) return E_FAIL;
+	m_pGameUI = CGameUI::Create();
+
 	// フィールド生成
 	CField::SetStage(STAGE_PATH);
 
@@ -164,6 +171,7 @@ void CGame::Uninit(void)
 	m_pStageManager = NULL;	// ステージ管理へのポインタ
 	m_pOutside = NULL;		// 外景へのポインタ
 	m_pPause = NULL;		// ポーズへのポインタ
+	m_pGameUI = NULL;		// ゲームUI
 	CManager::GetFog()->SetAll(false);
 }
 
@@ -175,10 +183,12 @@ void CGame::Update(void)
 	// オブジェクトの表示管理
 	m_pStageManager->DispManager();
 
+#ifdef _DEBUG
 	if (CManager::GetInputKeyboard()->GetTrigger(DIK_R) == true)
 	{
 		CManager::GetFade()->SetFade(CFade::TYPE_ALPHA, SCREEN_CENTER, COLOR_CYAN, CScene::MODE_GAME);
 	}
+#endif // _DEBUG
 }
 
 //=============================

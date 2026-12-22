@@ -71,6 +71,7 @@
 #define RESULT_ROTCHANGE	(0.01f)	// リザルト画面で方向を切り替える[gameover]
 #define SHADOW_POS			(D3DXVECTOR3(m_pos.x, m_pos.y + 1.0f, m_pos.z))	// 影の位置
 #define SHADOWSCALE_PENDULUM	(D3DXVECTOR3(SHADOW_RADIUS, 0.2f, SHADOW_RADIUS))	// 振り子時の影サイズ
+#define LAND_VIVRATION		5000, 5000, 10	// 着地時の振動値
 
 #define ENABLE_CHANGEFRAME	// フレーム切り替え
 //#undef	ENABLE_CHANGEFRAME	// ENABLE_CHANGEFRAMEの無効化
@@ -533,8 +534,7 @@ void CPlayer::Move(void)
 #ifndef ENABLE_MOVE
 	if ((pKeyboard->GetTrigger(DIK_D) == true
 		|| pKeyboard->GetTrigger(DIK_RIGHTARROW) == true
-		|| pJoypad->GetTrigger(CInputJoypad::JOYKEY_RIGHT) == true
-		|| pJoypad->GetLeftStickTrigger(CInputJoypad::JOYKEY_LSTICK_RIGHT) == true)
+		|| pJoypad->GetTrigger(CInputJoypad::JOYKEY_RIGHT) == true)
 		&& m_bJump == false)
 	{ // 右のラインに移動
 		if (m_nLine == LINE_RIGHT)
@@ -550,8 +550,7 @@ void CPlayer::Move(void)
 	}
 	else if ((pKeyboard->GetTrigger(DIK_A) == true
 		|| pKeyboard->GetTrigger(DIK_LEFTARROW) == true
-		|| pJoypad->GetTrigger(CInputJoypad::JOYKEY_LEFT) == true
-		|| pJoypad->GetLeftStickTrigger(CInputJoypad::JOYKEY_LSTICK_LEFT) == true)
+		|| pJoypad->GetTrigger(CInputJoypad::JOYKEY_LEFT) == true)
 		&& m_bJump == false)
 	{ // 左のラインに移動
 		if (m_nLine == LINE_LEFT)
@@ -920,6 +919,7 @@ bool CPlayer::CollisionBlock(void)
 						SetJumpMotion();
 						CParticle::Create(m_pos, CParticle::TYPE_NUMEFFECT, COLOR_WHITE, PARTICLE_LIFE);
 						CManager::GetSound()->Play(CSound::SE_LAND);
+						CManager::GetInputJoypad()->SetVibration(LAND_VIVRATION);
 						break;
 
 					case BLOCKIDX_TOLEFT:	// 左に移動
@@ -927,6 +927,7 @@ bool CPlayer::CollisionBlock(void)
 						pBlock->SetBound();
 						CParticle::Create(m_pos, CParticle::TYPE_NUMEFFECT, COLOR_WHITE, PARTICLE_LIFE);
 						CManager::GetSound()->Play(CSound::SE_LAND);
+						CManager::GetInputJoypad()->SetVibration(LAND_VIVRATION);
 						break;
 
 					case BLOCKIDX_TORIGHT:	// 右に移動
@@ -934,6 +935,7 @@ bool CPlayer::CollisionBlock(void)
 						pBlock->SetBound();
 						CParticle::Create(m_pos, CParticle::TYPE_NUMEFFECT, COLOR_WHITE, PARTICLE_LIFE);
 						CManager::GetSound()->Play(CSound::SE_LAND);
+						CManager::GetInputJoypad()->SetVibration(LAND_VIVRATION);
 						break;
 
 					case BLOCKIDX_SLOW:	// 鈍化
@@ -1132,6 +1134,7 @@ bool CPlayer::CollisionConveyor(bool bBlock)
 	float fRotDiffKey = AngleNormalize(m_rotDest.x - m_rot.x);	// 差分を計算
 	m_rot.x += (fRotDiffKey)*CORRECTION_ROT;
 	m_rot.x = AngleNormalize(m_rot.x);
+	CManager::GetInputJoypad()->SetVibration(LAND_VIVRATION);
 
 	// 移動方向に合わせて速度変更
 	bool bDir = pConveyor->GetDirection();
@@ -1444,6 +1447,7 @@ void CPlayer::CollisionSideWallRun(void)
 				m_pos += m_move;
 				m_move.x += (0.0f - m_move.x) * CORRECTION_MOVE;
 				m_move.y += (0.0f - m_move.y) * CORRECTION_MOVE;
+				CManager::GetInputJoypad()->SetVibration(LAND_VIVRATION);
 				if (m_apMotion[DIV_MOTION_UNDER]->GetBlendType() != MOTIONUNDER_WALLRUN_RIGHT && m_moveState == MOVESTATE_WALLRUN_RIGHT)
 				{ // モーション設定
 					m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_WALLRUN_RIGHT, true, BLEND_FRAME);
@@ -1680,11 +1684,13 @@ void CPlayer::MonkyStateManager(int nKeyOld)
 	{
 		m_moveState = MOVESTATE_MONKY_LEFT;
 		CManager::GetSound()->Play(CSound::SE_MONKYBAR);
+		CManager::GetInputJoypad()->SetVibration(LAND_VIVRATION);
 	}
 	else if (nKeyOld == 1 && nKey == 2)
 	{
 		m_moveState = MOVESTATE_MONKY_RIGHT;
 		CManager::GetSound()->Play(CSound::SE_MONKYBAR);
+		CManager::GetInputJoypad()->SetVibration(LAND_VIVRATION);
 	}
 }
 
@@ -1698,6 +1704,7 @@ void CPlayer::SetMoveMotion(void)
 		m_apMotion[DIV_MOTION_UNDER]->Set(MOTIONUNDER_RUN, true, BLEND_FRAME);
 		CParticle::Create(m_pos, CParticle::TYPE_NUMEFFECT, COLOR_WHITE, PARTICLE_LIFE);
 		CManager::GetSound()->Play(CSound::SE_LAND);
+		CManager::GetInputJoypad()->SetVibration(LAND_VIVRATION);
 	}
 	if (m_moveState != MOVESTATE_CONVEYOR_FAST && m_moveState != MOVESTATE_CONVEYOR_SLOW && m_apMotion[DIV_MOTION_UPPER]->GetBlendType() != MOTIONUPPER_NUTORAL)
 	{
@@ -1737,6 +1744,7 @@ void CPlayer::SetBlockMotion(void)
 		}
 		CManager::GetSound()->Play(CSound::SE_LAND);
 		CParticle::Create(m_pos, CParticle::TYPE_NUMEFFECT, COLOR_WHITE, PARTICLE_LIFE);
+		CManager::GetInputJoypad()->SetVibration(LAND_VIVRATION);
 	}
 }
 
@@ -1762,6 +1770,7 @@ void CPlayer::SetPendulumMotion(void)
 	m_apMotion[DIV_MOTION_UPPER]->Set(MOTIONUPPER_PENDULUM, true, BLEND_FRAME);
 	CParticle::Create(m_pos, CParticle::TYPE_NUMEFFECT, COLOR_WHITE, PARTICLE_LIFE);
 	CManager::GetSound()->Play(CSound::SE_LAND);
+	CManager::GetInputJoypad()->SetVibration(LAND_VIVRATION);
 }
 
 //=============================

@@ -198,7 +198,7 @@ void CPause::Update(void)
 		NormalSelect();
 
 		// マウス選択処理
-		MouseSelect();
+		//MouseSelect();
 
 		// スティック選択処理
 		StickSelect();
