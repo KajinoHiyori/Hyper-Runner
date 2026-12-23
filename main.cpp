@@ -156,7 +156,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hInstancePrev, LPSTR lpCmdLine
 				pManager->Update();
 
 				// マネージャー描画処理
-				pManager->Draw();
+				SAFE_DRAW(pManager);
 
 				dwFrameCount++;
 			}

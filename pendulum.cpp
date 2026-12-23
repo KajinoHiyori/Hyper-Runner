@@ -219,7 +219,6 @@ void CPendulum::Draw(void)
 	// モデルごとに描画
 	for (int nCntModel = 0; nCntModel < m_nNumModel; nCntModel++)
 	{
-		if (m_apModel[nCntModel] == NULL)continue;
 		if (nCntModel == MODEL_LIGHT)
 		{ // 加算合成に設定
 			// アルファブレンディングを加算合成に設定
@@ -234,7 +233,7 @@ void CPendulum::Draw(void)
 		}
 
 		// 使用されていた場合、モデルを描画
-		m_apModel[nCntModel]->Draw();
+		SAFE_DRAW(m_apModel[nCntModel]);
 		
 		if (nCntModel == MODEL_LIGHT)
 		{ // 加算合成に設定

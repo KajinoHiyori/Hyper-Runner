@@ -150,8 +150,7 @@ void CShutter::Draw(void)
 	// ƒ‚ƒfƒ‹‚Ì•`‰æˆ—
 	for (int nCnt = 0; nCnt < TYPE_MAX; nCnt++)
 	{
-		if (m_apModelX[nCnt] == NULL) continue;
-		m_apModelX[nCnt]->Draw();
+		SAFE_DRAW(m_apModelX[nCnt]);
 	}
 }
 

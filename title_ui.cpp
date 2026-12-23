@@ -114,9 +114,7 @@ void CTitleUI::Update(void)
 //=============================
 void CTitleUI::Draw(void)
 {
-	if (m_pLogo == NULL) return;
-	m_pLogo->Draw();
-
-	if (m_pStart == NULL) return;
-	m_pStart->Draw();
+	// UI‚Ì•`‰æ
+	SAFE_DRAW(m_pLogo);
+	SAFE_DRAW(m_pStart);
 }

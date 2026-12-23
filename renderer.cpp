@@ -402,11 +402,11 @@ void CRenderer::Draw(void)
 		// フェードの描画
 		if (CManager::GetFadeState() != CFade::STATE_FADENONE)
 		{
-			pFade->Draw();
+			SAFE_DRAW(pFade);
 		}
 
 		// デバッグ表示
-		pDebugProc->Draw();
+		SAFE_DRAW(pDebugProc);
 
 		// 描画終了
 		m_pD3DDevice->EndScene();

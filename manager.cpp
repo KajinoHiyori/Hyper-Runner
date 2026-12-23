@@ -461,7 +461,7 @@ void CManager::Update(void)
 void CManager::Draw(void)
 {
 	// ƒŒƒ“ƒ_ƒ‰[•`‰æˆ—
-	m_pRenderer->Draw();
+	SAFE_DRAW(m_pRenderer);
 }
 
 //=============================

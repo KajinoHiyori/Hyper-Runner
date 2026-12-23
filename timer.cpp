@@ -151,9 +151,8 @@ void CTimer::Update(void)
 void CTimer::Draw(void)
 {
 	for (int nCntTimer = 0; nCntTimer < TIMER_DIGIT; nCntTimer++)
-	{
-		// number2D‚Ì•`‰æˆ—
-	//	m_apNumber[nCntTimer]->Draw();
+	{ // number2D‚Ì•`‰æˆ—
+		//SAFE_DRAW(m_apNumber[nCntTimer]);
 	}
 }
 

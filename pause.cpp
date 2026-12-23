@@ -243,11 +243,8 @@ void CPause::Draw(void)
 	if (m_bPause == true && m_bDisp == true)
 	{ // ƒ|[ƒY’†‚Ì‚İ•`‰æ
 		for (int nCntPause = 0; nCntPause < CPause::TYPE_MAX; nCntPause++)
-		{
-			if (m_apPolygon[nCntPause] != NULL)
-			{ // ƒ|ƒŠƒSƒ“‚Ì•`‰æ
-				m_apPolygon[nCntPause]->Draw();
-			}
+		{ // ƒ|ƒŠƒSƒ“‚Ì•`‰æ
+			SAFE_DRAW(m_apPolygon[nCntPause]);
 		}
 	}
 }

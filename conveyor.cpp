@@ -181,8 +181,7 @@ void CConveyor::Draw(void)
 	// ƒ‚ƒfƒ‹‚Ì•`‰æˆ—
 	for (int nCnt = 0; nCnt < NUM_ROLLER; nCnt++)
 	{
-		if (m_apRoller[nCnt] == NULL) continue;
-		m_apRoller[nCnt]->Draw();
+		SAFE_DRAW(m_apRoller[nCnt]);
 	}
 }
 

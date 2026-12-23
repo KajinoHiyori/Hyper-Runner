@@ -241,24 +241,23 @@ void CField::Draw(void)
 	for (int nCntSide = 0; nCntSide < SIDE_MAX; nCntSide++)
 	{ // 側面
 		if (m_apSide[nCntSide] == NULL)continue;
-		m_apSide[nCntSide]->Draw(mtxWorld);
+		SAFE_DRAW_MTX(m_apSide[nCntSide], mtxWorld);
 	}
 
 	for (int nCntLib = 0; nCntLib < LID_MAX; nCntLib++)
 	{ // 上下面
 		if (m_apLid[nCntLib] == NULL)continue;
-		m_apLid[nCntLib]->Draw(mtxWorld);
+		SAFE_DRAW_MTX(m_apLid[nCntLib], mtxWorld);
 	}
 
 #ifdef _DEBUG
 	for (int nCntIdx = 0; nCntIdx < FIELDIDX_DIGIT; nCntIdx++)
 	{ // インデックス表示
-		if (m_apIdxDisp[nCntIdx] == NULL) continue;
-		//m_apIdxDisp[nCntIdx]->Draw(mtxWorld);
+		//SAFE_DRAW_MTX(m_apIdxDisp[nCntIdx], mtxWorld);
 	}
 #endif // _DEBUG
-	if (m_pWarning == NULL || m_state != STATE_WARNING) return;
-	m_pWarning->Draw();
+	if (m_state != STATE_WARNING) return;
+	SAFE_DRAW(m_pWarning);
 }
 
 //=============================

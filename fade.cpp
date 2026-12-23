@@ -139,7 +139,7 @@ void CFade::Draw(void)
 	pDevice->SetRenderState(D3DRS_LIGHTING, FALSE);
 
 	// ƒ|ƒŠƒSƒ“2D‚Ì•`‰æ
-	m_pPolygon2D->Draw();
+	SAFE_DRAW(m_pPolygon2D);
 
 	// ƒ‰ƒCƒg‚ðƒIƒ“‚É‚·‚é
 	pDevice->SetRenderState(D3DRS_LIGHTING, TRUE);

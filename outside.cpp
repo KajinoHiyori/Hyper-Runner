@@ -186,8 +186,7 @@ void COutside::Draw(void)
 
 	for (int nCntTree = 0; nCntTree < NUM_TREE; nCntTree++)
 	{
-		if (m_apTree[nCntTree] == NULL) continue;
-		m_apTree[nCntTree]->Draw();
+		SAFE_DRAW(m_apTree[nCntTree]);
 	}
 }
 

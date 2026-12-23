@@ -366,10 +366,8 @@ void CPlayer::Draw(void)
 	// ƒ‚ƒfƒ‹‚²‚Æ‚É•`‰æ
 	for (int nCntModel = 0; nCntModel < m_nNumModel; nCntModel++)
 	{
-		if (m_apModel[nCntModel] == NULL)continue;
-		 // Žg—p‚³‚ê‚Ä‚¢‚½ê‡Aƒ‚ƒfƒ‹‚ð•`‰æ
-		m_apModel[nCntModel]->Draw();
-		
+		// ƒ‚ƒfƒ‹‚ð•`‰æ
+		SAFE_DRAW(m_apModel[nCntModel]);
 	}
 }
 
