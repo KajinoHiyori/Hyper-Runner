@@ -254,13 +254,11 @@ void CField::Draw(void)
 	for (int nCntIdx = 0; nCntIdx < FIELDIDX_DIGIT; nCntIdx++)
 	{ // インデックス表示
 		if (m_apIdxDisp[nCntIdx] == NULL) continue;
-		m_apIdxDisp[nCntIdx]->Draw(mtxWorld);
+		//m_apIdxDisp[nCntIdx]->Draw(mtxWorld);
 	}
-
+#endif // _DEBUG
 	if (m_pWarning == NULL || m_state != STATE_WARNING) return;
 	m_pWarning->Draw();
-#endif // _DEBUG
-	
 }
 
 //=============================

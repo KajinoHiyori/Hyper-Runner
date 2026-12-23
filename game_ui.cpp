@@ -140,6 +140,6 @@ void CGameUI::Draw(void)
 	for (int nCnt = 0; nCnt < TYPE_MAX; nCnt++)
 	{ // ƒ|ƒŠƒSƒ“‚Ì•`‰æ
 		if (m_apUI[nCnt] == NULL) continue;
-		m_apUI[nCnt]->Draw();
+		//m_apUI[nCnt]->Draw();
 	}
 }
