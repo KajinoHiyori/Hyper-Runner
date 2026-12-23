@@ -817,9 +817,9 @@ void CPlayer::CollisionField(bool bBlock)
 	SetSpeed(SPEED_FASTRUN);
 
 	// 角度補正
-	float fRotDiffKey = AngleNormalize(m_rotDest.x - m_rot.x);	// 差分を計算
+	float fRotDiffKey = CMath::AngleNormalize(m_rotDest.x - m_rot.x);	// 差分を計算
 	m_rot.x += (fRotDiffKey)*CORRECTION_ROT;
-	m_rot.x = AngleNormalize(m_rot.x);
+	m_rot.x = CMath::AngleNormalize(m_rot.x);
 
 	// 接地時のモーション管理
 	SetMoveMotion();
@@ -903,9 +903,9 @@ bool CPlayer::CollisionBlock(void)
 				{ // ブロックに乗り上げる
 					fHeight = posBlock.y + vtxMax.y;
 					// 角度補正
-					float fRotDiffKey = AngleNormalize(m_rotDest.x - m_rot.x);	// 差分を計算
+					float fRotDiffKey = CMath::AngleNormalize(m_rotDest.x - m_rot.x);	// 差分を計算
 					m_rot.x += (fRotDiffKey)*CORRECTION_ROT;
-					m_rot.x = AngleNormalize(m_rot.x);
+					m_rot.x = CMath::AngleNormalize(m_rot.x);
 					// 種類に応じて処理を変化
 					switch (nType)
 					{
@@ -1129,9 +1129,9 @@ bool CPlayer::CollisionConveyor(bool bBlock)
 	m_moveState = MOVESTATE_NONE;
 
 	// 角度補正
-	float fRotDiffKey = AngleNormalize(m_rotDest.x - m_rot.x);	// 差分を計算
+	float fRotDiffKey = CMath::AngleNormalize(m_rotDest.x - m_rot.x);	// 差分を計算
 	m_rot.x += (fRotDiffKey)*CORRECTION_ROT;
-	m_rot.x = AngleNormalize(m_rot.x);
+	m_rot.x = CMath::AngleNormalize(m_rot.x);
 	CManager::GetInputJoypad()->SetVibration(LAND_VIVRATION);
 
 	// 移動方向に合わせて速度変更

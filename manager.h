@@ -13,6 +13,7 @@
 #include "main.h"
 #include "scene.h"
 #include "fade.h"
+#include "math.h"
 
 //=============================
 // ƒ}ƒNƒ’è‹`

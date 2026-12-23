@@ -165,7 +165,7 @@ void CMeshSkinCylinder::Update(void)
 	if (CManager::GetInputKeyboard()->GetPress(DIK_LSHIFT) == true)
 	{
 		m_aBone[1].rot.z += 0.02f;
-		m_aBone[1].rot.z = AngleNormalize(m_aBone[1].rot.z);
+		m_aBone[1].rot.z = CMath::AngleNormalize(m_aBone[1].rot.z);
 	}
 	if (CManager::GetInputKeyboard()->GetPress(DIK_RSHIFT) == true)
 	{

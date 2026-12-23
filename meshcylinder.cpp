@@ -201,7 +201,7 @@ void CMeshCylinder::Update(void)
 
 	// 上端の波を表現
 	m_fCounter += WAVE;
-	m_fCounter = AngleNormalize(m_fCounter);
+	m_fCounter = CMath::AngleNormalize(m_fCounter);
 
 	// 頂点情報の更新
 	SetVtx();
@@ -279,7 +279,7 @@ void CMeshCylinder::SetVtx(void)
 			if (nCntHeight == CYLINDER_DIVISION_H)
 			{ // 上端をsinカーブで管理
 				float fRot = D3DX_PI / (CYLINDER_WIDTH_SIZE - 1);
-				float fAngle = AngleNormalize(m_fCounter + (float)nCntWidth * fRot * m_nWave);
+				float fAngle = CMath::AngleNormalize(m_fCounter + (float)nCntWidth * fRot * m_nWave);
 				pVtx[nCntWidth].pos.y = nCntHeight * m_fHeight + sinf(fAngle) * WAVE_SIZE;
 			}
 			else

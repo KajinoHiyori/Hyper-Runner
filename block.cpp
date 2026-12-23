@@ -284,12 +284,12 @@ bool CBlock::Collision(D3DXVECTOR3* pPos, D3DXVECTOR3 posOld, float fRadius, flo
 	D3DXVECTOR3 posSet = INIT_D3DVEC3;
 
 	// オブジェクトとの当たり判定[XZ]
-	if ((CrossCollisionLeft(posLocal, posLeftBack, vecLineLBRB) == true)		// 左奥基準
-		&& (CrossCollisionLeft(posLocal, posRightFront, vecLineRFLF) == true)	// 右手前基準
-		&& (CrossCollisionLeft(posLocal, posLeftFront, vecLineLFLB) == true)	// 左手前基準
-		&& (CrossCollisionLeft(posLocal, posRightBack, vecLineRBRF) == true))	// 右奥基準
+	if ((CMath::CrossCollisionLeft(posLocal, posLeftBack, vecLineLBRB) == true)		// 左奥基準
+		&& (CMath::CrossCollisionLeft(posLocal, posRightFront, vecLineRFLF) == true)	// 右手前基準
+		&& (CMath::CrossCollisionLeft(posLocal, posLeftFront, vecLineLFLB) == true)	// 左手前基準
+		&& (CMath::CrossCollisionLeft(posLocal, posRightBack, vecLineRBRF) == true))	// 右奥基準
 	{ // どこから侵入したかの判定
-		if (CrossCollisionLeft(posOld, posLeftBack, vecLineLBRB) == false)
+		if (CMath::CrossCollisionLeft(posOld, posLeftBack, vecLineLBRB) == false)
 		{ // 左奥から侵入
 			vecToPos = posLocal - posLeftBack;	// 対象ベクトル
 			fAllArea = (vecLineLBRB.z * vecMove.x) - (vecLineLBRB.x * vecMove.z);	// 全体面積
@@ -305,7 +305,7 @@ bool CBlock::Collision(D3DXVECTOR3* pPos, D3DXVECTOR3 posOld, float fRadius, flo
 			posLocal.x = vecLineLBRB.x * fRate + posLeftBack.x;
 			posLocal.z = vecLineLBRB.z * fRate + posLeftBack.z;
 		}
-		else if (CrossCollisionLeft(posOld, posRightBack, vecLineRBRF) == false)
+		else if (CMath::CrossCollisionLeft(posOld, posRightBack, vecLineRBRF) == false)
 		{ // 右奥から侵入
 			vecToPos = posLocal - posRightBack;	// 対象ベクトル
 			fAllArea = (vecLineRBRF.z * vecMove.x) - (vecLineRBRF.x * vecMove.z);	// 全体面積
@@ -321,7 +321,7 @@ bool CBlock::Collision(D3DXVECTOR3* pPos, D3DXVECTOR3 posOld, float fRadius, flo
 			posLocal.x = vecLineRBRF.x * fRate + posRightBack.x;
 			posLocal.z = vecLineRBRF.z * fRate + posRightBack.z;
 		}
-		else if (CrossCollisionLeft(posOld, posLeftFront, vecLineLFLB) == false)
+		else if (CMath::CrossCollisionLeft(posOld, posLeftFront, vecLineLFLB) == false)
 		{ // 左手前から侵入
 			vecToPos = posLocal - posLeftFront;	// 対象ベクトル
 			fAllArea = (vecLineLFLB.z * vecMove.x) - (vecLineLFLB.x * vecMove.z);	// 全体面積
@@ -337,7 +337,7 @@ bool CBlock::Collision(D3DXVECTOR3* pPos, D3DXVECTOR3 posOld, float fRadius, flo
 			posLocal.x = vecLineLFLB.x * fRate + posLeftFront.x;
 			posLocal.z = vecLineLFLB.z * fRate + posLeftFront.z;
 		}
-		else if (CrossCollisionLeft(posOld, posRightFront, vecLineRFLF) == false)
+		else if (CMath::CrossCollisionLeft(posOld, posRightFront, vecLineRFLF) == false)
 		{ // 右手前から侵入
 			vecToPos = posLocal - posRightFront;	// 対象ベクトル
 			fAllArea = (vecLineRFLF.z * vecMove.x) - (vecLineRFLF.x * vecMove.z);	// 全体面積
@@ -421,10 +421,10 @@ bool CBlock::SetCollision(D3DXVECTOR3* pPos, float fRadius)
 	D3DXVec3Normalize(&vecLineLFLB, &vecLineLFLB);
 
 	// オブジェクトとの当たり判定[XZ]
-	if ((CrossCollisionLeft(posLocal, posLeftBack, vecLineLBRB) == true)		// 左奥基準
-		&& (CrossCollisionLeft(posLocal, posRightFront, vecLineRFLF) == true)	// 右手前基準
-		&& (CrossCollisionLeft(posLocal, posLeftFront, vecLineLFLB) == true)	// 左手前基準
-		&& (CrossCollisionLeft(posLocal, posRightBack, vecLineRBRF) == true))	// 右奥基準
+	if ((CMath::CrossCollisionLeft(posLocal, posLeftBack, vecLineLBRB) == true)		// 左奥基準
+		&& (CMath::CrossCollisionLeft(posLocal, posRightFront, vecLineRFLF) == true)	// 右手前基準
+		&& (CMath::CrossCollisionLeft(posLocal, posLeftFront, vecLineLFLB) == true)	// 左手前基準
+		&& (CMath::CrossCollisionLeft(posLocal, posRightBack, vecLineRBRF) == true))	// 右奥基準
 	{ // オブジェクトにめり込んでいる
 		return true;
 	}

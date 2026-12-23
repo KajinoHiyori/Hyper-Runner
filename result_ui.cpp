@@ -203,7 +203,7 @@ void CResultUI::InitClear(void)
 	for (int nCnt = 0; nCnt < NUM_TREE; nCnt+= TREE_LINE)
 	{
 		float fAngle = TREE_ANGLE * (float)nCnt/2.0f;
-		fAngle = AngleNormalize(fAngle);
+		fAngle = CMath::AngleNormalize(fAngle);
 		D3DXVECTOR3 pos = INIT_D3DVEC3;
 		D3DXVECTOR3 rot = INIT_D3DVEC3;
 		pos.y = m_posTree.y + sinf(fAngle) * TREE_RADIUS;
@@ -235,14 +235,14 @@ void CResultUI::InitOver(void)
 	for (int nCntSky = 0; nCntSky < NUM_BUG; nCntSky++)
 	{ // ‹ó‚Ì¶¬
 		float fAngle = (float)nCntSky * (D3DX_PI / (float)NUM_BUGDIGIT) * 2.0f - HALF_D3DXPI;
-		fAngle = AngleNormalize(fAngle);
+		fAngle = CMath::AngleNormalize(fAngle);
 
 		D3DXVECTOR3 pos = INIT_D3DVEC3;
 		pos.x = sinf(fAngle) * fRadius;
 		pos.y = 100.0f;
 		pos.z = cosf(fAngle) * fRadius;
 
-		float fAngleSet = AngleNormalize(fAngle - D3DX_PI);
+		float fAngleSet = CMath::AngleNormalize(fAngle - D3DX_PI);
 		CObjectWall* pCode = CObjectWall::Create(pos, D3DXVECTOR3(0.0f, fAngleSet, 0.0f), COLOR_WHITE, BUG_WIDTH, BUG_HEIGHT);
 		for (int nCnt = 0; nCnt < BUG_LAYER; nCnt++)
 		{
@@ -267,7 +267,7 @@ void CResultUI::UpdateClear(void)
 	for (int nCnt = 0; nCnt < NUM_TREE; nCnt += TREE_LINE)
 	{
 		float fAngle = TREE_ANGLE * (float)nCnt / 2.0f + m_fRotTree;
-		fAngle = AngleNormalize(fAngle);
+		fAngle = CMath::AngleNormalize(fAngle);
 		D3DXVECTOR3 pos = INIT_D3DVEC3;
 		D3DXVECTOR3 rot = INIT_D3DVEC3;
 		pos.y = m_posTree.y + sinf(fAngle) * TREE_RADIUS;

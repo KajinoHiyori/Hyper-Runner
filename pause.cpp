@@ -230,7 +230,7 @@ void CPause::Update(void)
 	for (int nCntGear = CPause::TYPE_GEAR1; nCntGear <= CPause::TYPE_GEAR4; nCntGear++)
 	{
 		D3DXVECTOR3 rot = m_apPolygon[nCntGear]->GetRotation();
-		rot.z = AngleNormalize(rot.z + ROTATE_GEAR);
+		rot.z = CMath::AngleNormalize(rot.z + ROTATE_GEAR);
 		m_apPolygon[nCntGear]->SetRotation(rot);
 	}
 }

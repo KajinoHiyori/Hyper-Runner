@@ -123,14 +123,14 @@ HRESULT COutside::Init(float fLine)
 	for (int nCntSky = 0; nCntSky < NUM_SKY; nCntSky++)
 	{ // ‹ó‚Ì¶¬
 		float fAngle = (float)nCntSky * (D3DX_PI / (float)NUM_SKYDIGIT) * 2.0f - HALF_D3DXPI;
-		fAngle = AngleNormalize(fAngle);
+		fAngle = CMath::AngleNormalize(fAngle);
 		
 		D3DXVECTOR3 pos = INIT_D3DVEC3;
 		pos.x = sinf(fAngle) * fRadius;
 		pos.y = SKY_POSY;
 		pos.z = cosf(fAngle) * fRadius + fLine + SKY_POSZ;
 
-		float fAngleSet = AngleNormalize(fAngle - D3DX_PI); 
+		float fAngleSet = CMath::AngleNormalize(fAngle - D3DX_PI); 
 		m_apSky[nCntSky] = CObjectWall::Create(pos, D3DXVECTOR3(0.0f, fAngleSet, 0.0f), COLOR_WHITE, SKY_WIDTH, SKY_HEIGHT, CObjectWall::CENTER_BUTTON);
 		for (int nCnt = 0; nCnt < SKY_LAYER; nCnt++)
 		{

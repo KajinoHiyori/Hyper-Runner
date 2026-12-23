@@ -173,6 +173,7 @@
     <ClCompile Include="deadzone.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="manager.cpp" />
+    <ClCompile Include="math.cpp" />
     <ClCompile Include="meshcylinder.cpp" />
     <ClCompile Include="meshfield.cpp" />
     <ClCompile Include="meshring.cpp" />
@@ -251,6 +252,7 @@
     <ClInclude Include="deadzone.h" />
     <ClInclude Include="main.h" />
     <ClInclude Include="manager.h" />
+    <ClInclude Include="math.h" />
     <ClInclude Include="meshcylinder.h" />
     <ClInclude Include="meshfield.h" />
     <ClInclude Include="meshring.h" />

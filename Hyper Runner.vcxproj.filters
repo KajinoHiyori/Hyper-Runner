@@ -369,6 +369,9 @@
     <ClCompile Include="game_ui.cpp">
       <Filter>ui\cpp</Filter>
     </ClCompile>
+    <ClCompile Include="math.cpp">
+      <Filter>main\cpp</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="color.h">
@@ -598,6 +601,9 @@
     </ClInclude>
     <ClInclude Include="game_ui.h">
       <Filter>ui\h</Filter>
+    </ClInclude>
+    <ClInclude Include="math.h">
+      <Filter>main\h</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

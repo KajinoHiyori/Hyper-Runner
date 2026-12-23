@@ -178,7 +178,7 @@ void CPendulum::Update(void)
 
 	if (m_state == STATE_NONE) return;	// ‘Ò‹@’†‚Í‘ŠúƒŠƒ^[ƒ“
 	m_fAngle += SWING_ADD;
-	m_fAngle = AngleNormalize(m_fAngle);
+	m_fAngle = CMath::AngleNormalize(m_fAngle);
 	m_rot.x = SWING_ROT * sinf(m_fAngle);
 	if (m_rot.x >= m_rotOld.x && m_state == STATE_BACK)
 	{
@@ -266,7 +266,7 @@ bool CPendulum::Collision(D3DXVECTOR3* pPos, D3DXVECTOR3* pRot, D3DXVECTOR3 posO
 	float fHeight = GetHeight(pos, &bLand);
 	float fHeightOld = GetHeight(posOld, &bLandOld);
 	float fRotX = m_fAngle + HALF_D3DXPI;
-	fRotX = AngleNormalize(fRotX);
+	fRotX = CMath::AngleNormalize(fRotX);
 	CPlayer::MOVESTATE moveState = pPlayer->GetMoveState();
 
 	if (moveState == CPlayer::MOVESTATE_PENDULUM)

@@ -226,10 +226,10 @@ bool CConveyor::OnCollision(D3DXVECTOR3 pos, float fRadius)
 	D3DXVec3Normalize(&vecLineLFLB, &vecLineLFLB);
 
 	// オブジェクトとの当たり判定[XZ]
-	if ((CrossCollisionLeft(posLocal, posLeftBack, vecLineLBRB) == true)		// 左奥基準
-		&& (CrossCollisionLeft(posLocal, posRightFront, vecLineRFLF) == true)	// 右手前基準
-		&& (CrossCollisionLeft(posLocal, posLeftFront, vecLineLFLB) == true)	// 左手前基準
-		&& (CrossCollisionLeft(posLocal, posRightBack, vecLineRBRF) == true))	// 右奥基準
+	if ((CMath::CrossCollisionLeft(posLocal, posLeftBack, vecLineLBRB) == true)		// 左奥基準
+		&& (CMath::CrossCollisionLeft(posLocal, posRightFront, vecLineRFLF) == true)	// 右手前基準
+		&& (CMath::CrossCollisionLeft(posLocal, posLeftFront, vecLineLFLB) == true)	// 左手前基準
+		&& (CMath::CrossCollisionLeft(posLocal, posRightBack, vecLineRBRF) == true))	// 右奥基準
 	{ // オブジェクトにめり込んでいる
 		return true;
 	}
@@ -276,7 +276,7 @@ void CConveyor::RollerRotation(void)
 		if (m_apRoller[nCnt] == NULL) continue;
 		D3DXVECTOR3 rot = m_apRoller[nCnt]->GetRotation();
 		rot.x += fRotAdd;
-		rot.x = AngleNormalize(rot.x);
+		rot.x = CMath::AngleNormalize(rot.x);
 		m_apRoller[nCnt]->SetRotation(rot);
 	}
 }
